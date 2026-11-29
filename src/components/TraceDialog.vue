@@ -65,6 +65,7 @@ function recordFor(ingredient: string): IngredientRecord | undefined {
 }
 
 const activeRecord = computed(() => activeIngredient.value ? recordFor(activeIngredient.value) : undefined)
+const activeDishCount = computed(() => new Set(activeRecord.value?.hits.map((hit) => hit.dish)).size)
 const activeHits = computed(() => [...(activeRecord.value?.hits ?? [])]
   .sort((left, right) => right.date.localeCompare(left.date))
   .slice(0, MAX_INGREDIENT_HITS),
@@ -117,7 +118,7 @@ watch(() => props.target, async (target) => {
           </ul>
           <p v-else class="mt-2 trace-muted">未登记食材。</p>
           <div v-if="activeRecord" class="trace-hits mt-2">
-            <p><strong>{{ activeIngredient }}</strong>：全库 {{ activeRecord.hits.length }} 条记录<span v-if="activeRecord.hits.length > MAX_INGREDIENT_HITS">，显示最近 {{ MAX_INGREDIENT_HITS }} 条</span>。</p>
+            <p><strong>{{ activeIngredient }}</strong>：全库 {{ activeRecord.hits.length }} 条记录，涉及 {{ activeDishCount }} 道不同菜品<span v-if="activeRecord.hits.length > MAX_INGREDIENT_HITS">，显示最近 {{ MAX_INGREDIENT_HITS }} 条</span>。</p>
             <ul class="mt-1">
               <li v-for="(hit, index) in activeHits" :key="index">
                 {{ formatMonthDay(hit.date) }} · {{ hit.dish }}<span v-if="hit.form && hit.form !== activeIngredient">（{{ hit.form }}）</span>

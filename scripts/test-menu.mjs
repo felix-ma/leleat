@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { test } from 'node:test'
+import { setTimeout } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 import { Packer } from 'docx'
-import { createServer } from 'vite'
-import { createSSRApp } from 'vue'
+import { build, createServer } from 'vite'
+import { createRenderer, createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 // Run with the real Vite base and Vue compiler, without a network listener or browser.
@@ -31,6 +34,97 @@ function documentXml(bytes) {
     offset = start + length
   }
   assert.fail('DOCX is missing word/document.xml')
+}
+
+// Mount the real client bundle against an in-memory host to test click wiring,
+// not just server-rendered markup. No browser, HTTP listener, or image loads.
+async function mountMenu(fetch) {
+  const result = await build({
+    logLevel: 'error',
+    build: {
+      write: false, copyPublicDir: false, minify: false,
+      rollupOptions: {
+        input: fileURLToPath(new URL('../src/App.vue', import.meta.url)),
+        external: ['vue', 'docx'],
+        preserveEntrySignatures: 'strict',
+        output: { format: 'cjs', inlineDynamicImports: true },
+      },
+    },
+  })
+  const output = (Array.isArray(result) ? result[0] : result).output.find((item) => item.type === 'chunk' && item.isEntry)
+  assert.ok(output)
+
+  const node = (tag = '', text = '') => ({ tag, text, props: {}, children: [], parent: null })
+  const root = node('root')
+  const body = Object.assign(node('body'), { style: {} })
+  const document = { body, title: '', addEventListener() {}, removeEventListener() {} }
+  let prints = 0
+  const window = { addEventListener() {}, removeEventListener() {}, print() { prints++ } }
+  const module = { exports: {} }
+  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', output.code)(
+    module, module.exports, createRequire(import.meta.url), fetch, document, window,
+  )
+
+  function remove(child) {
+    const siblings = child.parent?.children
+    if (!siblings) return
+    siblings.splice(siblings.indexOf(child), 1)
+    child.parent = null
+  }
+  function insert(child, parent, anchor) {
+    remove(child)
+    const index = anchor ? parent.children.indexOf(anchor) : -1
+    parent.children.splice(index < 0 ? parent.children.length : index, 0, child)
+    child.parent = parent
+  }
+  const host = createRenderer({
+    createElement: (tag) => Object.assign(node(tag), {
+      scrollLeft: 0, open: false, focus() {}, showModal() { this.open = true }, close() { this.open = false },
+    }),
+    createText: (text) => node('', text), createComment: () => node(),
+    setText: (child, text) => { child.text = text },
+    setElementText: (child, text) => { child.text = text; child.children.length = 0 },
+    patchProp: (child, key, _before, value) => { child.props[key] = value },
+    insert, remove,
+    insertStaticContent(html, parent, anchor) {
+      const content = node('', html)
+      insert(content, parent, anchor)
+      return [content, content]
+    },
+    parentNode: (child) => child.parent,
+    nextSibling: (child) => child.parent?.children[child.parent.children.indexOf(child) + 1] ?? null,
+    querySelector: (selector) => selector === 'body' ? body : null,
+  })
+  const component = module.exports.default ?? module.exports
+  assert.equal(typeof component.render, 'function')
+  const app = host.createApp(component)
+  app.mount(root)
+  return { app, root, body, document, prints: () => prints }
+}
+
+function findNode(root, predicate) {
+  if (predicate(root)) return root
+  for (const child of root.children) {
+    const found = findNode(child, predicate)
+    if (found) return found
+  }
+}
+
+function nodeText(node) {
+  return node.text + node.children.map(nodeText).join('')
+}
+
+function hasClass(node, name) {
+  return typeof node.props.class === 'string' && node.props.class.split(' ').includes(name)
+}
+
+async function waitFor(predicate) {
+  for (let attempt = 0; attempt < 150; attempt++) {
+    const value = predicate()
+    if (value) return value
+    await setTimeout(20)
+  }
+  assert.fail('Expected the menu to finish updating')
 }
 
 const originalFetch = globalThis.fetch
@@ -72,9 +166,17 @@ try {
   const daysByDate = new Map(days.map((day) => [day.date, day]))
 
   await test('week table and day selector always include seven dates', async () => {
-    const table = await render('WeekView', { week, dates, daysByDate, selectedDate: date, today: dates[6] })
-    assert.equal([...table.matchAll(/data-date="\d{4}-\d{2}-\d{2}"/g)].length, 7)
-    assert.equal([...table.matchAll(/<th scope="row"/g)].length, 4)
+    const table = await render('WeekView', {
+      week, dates, daysByDate: new Map([[date, { ...daysByDate.get(date), auditCount: 1 }]]),
+      selectedDate: date, today: dates[6],
+    })
+    const headings = table.match(/<thead\b[^>]*>[\s\S]*?<\/thead>/)?.[0] ?? ''
+    const mealRows = table.match(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/)?.[0] ?? ''
+    const columnDates = (html) => [...html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1])
+    assert.deepEqual(columnDates(headings), dates)
+    assert.deepEqual(columnDates(mealRows), Array.from({ length: 4 }, () => dates).flat())
+    assert.equal([...table.matchAll(/<th scope="row"/g)].length, 5)
+    assert.match(table, /<tfoot\b[^>]*>[\s\S]*?当天小结[\s\S]*?1 餐[\s\S]*?搭配提醒 1[\s\S]*?<\/tfoot>/)
     assert.match(table, /星期日/)
     assert.match(table, /未登记/)
     assert.match(table, /已确认：确认替餐甲/)
@@ -89,6 +191,96 @@ try {
     assert.equal(buttons.length, 7)
     assert.match(buttons[2], /aria-pressed="true"[\s\S]*?day-tab-number[^>]*>25<\/span><span class="day-tab-weekday"[^>]*>周三<\/span>/)
     assert.match(buttons[6], /aria-current="date"[\s\S]*?day-tab-number[^>]*>29<\/span><span class="day-tab-weekday"[^>]*>周日<\/span>/)
+  })
+
+  await test('weekly cells open the chosen day, menu photos open directly, and day filters survive loading', async () => {
+    const dateWithMenu = '2026-11-25'
+    const dateWithoutMenu = '2026-11-29'
+    const archivedWeek = '2026-W47'
+    const expectedDay = buildMenuDays(await loadWeek(week), data.allergens, data.substitutes, data.substituteLibrary)
+      .find((entry) => entry.date === dateWithMenu)
+    const expectedImage = expectedDay?.meals.flatMap((meal) => meal.images)[0]
+    assert.ok(expectedImage)
+
+    let releaseArchive
+    const archiveLoading = new Promise((resolve) => { releaseArchive = resolve })
+    let archiveHeld = false
+    const localFetch = globalThis.fetch
+    const { app, root, body, document, prints } = await mountMenu(async (url) => {
+      if (archiveHeld && url.endsWith(`/weeks/${archivedWeek}.json`)) await archiveLoading
+      return localFetch(url)
+    })
+    const byClass = (name) => findNode(root, (node) => hasClass(node, name))
+    const byText = (label) => findNode(root, (node) => node.tag === 'button' && nodeText(node).trim() === label)
+    const weekPicker = () => findNode(root, (node) => node.props.id === 'menu-week')
+    const datePicker = () => findNode(root, (node) => node.props.id === 'menu-date')
+    const change = (input, value) => input.props.onChange({ target: { value } })
+    const dayCell = (date) => findNode(root, (node) => hasClass(node, 'week-meal-button') && node.props['data-date'] === date)
+    const dialog = (id) => findNode(body, (node) => node.tag === 'dialog' && node.props['aria-labelledby'] === id)
+    const mealFilter = (label) => findNode(byClass('day-filters'), (node) => node.tag === 'button' && nodeText(node).trim() === label)
+    try {
+      await waitFor(weekPicker)
+      if (weekPicker().props.value !== week) change(weekPicker(), week)
+      await waitFor(() => dayCell(dateWithMenu))
+
+      assert.equal(byText('打印本周').props.disabled, false)
+      byText('打印本周').props.onClick()
+      assert.equal(prints(), 1)
+      assert.equal(dialog('export-dialog-title').open, false)
+
+      byClass('week-scroll').scrollLeft = 145
+      dayCell(dateWithMenu).props.onClick()
+      await nextTick()
+      assert.ok(byClass('day-menu'))
+      assert.equal(datePicker().props.value, dateWithMenu)
+      assert.equal(document.title, `${formatMonthDay(dateWithMenu)} · Leleat`)
+      assert.equal(byClass('week-scroll'), undefined)
+
+      const menuButton = byClass('day-menu-image')
+      assert.match(nodeText(menuButton), /查看菜单/)
+      assert.equal(findNode(menuButton, (node) => node.tag === 'img').props.src, expectedImage.src)
+      menuButton.props.onClick()
+      await nextTick()
+      const photo = dialog('menu-image-title')
+      assert.equal(photo.open, true)
+      assert.equal(findNode(photo, (node) => node.tag === 'img').props.src, expectedImage.src)
+      assert.equal(dialog('trace-title').open, false)
+      findNode(photo, (node) => node.tag === 'button').props.onClick()
+      await nextTick()
+      assert.equal(photo.open, false)
+
+      byText('周览').props.onClick()
+      await nextTick()
+      assert.equal(byClass('week-scroll').scrollLeft, 145)
+      dayCell(dateWithoutMenu).props.onClick()
+      await nextTick()
+      assert.equal(datePicker().props.value, dateWithoutMenu)
+      assert.match(nodeText(byClass('day-menu')), /没有登记食谱/)
+      assert.equal(byClass('day-menu-image'), undefined)
+
+      change(datePicker(), dateWithMenu)
+      await nextTick()
+      mealFilter('仅需替餐').props.onClick()
+      await nextTick()
+      assert.equal(mealFilter('仅需替餐').props['aria-pressed'], true)
+      archiveHeld = true
+      change(weekPicker(), archivedWeek)
+      await nextTick()
+      assert.match(nodeText(byClass('menu-week-state')), /正在读取/)
+      const printWhileLoading = byText('打印本周')
+      assert.equal(printWhileLoading.props.disabled, true)
+      printWhileLoading.props.onClick()
+      assert.equal(prints(), 1)
+      releaseArchive()
+      await waitFor(() => byClass('day-filters'))
+      assert.equal(mealFilter('仅需替餐').props['aria-pressed'], true)
+      mealFilter('全部').props.onClick()
+      await nextTick()
+      assert.equal(mealFilter('全部').props['aria-pressed'], true)
+    } finally {
+      releaseArchive()
+      app.unmount()
+    }
   })
 
   await test('paper and Word show only confirmed substitutions; CSV preserves candidate provenance', async () => {

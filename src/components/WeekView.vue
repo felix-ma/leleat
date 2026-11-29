@@ -41,6 +41,8 @@ const columns = computed(() =>
       weekday: weekdayLong(date),
       monthDay: formatMonthDay(date),
       riskCount,
+      mealCount: day?.meals.length ?? 0,
+      auditCount: day?.auditCount ?? 0,
       status: !day ? '未登记' : riskCount > 0 ? `需替餐 ${riskCount} 道` : '未标记风险',
     }
   }),
@@ -52,6 +54,7 @@ const rows = computed(() =>
     label: MEAL_LABELS[period],
     cells: columns.value.map((column) => ({
       date: column.date,
+      dateLabel: `${column.monthDay} ${column.weekday}`,
       isWeekend: column.isWeekend,
       isToday: column.isToday,
       meal: column.day?.meals.find((meal) => meal.mealPeriod === period),
@@ -100,7 +103,7 @@ function revealDate(date: string): void {
     return
   }
 
-  const heading = Array.from(region.querySelectorAll<HTMLButtonElement>('[data-date]')).find(
+  const heading = Array.from(region.querySelectorAll<HTMLButtonElement>('.week-date[data-date]')).find(
     (button) => button.dataset.date === date,
   )
   if (!heading) return
@@ -113,6 +116,16 @@ function revealDate(date: string): void {
   else if (right > visibleEnd) region.scrollLeft += right - visibleEnd
 }
 
+function revealFocusedDate(date: string, event: FocusEvent): void {
+  // Keyboard focus should clear the sticky column; a touch must not move its target before click.
+  if ((event.currentTarget as HTMLButtonElement | null)?.matches(':focus-visible')) revealDate(date)
+}
+
+function selectDate(date: string): void {
+  reportScroll()
+  emit('select', date)
+}
+
 onMounted(restoreScroll)
 watch(() => props.week, restoreScroll, { flush: 'post' })
 defineExpose({ revealDate })
@@ -123,7 +136,7 @@ defineExpose({ revealDate })
     <div class="week-bar">
       <h2 :id="titleId">整周食谱</h2>
       <p :id="helpId">
-        <span class="week-gesture"><span aria-hidden="true">↔ </span>左右滑动看整周 · </span>点日期看当天
+        <span class="week-gesture"><span aria-hidden="true">↔ </span>左右滑动看整周 · </span>点日期或餐次看当天
       </p>
     </div>
     <div
@@ -157,8 +170,8 @@ defineExpose({ revealDate })
                 :data-date="column.date"
                 :aria-current="column.isToday ? 'date' : undefined"
                 :aria-label="`${column.weekday}${column.isToday ? ' 今天' : ''}，${column.monthDay}，${column.status}，查看当天食谱`"
-                @focus="revealDate(column.date)"
-                @click="emit('select', column.date)"
+                @focus="revealFocusedDate(column.date, $event)"
+                @click="selectDate(column.date)"
               >
                 <strong>{{ column.weekday }} <small v-if="column.isToday" class="today-label">今天</small></strong>
                 <time :datetime="column.date">{{ column.monthDay }}</time>
@@ -173,21 +186,49 @@ defineExpose({ revealDate })
             <td
               v-for="cell in row.cells"
               :key="cell.date"
+              class="week-meal-cell"
               :class="{ weekend: cell.isWeekend, current: cell.isToday }"
             >
-              <ul v-if="cell.dishes.length" class="week-dishes" role="list">
-                <li v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`">
-                  <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
-                  <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed }">
-                    <template v-if="dish.allergens">{{ dish.allergens }} · </template>
-                    {{ dish.confirmed ? `已确认：${dish.confirmed}` : '替餐待确认' }}
+              <button
+                type="button"
+                class="week-meal-button"
+                :data-date="cell.date"
+                @focus="revealFocusedDate(cell.date, $event)"
+                @click="selectDate(cell.date)"
+              >
+                <span class="sr-only">{{ cell.dateLabel }} {{ row.label }}，</span>
+                <span v-if="cell.dishes.length" class="week-dishes">
+                  <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
+                    <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
+                    <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed }">
+                      <template v-if="dish.allergens">{{ dish.allergens }} · </template>
+                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : '替餐待确认' }}
+                    </span>
                   </span>
-                </li>
-              </ul>
-              <span v-else class="not-listed">未登记</span>
+                </span>
+                <span v-else class="not-listed">未登记</span>
+                <span class="sr-only">，查看当天食谱</span>
+              </button>
             </td>
           </tr>
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" class="row-label">当天小结</th>
+            <td
+              v-for="column in columns"
+              :key="column.date"
+              class="week-day-summary"
+              :class="{ weekend: column.isWeekend, current: column.isToday }"
+            >
+              <template v-if="column.day">
+                <span>{{ column.mealCount }} 餐</span>
+                <span v-if="column.auditCount" class="week-audit-count">搭配提醒 {{ column.auditCount }}</span>
+              </template>
+              <span v-else>未登记</span>
+            </td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   </section>
@@ -271,8 +312,39 @@ defineExpose({ revealDate })
   border-inline-end: none;
 }
 
-.week-table tbody tr:last-child > * {
+.week-table tfoot tr:last-child > * {
   border-bottom: none;
+}
+
+.week-table .week-meal-cell {
+  position: relative;
+  padding: 0;
+}
+
+.week-meal-button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* A meal shorter than its neighbors still has the entire cell as its target. */
+.week-meal-button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.week-meal-button:focus-visible { outline: none; }
+.week-meal-button:focus-visible::after {
+  outline: 2px solid var(--menu-focus, #285941);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .week-meal-button:hover::after { background: #2859410d; }
 }
 
 .week-table thead th {
@@ -356,14 +428,13 @@ defineExpose({ revealDate })
   font-weight: 700;
 }
 
-.week-dishes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.week-dishes,
+.week-dish {
+  display: block;
   font-size: 0.94rem;
 }
 
-.week-dishes li + li {
+.week-dish + .week-dish {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--menu-line, #dedfd3);
@@ -381,8 +452,16 @@ defineExpose({ revealDate })
   color: var(--menu-forest, #285941);
 }
 
-.not-listed {
+.not-listed,
+.week-day-summary {
   color: var(--menu-muted, #526256);
   font-size: 0.82rem;
+}
+
+.week-audit-count {
+  display: block;
+  margin-top: 3px;
+  color: var(--menu-amber, #694416);
+  font-weight: 650;
 }
 </style>

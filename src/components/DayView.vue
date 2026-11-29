@@ -14,7 +14,7 @@ const emit = defineEmits<{
 }>()
 
 const titleId = useId()
-const onlyRisk = ref(false)
+const onlyRisk = defineModel<boolean>('onlyRisk', { required: true })
 const allMealsButton = ref<HTMLButtonElement | null>(null)
 const visibleMeals = computed(() => {
   const meals = props.day?.meals ?? []
@@ -52,18 +52,20 @@ function resetFilter(): void {
               仅需替餐
             </button>
           </div>
-          <div v-if="images.length" class="day-images" role="group" aria-label="查看食谱原图">
+          <div v-if="images.length" class="day-images" role="group" aria-label="查看当天食谱图">
             <button
               v-for="(image, index) in images"
               :key="image.src"
               type="button"
-              class="menu-control"
-              :aria-label="`食谱原图${images.length > 1 ? ` ${index + 1}` : ''}：${image.alt}`"
+              class="menu-control day-menu-image"
+              :aria-label="`查看菜单${images.length > 1 ? ` ${index + 1}` : ''}：${image.alt}`"
               @click="emit('preview', image)"
             >
-              食谱原图{{ images.length > 1 ? ` ${index + 1}` : '' }}
+              <img :src="image.src" alt="" width="36" height="30" loading="lazy" decoding="async" />
+              <span>查看菜单{{ images.length > 1 ? ` ${index + 1}` : '' }}</span>
             </button>
           </div>
+          <p v-else class="day-image-unavailable">暂无当天食谱图</p>
         </div>
       </div>
 
@@ -142,6 +144,23 @@ function resetFilter(): void {
   background: var(--menu-forest, #285941);
   color: #fff;
 }
+
+.day-menu-image {
+  gap: 7px;
+  padding: 5px 9px;
+  color: var(--menu-forest, #285941);
+}
+
+.day-menu-image img {
+  width: 36px;
+  height: 30px;
+  border: 1px solid var(--menu-line, #dedfd3);
+  border-radius: 5px;
+  background: var(--menu-paper, #f8f6ef);
+  object-fit: cover;
+}
+
+.day-image-unavailable { color: var(--menu-muted, #526256); font-size: .82rem; }
 
 .filter-note,
 .day-empty p {

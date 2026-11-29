@@ -76,10 +76,10 @@ const dishRows = computed(() =>
       <button
         type="button"
         class="menu-control dish-detail"
-        :aria-label="`详情：${dish.name}的食材与来源`"
+        :aria-label="`溯源：${dish.name}的食材与来源`"
         @click="emit('trace', dish, meal)"
       >
-        详情
+        溯源
       </button>
     </div>
     <p v-if="!meal.dishes.length" class="meal-meta">该餐次没有登记菜品。</p>

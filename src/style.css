@@ -147,6 +147,8 @@
 }
 
 .menu-brand { min-width: 0; }
+.menu-brand-actions { display: flex; flex: none; gap: 6px; }
+.menu-brand-actions button { white-space: nowrap; }
 .menu-brand-name { font-size: 1.05rem; font-weight: 750; line-height: 1.25; }
 .menu-brand-note { margin-top: 2px; color: var(--menu-muted); font-size: .78rem; }
 
@@ -267,7 +269,8 @@
 .menu-pill-risk { background: var(--menu-rose-bg); color: var(--menu-rose); }
 .menu-date-jump { margin-inline-start: auto; max-width: 100%; font-size: .85rem; }
 .menu-date-jump summary { min-height: 28px; padding-block: 3px; color: var(--menu-forest); cursor: pointer; font-weight: 650; }
-.menu-date-jump input { display: block; max-width: 100%; margin-top: 4px; }
+.menu-date-jump input { display: block; max-width: 100%; }
+details.menu-date-jump input { margin-top: 4px; }
 
 .menu-info {
   margin-top: 10px;

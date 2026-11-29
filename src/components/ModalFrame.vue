@@ -80,9 +80,10 @@ onBeforeUnmount(() => dialog.value?.close())
 }
 
 .menu-dialog--wide { --dialog-width: 48rem; }
-.menu-dialog--image { --dialog-width: 64rem; }
+.menu-dialog--image { --dialog-width: 72rem; }
 .menu-dialog::backdrop { background: #1c2d23aa; }
 .menu-dialog-panel { padding: clamp(14px, 4vw, 24px); }
+.menu-dialog--image .menu-dialog-panel { padding: clamp(8px, 2vw, 14px); }
 
 @media (max-width: 600px) {
   .menu-dialog:not(.menu-dialog--image) {

@@ -50,6 +50,7 @@ let weekRequest = 0
 const today = ref(todayIsoDate())
 const selectedDate = ref(today.value)
 const viewMode = ref<ViewMode>('week')
+const onlyRisk = ref(false)
 const landingHint = ref('')
 const exportOpen = ref(false)
 const traceTarget = shallowRef<DishTraceTarget | null>(null)
@@ -120,6 +121,8 @@ const pageTitle = computed(() => viewMode.value === 'week'
 const overlayOpen = computed(() => Boolean(traceTarget.value || preview.value || exportOpen.value))
 const buildCommit = typeof __BUILD_COMMIT__ === 'string' ? __BUILD_COMMIT__ : 'dev'
 const updatedAtLabel = computed(() => formatUpdatedAt(data.value?.updatedAt) || '未标注')
+const knowledgeCount = computed(() => Object.keys(data.value?.dishCatalog.dishes ?? {}).length)
+const substituteCount = computed(() => data.value?.substituteLibrary.recipes.length ?? 0)
 const knowledgeByName = computed(() => {
   const map = new Map<string, DishKnowledge>()
   for (const dish of Object.values(data.value?.dishCatalog.dishes ?? {})) {
@@ -168,7 +171,7 @@ async function loadPageData(): Promise<void> {
         ? `已到周末或放学后，先显示 ${formatMonthDay(initialDate)} 所在周。`
         : ''
     selectedDate.value = initialDate
-    viewMode.value = 'week'
+    setViewMode('week')
     data.value = bundle
   } catch (caught) {
     console.error('[leleat] 数据加载失败', caught)
@@ -209,6 +212,8 @@ watch([weekView, dateToReveal], ([table, date]) => {
 }, { flush: 'post' })
 
 function setViewMode(mode: ViewMode): void {
+  if (mode === viewMode.value) return
+  if (mode === 'week') onlyRisk.value = false
   viewMode.value = mode
 }
 
@@ -277,6 +282,14 @@ function openPreview(image: ImagePreview): void {
   preview.value = image
 }
 
+function printWeek(): void {
+  if (weekReady.value && !overlayOpen.value) window.print()
+}
+
+watch(selectedDate, (date) => {
+  if (typeof document !== 'undefined') document.title = `${formatMonthDay(date)} · Leleat`
+}, { immediate: true })
+
 let bodyOverflow: string | null = null
 watch(overlayOpen, (open) => {
   if (open && bodyOverflow === null) {
@@ -314,7 +327,10 @@ onBeforeUnmount(() => {
           </span>
           <div><p class="menu-brand-name">乐乐食谱</p><p class="menu-brand-note">幼儿园食谱 · 过敏替餐</p></div>
         </div>
-        <button type="button" class="menu-control" :disabled="!data" @click="exportOpen = true">打印与导出</button>
+        <div class="menu-brand-actions" role="group" aria-label="打印与导出">
+          <button type="button" class="menu-control" :disabled="!weekReady" @click="printWeek">打印本周</button>
+          <button type="button" class="menu-control" :disabled="!data" @click="exportOpen = true">导出</button>
+        </div>
       </div>
     </header>
 
@@ -360,7 +376,11 @@ onBeforeUnmount(() => {
               <span class="menu-pill">{{ viewMode === 'week' ? `${weekDays.length} 天 · ${weekMealCount} 餐` : `${day?.meals.length ?? 0} 餐` }}</span>
               <span class="menu-pill" :class="visibleRiskCount ? 'menu-pill-risk' : ''">{{ visibleRiskCount ? `${visibleRiskCount} 项需替餐` : '未标记风险' }}</span>
             </p>
-            <details class="menu-date-jump">
+            <label v-if="viewMode === 'day'" class="menu-date-jump">
+              <span class="sr-only">选择日期</span>
+              <input id="menu-date" type="date" class="menu-control" :value="selectedDate" @change="onDateChange" />
+            </label>
+            <details v-else class="menu-date-jump">
               <summary>跳到日期</summary>
               <label for="menu-date" class="sr-only">选择日期</label>
               <input id="menu-date" type="date" class="menu-control" :value="selectedDate" @change="onDateChange" />
@@ -397,14 +417,14 @@ onBeforeUnmount(() => {
           @scroll="rememberWeekScroll"
           @select="openWeekDay"
         />
-        <DayView v-else :day="day" :images="dayImages" @trace="openTrace" @preview="openPreview" />
+        <DayView v-else v-model:only-risk="onlyRisk" :day="day" :images="dayImages" @trace="openTrace" @preview="openPreview" />
       </template>
     </main>
 
     <footer class="menu-site-footer">
       <div class="menu-wrap menu-footer-content">
         <p>食谱记录不等于安全保证；用餐前请核对当日配料、替餐和制作过程。</p>
-        <p class="menu-build"><span v-if="data">数据更新 {{ updatedAtLabel }} · </span>构建 {{ buildCommit }}</p>
+        <p class="menu-build"><span v-if="data">菜品库 {{ knowledgeCount }} 道 · 替餐库 {{ substituteCount }} 道 · 数据更新 {{ updatedAtLabel }} · </span>构建 {{ buildCommit }}</p>
       </div>
     </footer>
   </div>

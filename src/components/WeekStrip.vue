@@ -18,6 +18,7 @@ const emit = defineEmits<{
       type="button"
       class="menu-control day-tab"
       :class="{ weekend: day.isWeekend }"
+      :data-menu-status="!day.hasMenu ? 'unlisted' : day.riskDishCount > 0 ? 'risk' : 'listed'"
       :aria-label="`${day.monthDay} ${day.weekday}${day.isToday ? '，今天' : ''}，${!day.hasMenu ? '未登记' : day.riskDishCount > 0 ? `需替餐 ${day.riskDishCount} 道` : '未标记风险'}`"
       :aria-pressed="day.isSelected"
       :aria-current="day.isToday ? 'date' : undefined"
@@ -27,6 +28,10 @@ const emit = defineEmits<{
       <span class="day-tab-weekday">{{ day.weekday }}</span>
     </button>
   </div>
+  <p class="day-tabs-key" aria-hidden="true">
+    <span><i class="day-marker day-marker--risk" />需替餐</span>
+    <span><i class="day-marker day-marker--listed" />已登记 · 未标记风险</span>
+  </p>
 </template>
 
 <style scoped>
@@ -108,4 +113,43 @@ const emit = defineEmits<{
 .day-tab[aria-pressed='true'] .day-tab-weekday {
   color: inherit;
 }
+
+.day-tab[data-menu-status='risk']::before,
+.day-tab[data-menu-status='listed']::before {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 5px;
+  content: '';
+}
+
+.day-tab[data-menu-status='risk']::before,
+.day-marker--risk {
+  width: 5px;
+  height: 5px;
+  background: var(--menu-rose, #852d48);
+  transform: rotate(45deg);
+}
+
+.day-tab[data-menu-status='listed']::before,
+.day-marker--listed {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--menu-forest, #285941);
+  border-radius: 50%;
+}
+
+.day-tab[aria-pressed='true'][data-menu-status='risk']::before { background: #ffe1ea; }
+.day-tab[aria-pressed='true'][data-menu-status='listed']::before { border-color: currentColor; }
+
+.day-tabs-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  margin-top: 4px;
+  color: var(--menu-muted, #526256);
+  font-size: .75rem;
+}
+
+.day-tabs-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.day-marker { display: inline-block; }
 </style>
