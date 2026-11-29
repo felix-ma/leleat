@@ -11,47 +11,101 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="grid grid-cols-7 gap-1.5 rounded-2xl border border-ink/[0.07] bg-white/60 p-1.5">
+  <div class="days-tabs" role="group" aria-label="选择日期" tabindex="0">
     <button
       v-for="day in days"
       :key="day.date"
       type="button"
-      class="group relative flex min-w-0 flex-col items-center rounded-xl px-1 py-2.5 transition"
-      :class="[
-        day.isSelected
-          ? 'bg-ink text-white shadow-sm'
-          : 'text-ink hover:bg-ink/[0.045]',
-        day.isWeekend && !day.isSelected ? 'opacity-60' : '',
-      ]"
-      :aria-label="`${day.monthDay} ${day.weekday}${day.hasMenu ? `，${day.riskDishCount} 道需替餐` : '，无食谱'}`"
-      :aria-current="day.isSelected ? 'date' : undefined"
+      class="menu-control day-tab"
+      :class="{ weekend: day.isWeekend }"
+      :aria-label="`${day.monthDay} ${day.weekday}${day.isToday ? '，今天' : ''}，${!day.hasMenu ? '未登记' : day.riskDishCount > 0 ? `需替餐 ${day.riskDishCount} 道` : '未标记风险'}`"
+      :aria-pressed="day.isSelected"
+      :aria-current="day.isToday ? 'date' : undefined"
       @click="emit('select', day.date)"
     >
-      <span
-        class="text-[0.62rem] font-semibold tracking-wider"
-        :class="day.isSelected ? 'text-white/60' : 'text-ink-faint'"
-      >
-        {{ day.weekday }}
-      </span>
-      <span class="mt-1 text-sm font-bold leading-none">{{ day.dayNumber }}</span>
-      <span class="mt-1.5 flex h-1.5 items-center justify-center">
-        <span
-          v-if="day.riskDishCount > 0"
-          class="h-1.5 w-1.5 rounded-full"
-          :class="day.isSelected ? 'bg-berry-200' : 'bg-berry-500'"
-        ></span>
-        <span
-          v-else-if="day.hasMenu"
-          class="h-1.5 w-1.5 rounded-full"
-          :class="day.isSelected ? 'bg-leaf-200' : 'bg-leaf-500'"
-        ></span>
-      </span>
-      <span
-        v-if="day.isToday"
-        class="absolute right-1.5 top-1.5 h-1 w-1 rounded-full"
-        :class="day.isSelected ? 'bg-white' : 'bg-honey-600'"
-        aria-hidden="true"
-      ></span>
+      <span class="day-tab-number">{{ day.dayNumber }}</span>
+      <span class="day-tab-weekday">{{ day.weekday }}</span>
     </button>
   </div>
 </template>
+
+<style scoped>
+.days-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(2.125rem, 1fr));
+  gap: clamp(3px, 1vw, 6px);
+  margin-top: 13px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.day-tab {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--menu-line, #dedfd3);
+  border-radius: 12px;
+  padding: 5px 2px;
+  background: var(--menu-surface, #fffefa);
+  color: var(--menu-ink, #202c24);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.day-tab.weekend {
+  background: var(--menu-paper, #f8f6ef);
+}
+
+.day-tab:hover {
+  border-color: var(--menu-forest, #285941);
+}
+
+.day-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.day-tab-number,
+.day-tab-weekday {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.day-tab-number {
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-tab-weekday {
+  color: var(--menu-muted, #526256);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.day-tab[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.day-tab[aria-pressed='true'] {
+  border-color: var(--menu-forest, #285941);
+  background: var(--menu-forest, #285941);
+  color: #fff;
+}
+
+.day-tab[aria-pressed='true'] .day-tab-weekday {
+  color: inherit;
+}
+</style>

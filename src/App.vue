@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import DayView from './components/DayView.vue'
 import ExportDialog from './components/ExportDialog.vue'
 import ImageLightbox from './components/ImageLightbox.vue'
@@ -20,10 +20,9 @@ import {
   type RecipeEntry,
 } from './types'
 import { resolveAssetUrl } from './utils/assets'
-import { DataLoadError, loadWeek, loadStaticData } from './utils/dataLoader'
+import { DataLoadError, loadStaticData, loadWeek } from './utils/dataLoader'
 import {
   addDays,
-  formatDayLong,
   formatMonthDay,
   formatUpdatedAt,
   formatWeekNumber,
@@ -36,25 +35,29 @@ import {
 } from './utils/date'
 import { buildMenuDays, createWeekOptionsFromIndex, datesFromIndex } from './utils/menu'
 
-const RECIPES_FALLBACK_ERROR = '食谱数据加载失败，请稍后重试或确认仓库资源。'
-
+const RECIPES_FALLBACK_ERROR = '食谱数据加载失败，请稍后重试。'
+const SCHOOL_DAY_END_HOUR = 16
 type ViewMode = 'day' | 'week'
+type WeekLoadState = { week: string } & (
+  { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; recipes: RecipeEntry[] }
+)
 
-const data = ref<DataBundle | null>(null)
+const data = shallowRef<DataBundle | null>(null)
 const loading = ref(true)
 const error = ref('')
-/** 当前周的食谱，按需从 weeks/YYYY-Www.json 加载。 */
-const weekRecipes = ref<RecipeEntry[]>([])
-const weekLoading = ref(false)
-const weekError = ref('')
-const today = todayIsoDate()
-/** 幼儿园放学时间：16 点以后默认看下一天。 */
-const SCHOOL_DAY_END_HOUR = 16
-const selectedDate = ref(today)
+const weekState = shallowRef<WeekLoadState | null>(null)
+let weekRequest = 0
+const today = ref(todayIsoDate())
+const selectedDate = ref(today.value)
 const viewMode = ref<ViewMode>('week')
+const landingHint = ref('')
 const exportOpen = ref(false)
-const traceTarget = ref<DishTraceTarget | null>(null)
-const preview = ref<ImagePreview | null>(null)
+const traceTarget = shallowRef<DishTraceTarget | null>(null)
+const preview = shallowRef<ImagePreview | null>(null)
+const contextTitle = ref<HTMLHeadingElement | null>(null)
+const weekView = ref<InstanceType<typeof WeekView> | null>(null)
+const weekScroll = new Map<string, number>()
+const dateToReveal = ref<string | null>(null)
 
 const selectedWeek = computed(() => isoWeekForDate(selectedDate.value) ?? '')
 const weekDatesList = computed(() => weekDates(selectedDate.value))
@@ -62,27 +65,28 @@ const weekRangeLabel = computed(() =>
   formatWeekRange(weekDatesList.value[0] ?? '', weekDatesList.value[6] ?? ''),
 )
 const weekOptions = computed(() =>
-  data.value ? createWeekOptionsFromIndex(data.value.index.weeks) : [],
+  data.value ? createWeekOptionsFromIndex(data.value.index.weeks).reverse() : [],
 )
 const selectedWeekOption = computed(
   () => weekOptions.value.find((option) => option.week === selectedWeek.value) ?? null,
 )
-
-const weekEntries = computed(() => weekRecipes.value)
-
-const weekDays = computed<MenuDay[]>(() => {
-  if (!data.value) return []
-  return buildMenuDays(
-    weekEntries.value,
-    data.value.allergens,
-    data.value.substitutes,
-    data.value.substituteLibrary,
-  )
-})
-
-const weekDaysByDate = computed(
-  () => new Map(weekDays.value.map((day) => [day.date, day])),
+const mostRecentWeek = computed(() => weekOptions.value[0])
+const currentWeekState = computed(() =>
+  weekState.value?.week === selectedWeek.value ? weekState.value : null,
 )
+const weekLoading = computed(() =>
+  Boolean(selectedWeekOption.value && (!currentWeekState.value || currentWeekState.value.status === 'loading')),
+)
+const weekError = computed(() =>
+  currentWeekState.value?.status === 'error' ? currentWeekState.value.message : '',
+)
+const weekDays = computed<MenuDay[]>(() => {
+  const state = currentWeekState.value
+  if (!data.value || state?.status !== 'ready') return []
+  return buildMenuDays(state.recipes, data.value.allergens, data.value.substitutes, data.value.substituteLibrary)
+})
+const weekReady = computed(() => weekDays.value.length > 0)
+const weekDaysByDate = computed(() => new Map(weekDays.value.map((item) => [item.date, item])))
 const day = computed(() => weekDaysByDate.value.get(selectedDate.value) ?? null)
 const dayImages = computed(() => {
   const images = day.value?.meals.flatMap((meal) => meal.images) ?? []
@@ -92,52 +96,30 @@ const dayImages = computed(() => {
 const calendarCells = computed<CalendarDayCell[]>(() =>
   weekDatesList.value.map((date, index) => {
     const menuDay = weekDaysByDate.value.get(date)
-    const parsed = parseIsoDate(date)
     return {
       date,
       weekday: weekdayLabel(date),
       monthDay: formatMonthDay(date),
-      dayNumber: parsed ? String(parsed.getUTCDate()) : date.slice(8, 10),
+      dayNumber: String(parseIsoDate(date)?.getUTCDate() ?? ''),
       hasMenu: Boolean(menuDay),
       riskDishCount: menuDay?.riskDishCount ?? 0,
-      isToday: date === today,
+      isToday: date === today.value,
       isSelected: date === selectedDate.value,
       isWeekend: index >= 5,
     }
   }),
 )
-
-const weekRiskCount = computed(() =>
-  weekDays.value.reduce((total, menuDay) => total + menuDay.riskDishCount, 0),
+const weekRiskCount = computed(() => weekDays.value.reduce((total, item) => total + item.riskDishCount, 0))
+const weekMealCount = computed(() => weekDays.value.reduce((total, item) => total + item.meals.length, 0))
+const visibleRiskCount = computed(() => viewMode.value === 'day' ? day.value?.riskDishCount ?? 0 : weekRiskCount.value)
+const showSummary = computed(() => viewMode.value === 'day' ? Boolean(day.value) : weekReady.value)
+const pageTitle = computed(() => viewMode.value === 'week'
+  ? weekRangeLabel.value
+  : `${formatMonthDay(selectedDate.value)} ${weekdayLabel(selectedDate.value)}`,
 )
-const weekMealCount = computed(() =>
-  weekDays.value.reduce((total, menuDay) => total + menuDay.meals.length, 0),
-)
-const availableDates = computed(() => (data.value ? datesFromIndex(data.value.index.weeks) : []))
-const defaultDate = computed(() => resolveDefaultDate(availableDates.value))
-const todayWeek = computed(() => isoWeekForDate(today) ?? '')
-/** 当前是否停在真实的今天 / 本周。 */
-const onToday = computed(() =>
-  viewMode.value === 'week'
-    ? selectedWeek.value === todayWeek.value
-    : selectedDate.value === today,
-)
-/** 默认日期因为放学或周末被推到了后面。 */
-const defaultAhead = computed(() => defaultDate.value !== today)
-const defaultHint = computed(() => {
-  if (!defaultAhead.value) return ''
-  if (defaultDate.value === addDays(today, 1)) {
-    return `已过放学时间，默认先看明天（${formatMonthDay(defaultDate.value)} ${weekdayLabel(defaultDate.value)}）的食谱`
-  }
-  return `已过放学时间或到周末，默认先看下周（${formatMonthDay(defaultDate.value)} ${weekdayLabel(defaultDate.value)} 起）的食谱`
-})
-// 构建号由 vite.config.ts 在打包时注入，用来核对是不是最新的构建。
+const overlayOpen = computed(() => Boolean(traceTarget.value || preview.value || exportOpen.value))
 const buildCommit = typeof __BUILD_COMMIT__ === 'string' ? __BUILD_COMMIT__ : 'dev'
-
-const knowledgeCount = computed(() =>
-  data.value ? Object.keys(data.value.dishCatalog.dishes).length : 0,
-)
-const substituteCount = computed(() => data.value?.substituteLibrary.recipes.length ?? 0)
+const updatedAtLabel = computed(() => formatUpdatedAt(data.value?.updatedAt) || '未标注')
 const knowledgeByName = computed(() => {
   const map = new Map<string, DishKnowledge>()
   for (const dish of Object.values(data.value?.dishCatalog.dishes ?? {})) {
@@ -146,25 +128,9 @@ const knowledgeByName = computed(() => {
   }
   return map
 })
-const updatedAtLabel = computed(() => {
-  if (!data.value) return ''
-  return formatUpdatedAt(data.value.updatedAt) || '未标注'
-})
-const headerStatusLabel = computed(() => {
-  if (loading.value) return '读取中…'
-  if (error.value) return '加载失败'
-  return updatedAtLabel.value || '未标注'
-})
-const pageTitle = computed(() => {
-  if (viewMode.value === 'week') return '这周吃什么'
-  return selectedDate.value === today ? '乐乐今天吃什么' : '当天食谱'
-})
-const overlayOpen = computed(
-  () => Boolean(traceTarget.value) || Boolean(preview.value) || exportOpen.value,
-)
 
 /** 周五放学后算下周，周末算下周一，其余 16 点后算次日。 */
-function smartDefaultDate(now = new Date()): string {
+function smartDefaultDate(now: Date): string {
   const iso = todayIsoDate(now)
   const weekday = now.getDay()
   if (weekday === 6) return addDays(iso, 2) ?? iso
@@ -173,28 +139,14 @@ function smartDefaultDate(now = new Date()): string {
   return addDays(iso, weekday === 5 ? 3 : 1) ?? iso
 }
 
-/**
- * 默认日期。
- * 1. 目标日有食谱就直接用；
- * 2. 目标日没食谱（放假、停课）时，优先在目标日所在那一周里找最近的一天；
- * 3. 目标那一周整体没有食谱时，取「最近有食谱的那一周」的第一个有食谱日，
- *    而不是最后一天——否则周五放学后会高亮到下周的周五。
- */
-function resolveDefaultDate(dates: string[], now = new Date()): string {
-  const target = smartDefaultDate(now)
-  if (dates.length === 0) return target
-  if (dates.includes(target)) return target
+/** 优先目标日或该周最近登记日；整周未登记时显示下一份周表或最新一份周表。 */
+function resolveDefaultDate(dates: string[], target: string): string {
+  if (dates.length === 0 || dates.includes(target)) return target
   const targetWeek = isoWeekForDate(target)
   const sameWeek = dates.filter((date) => isoWeekForDate(date) === targetWeek)
-  if (sameWeek.length > 0) {
-    const next = sameWeek.find((date) => date >= target)
-    return next ?? sameWeek[sameWeek.length - 1] ?? target
-  }
-  const later = dates.filter((date) => date > target)
-  if (later.length > 0) {
-    const week = isoWeekForDate(later[0])
-    return dates.find((date) => isoWeekForDate(date) === week) ?? later[0]
-  }
+  if (sameWeek.length > 0) return sameWeek.find((date) => date >= target) ?? sameWeek[sameWeek.length - 1]
+  const firstLater = dates.find((date) => date > target)
+  if (firstLater) return firstLater
   const lastWeek = isoWeekForDate(dates[dates.length - 1])
   return dates.find((date) => isoWeekForDate(date) === lastWeek) ?? dates[dates.length - 1]
 }
@@ -203,15 +155,21 @@ async function loadPageData(): Promise<void> {
   loading.value = true
   error.value = ''
   data.value = null
-
   try {
     const bundle = await loadStaticData()
-    data.value = bundle
-
-    // 每次进入都按当前时间决定默认日期，不再沿用上次记住的日子。
-    selectedDate.value = resolveDefaultDate(datesFromIndex(bundle.index.weeks))
+    const now = new Date()
+    today.value = todayIsoDate(now)
+    const dates = datesFromIndex(bundle.index.weeks)
+    const target = smartDefaultDate(now)
+    const initialDate = resolveDefaultDate(dates, target)
+    landingHint.value = dates.length === 0 ? '' : initialDate !== target
+      ? `${formatMonthDay(target)}的食谱尚未登记，先显示已登记的 ${formatMonthDay(initialDate)} 所在周。`
+      : initialDate !== today.value
+        ? `已到周末或放学后，先显示 ${formatMonthDay(initialDate)} 所在周。`
+        : ''
+    selectedDate.value = initialDate
     viewMode.value = 'week'
-    await loadSelectedWeek()
+    data.value = bundle
   } catch (caught) {
     console.error('[leleat] 数据加载失败', caught)
     error.value = caught instanceof DataLoadError ? caught.message : RECIPES_FALLBACK_ERROR
@@ -220,89 +178,92 @@ async function loadPageData(): Promise<void> {
   }
 }
 
-/** 加载当前周的食谱文件；同一周已在内存时不重复请求（loader 内部也有缓存）。 */
+/** 周键立即隔离内容，请求代次再隔离 A→B→A 等异步完成顺序。 */
 async function loadSelectedWeek(): Promise<void> {
   const week = selectedWeek.value
-  if (!week) {
-    weekRecipes.value = []
+  const request = ++weekRequest
+  if (!selectedWeekOption.value) {
+    weekState.value = null
     return
   }
-
-  if (weekEntries.value.length > 0 && weekRecipes.value[0]?.week === week) return
-
-  // 该周不在 index.json 里（放假、还没导入）就当作没有食谱，不要报错。
-  const known = data.value?.index.weeks.some((entry) => entry.week === week) ?? false
-  if (!known) {
-    weekRecipes.value = []
-    weekError.value = ''
-    weekLoading.value = false
-    return
-  }
-
-  weekLoading.value = true
-  weekError.value = ''
+  weekState.value = { week, status: 'loading' }
   try {
     const recipes = await loadWeek(week)
-    // 加载期间用户可能又切了周，只有仍然选中这一周时才写入。
-    if (selectedWeek.value === week) weekRecipes.value = recipes
-  } catch (caught) {
-    console.error('[leleat] 周食谱加载失败', caught)
-    if (selectedWeek.value === week) {
-      weekRecipes.value = []
-      weekError.value = caught instanceof DataLoadError ? caught.message : RECIPES_FALLBACK_ERROR
+    if (request === weekRequest && selectedWeek.value === week) {
+      weekState.value = { week, status: 'ready', recipes }
     }
-  } finally {
-    weekLoading.value = false
+  } catch (caught) {
+    if (request !== weekRequest || selectedWeek.value !== week) return
+    console.error('[leleat] 周食谱加载失败', caught)
+    const message = caught instanceof DataLoadError ? caught.message : RECIPES_FALLBACK_ERROR
+    weekState.value = { week, status: 'error', message }
   }
 }
 
-watch(selectedWeek, () => {
-  void loadSelectedWeek()
-})
+watch([data, selectedWeek], () => { void loadSelectedWeek() })
+watch([weekView, dateToReveal], ([table, date]) => {
+  if (table && date) {
+    table.revealDate(date)
+    dateToReveal.value = null
+  }
+}, { flush: 'post' })
 
 function setViewMode(mode: ViewMode): void {
-  if (mode === viewMode.value) return
   viewMode.value = mode
-  // 切到日视图时回到「现在该看的那一天」。
-  if (mode === 'day') selectedDate.value = resolveDefaultDate(availableDates.value)
 }
 
 function selectStripDate(date: string): void {
   selectedDate.value = date
+  dateToReveal.value = null
+  landingHint.value = ''
 }
 
-function openWeekDay(date: string): void {
-  selectedDate.value = date
-  viewMode.value = 'day'
+async function openWeekDay(date: string): Promise<void> {
+  selectStripDate(date)
+  setViewMode('day')
+  await nextTick()
+  contextTitle.value?.focus()
+}
+
+function rememberWeekScroll(left: number, week: string): void {
+  weekScroll.set(week, left)
 }
 
 function stepDate(direction: -1 | 1): void {
-  const amount = viewMode.value === 'day' ? direction : direction * 7
-  const next = addDays(selectedDate.value, amount)
-  if (next) selectedDate.value = next
+  const next = addDays(selectedDate.value, viewMode.value === 'day' ? direction : direction * 7)
+  if (next) selectStripDate(next)
+}
+
+function selectWeek(week: string): void {
+  if (week === selectedWeek.value) return
+  const entry = data.value?.index.weeks.find((item) => item.week === week)
+  if (entry) selectStripDate(entry.dates[0] ?? entry.startDate)
 }
 
 function onDateChange(event: Event): void {
-  const value = (event.target as HTMLInputElement).value
-  if (parseIsoDate(value)) selectedDate.value = value
+  const input = event.target as HTMLInputElement
+  if (parseIsoDate(input.value)) selectStripDate(input.value)
+  else input.value = selectedDate.value
+}
+
+function refreshToday(): void {
+  today.value = todayIsoDate()
 }
 
 function goToday(): void {
-  selectedDate.value = today
+  refreshToday()
+  selectStripDate(today.value)
+  if (viewMode.value === 'week') dateToReveal.value = today.value
 }
 
 function openTrace(dish: MenuDish, meal: MenuMeal): void {
   const knowledge = knowledgeByName.value.get(dish.name)
-  const images =
-    dayImages.value.length > 0
-      ? dayImages.value
-      : (knowledge?.sourceImages ?? []).map((src) => ({
-          src: resolveAssetUrl(src),
-          alt: `${dish.name}的历史食谱原图`,
-        }))
-
+  const images = dayImages.value.length > 0 ? dayImages.value : (knowledge?.sourceImages ?? []).map((src) => ({
+    src: resolveAssetUrl(src),
+    alt: `${dish.name}的历史食谱图`,
+  }))
   traceTarget.value = {
-    date: selectedDate.value,
+    date: meal.date,
     mealLabel: meal.mealLabel,
     mealTime: MEAL_TIMES[meal.mealPeriod],
     dish,
@@ -316,310 +277,140 @@ function openPreview(image: ImagePreview): void {
   preview.value = image
 }
 
-function closeOverlays(): void {
-  if (preview.value) {
-    preview.value = null
-    return
-  }
-  if (traceTarget.value) {
-    traceTarget.value = null
-    return
-  }
-  if (exportOpen.value) {
-    exportOpen.value = false
-  }
-}
-
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') closeOverlays()
-}
-
-function printWeek(): void {
-  window.print()
-}
-
-watch(selectedDate, (date) => {
-  if (!date) return
-  document.title = `${formatMonthDay(date)} · Leleat`
-})
-
+let bodyOverflow: string | null = null
 watch(overlayOpen, (open) => {
-  document.body.style.overflow = open ? 'hidden' : ''
+  if (open && bodyOverflow === null) {
+    bodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  } else if (!open && bodyOverflow !== null) {
+    document.body.style.overflow = bodyOverflow
+    bodyOverflow = null
+  }
 })
 
 onMounted(() => {
-  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('focus', refreshToday)
+  document.addEventListener('visibilitychange', refreshToday)
   void loadPageData()
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
+  ++weekRequest
+  window.removeEventListener('focus', refreshToday)
+  document.removeEventListener('visibilitychange', refreshToday)
+  if (bodyOverflow !== null) document.body.style.overflow = bodyOverflow
 })
 </script>
 
 <template>
-  <div class="screen-only min-h-screen">
-    <header class="border-b border-ink/[0.06] bg-cream/85">
-      <div
-        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8"
-      >
-        <div class="flex items-center gap-3">
-          <span
-            class="flex h-10 w-10 items-center justify-center rounded-2xl bg-leaf-600 text-white"
-            aria-hidden="true"
-          >
-            <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none">
-              <path
-                d="M23.8 7.2c-7.7.5-14.5 3.7-15 11.5-.2 3.7 2.4 6.1 5.9 5.8 6.8-.6 8.5-7.4 9.1-17.3Z"
-                fill="currentColor"
-              />
-              <path d="M10.4 26.8c2.4-5.2 5.6-8.5 9.7-11" stroke="#3f684d" stroke-width="1.9" stroke-linecap="round" />
+  <div class="screen-only menu-site">
+    <header class="menu-site-header">
+      <div class="menu-wrap menu-brandbar">
+        <div class="menu-brand">
+          <span class="menu-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19c-1-5 1-9 7-12 1 6-2 10-7 10M10 16c-5 0-6-3-6-7 4 0 7 2 7 5m1 5v2" />
             </svg>
           </span>
-          <div>
-            <p class="font-display text-lg font-bold leading-tight tracking-wide text-ink">Leleat</p>
-            <p class="mt-0.5 text-[0.68rem] tracking-wide text-ink-muted">乐乐食谱替餐助手</p>
-          </div>
+          <div><p class="menu-brand-name">乐乐食谱</p><p class="menu-brand-note">幼儿园食谱 · 过敏替餐</p></div>
         </div>
-
-        <div class="flex items-center gap-4">
-          <div class="hidden text-right sm:block">
-            <p class="eyebrow">菜品知识库</p>
-            <p class="mt-1 text-xs font-medium text-ink-muted">
-              {{ knowledgeCount }} 道菜 · {{ substituteCount }} 个替餐
-            </p>
-          </div>
-          <div class="text-right">
-            <p class="eyebrow">数据更新</p>
-            <p class="mt-1 text-xs font-medium text-ink-muted">{{ headerStatusLabel }}</p>
-          </div>
-        </div>
+        <button type="button" class="menu-control" :disabled="!data" @click="exportOpen = true">打印与导出</button>
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-      <div v-if="loading" class="animate-pulse" aria-busy="true" aria-label="正在加载食谱数据">
-        <div class="h-32 rounded-2xl bg-white/55"></div>
-        <div class="mt-4 grid grid-cols-7 gap-1.5">
-          <div v-for="index in 7" :key="index" class="h-16 rounded-xl bg-white/45"></div>
-        </div>
-        <div class="mt-5 space-y-3">
-          <div class="h-36 rounded-2xl bg-white/55"></div>
-          <div class="h-44 rounded-2xl bg-white/45"></div>
-          <div class="h-44 rounded-2xl bg-white/45"></div>
-        </div>
-      </div>
+    <main id="main" class="menu-wrap menu-main">
+      <div v-if="loading" class="menu-state" aria-busy="true" role="status">正在读取食谱索引…</div>
+      <section v-else-if="error" class="menu-state" role="alert">
+        <h1>食谱未能加载</h1>
+        <p>{{ error }}</p>
+        <button type="button" class="menu-control menu-primary" @click="loadPageData">重新加载</button>
+      </section>
 
-      <div v-else-if="error" class="card mx-auto max-w-xl px-6 py-12 text-center" role="alert">
-        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-berry-50 text-berry-600">
-          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 8v5M12 16.5v.1M10.3 4.2 3.1 17a2 2 0 0 0 1.7 3h14.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-        <h1 class="mt-5 font-display text-2xl font-semibold text-ink">食谱还没加载出来</h1>
-        <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-muted">{{ error }}</p>
-        <p class="mt-2 text-xs leading-5 text-ink-faint">
-          请确认 public/assets/data/ 下的 JSON 文件存在且格式正确。
-        </p>
-        <button type="button" class="btn btn-primary mt-6" @click="loadPageData">重新加载</button>
-      </div>
-
-      <template v-else-if="data">
-        <div
-          v-if="weekError"
-          class="mb-4 flex flex-col gap-3 rounded-2xl border border-honey-200 bg-honey-50 px-4 py-3 text-sm text-honey-800 sm:flex-row sm:items-center sm:justify-between"
-          role="alert"
-        >
-          <span>{{ weekError }}</span>
-          <button type="button" class="btn btn-ghost shrink-0" @click="loadSelectedWeek">重试</button>
-        </div>
-        <div
-          v-else-if="weekLoading && weekDays.length === 0"
-          class="animate-pulse rounded-2xl bg-white/55 p-6 text-sm text-ink-faint"
-          aria-busy="true"
-        >
-          正在加载 {{ selectedWeek }} 的食谱…
-        </div>
-
-        <section class="rounded-2xl border border-ink/[0.07] bg-white/55 p-4 sm:p-5">
-          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="eyebrow">{{ viewMode === 'day' ? 'DAY VIEW' : 'WEEK VIEW' }}</p>
-                <span class="text-[0.68rem] font-medium text-ink-faint">
-                  {{ selectedWeek || '暂无周次' }} · {{ formatWeekNumber(selectedWeek) }}
-                </span>
-              </div>
-              <h1 class="mt-1.5 font-display text-2xl font-semibold text-ink sm:text-3xl">
-                {{ pageTitle }}
-              </h1>
-              <p class="mt-1 text-sm text-ink-muted">
-                {{ viewMode === 'day' ? formatDayLong(selectedDate) : weekRangeLabel }}
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-full bg-ink/[0.045] p-1" role="group" aria-label="切换日视图或周视图">
-                <button
-                  type="button"
-                  class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-                  :class="viewMode === 'day' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted'"
-                  :aria-pressed="viewMode === 'day'"
-                  @click="setViewMode('day')"
-                >
-                  日视图
-                </button>
-                <button
-                  type="button"
-                  class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-                  :class="viewMode === 'week' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted'"
-                  :aria-pressed="viewMode === 'week'"
-                  @click="setViewMode('week')"
-                >
-                  周视图
-                </button>
-              </div>
-
-              <button type="button" class="btn btn-secondary" @click="printWeek">
-                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path
-                    d="M6 7V3.5h8V7M6 14.5H4.5A1.5 1.5 0 0 1 3 13V9.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V13a1.5 1.5 0 0 1-1.5 1.5H14M6 11.5h8v5H6z"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                打印本周
-              </button>
-
-              <button type="button" class="btn btn-primary" @click="exportOpen = true">
-                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path
-                    d="M10 2.5v10m0 0 3.5-3.5M10 12.5 6.5 9M3.5 15v1.5h13V15"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                导出
-              </button>
-            </div>
+      <template v-else>
+        <div class="menu-controls">
+          <div class="menu-segment" role="group" aria-label="食谱视图">
+            <button type="button" :aria-pressed="viewMode === 'week'" @click="setViewMode('week')">周览</button>
+            <button type="button" :aria-pressed="viewMode === 'day'" @click="setViewMode('day')">日览</button>
           </div>
-
-          <div class="mt-4 flex flex-col gap-2 border-t border-ink/[0.06] pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="icon-btn h-10 w-10" aria-label="上一个日期或周" @click="stepDate(-1)">
-                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m12.5 4.5-5.5 5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+          <nav class="menu-navigation" aria-label="日期导航">
+            <div class="menu-week-picker">
+              <button type="button" class="menu-control menu-arrow" :aria-label="viewMode === 'day' ? '上一天' : '上一周'" @click="stepDate(-1)">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
               </button>
-              <label v-if="viewMode === 'day'" class="relative">
-                <span class="sr-only">选择日期</span>
-                <input
-                  type="date"
-                  class="h-10 rounded-xl border border-ink/10 bg-white/80 px-3 text-sm font-medium text-ink"
-                  :value="selectedDate"
-                  @change="onDateChange"
-                />
-              </label>
-              <span
-                v-else
-                class="flex h-10 items-center rounded-xl border border-ink/10 bg-white/80 px-3 text-sm font-semibold text-ink"
-              >
-                {{ weekRangeLabel }}
-              </span>
-              <button type="button" class="icon-btn h-10 w-10" aria-label="下一个日期或周" @click="stepDate(1)">
-                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="rounded-full px-3 py-2 text-xs font-semibold text-ink-muted transition hover:bg-ink/[0.045] hover:text-ink disabled:opacity-40"
-                :disabled="onToday"
-                @click="goToday"
-              >
-                {{ viewMode === 'week' ? '本周' : '今天' }}
+              <label for="menu-week" class="sr-only">选择已登记的周</label>
+              <select id="menu-week" class="menu-control menu-select" :value="selectedWeek" @change="selectWeek(($event.target as HTMLSelectElement).value)">
+                <option v-if="!selectedWeekOption" :value="selectedWeek">{{ formatWeekNumber(selectedWeek) }} · 未登记</option>
+                <option v-for="option in weekOptions" :key="option.week" :value="option.week">{{ option.label }}</option>
+              </select>
+              <button type="button" class="menu-control menu-arrow" :aria-label="viewMode === 'day' ? '下一天' : '下一周'" @click="stepDate(1)">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
               </button>
             </div>
+            <button type="button" class="menu-control" @click="goToday">回今天</button>
+          </nav>
+        </div>
 
-            <p class="text-xs text-ink-faint">
-              {{ weekMealCount }} 个餐次 · {{ weekRiskCount }} 道需替餐 · 菜品库 {{ knowledgeCount }} 道
+        <section class="menu-context" aria-labelledby="menu-title">
+          <div class="menu-context-name">
+            <p class="menu-kicker">{{ viewMode === 'week' ? '周览' : '日览' }} · {{ formatWeekNumber(selectedWeek) }}<span v-if="viewMode === 'day' && selectedDate === today"> · 今天</span></p>
+            <h1 id="menu-title" ref="contextTitle" tabindex="-1">{{ pageTitle }}</h1>
+          </div>
+          <div class="menu-context-actions">
+            <p v-if="showSummary" class="menu-summary" role="status">
+              <span class="menu-pill">{{ viewMode === 'week' ? `${weekDays.length} 天 · ${weekMealCount} 餐` : `${day?.meals.length ?? 0} 餐` }}</span>
+              <span class="menu-pill" :class="visibleRiskCount ? 'menu-pill-risk' : ''">{{ visibleRiskCount ? `${visibleRiskCount} 项需替餐` : '未标记风险' }}</span>
             </p>
+            <details class="menu-date-jump">
+              <summary>跳到日期</summary>
+              <label for="menu-date" class="sr-only">选择日期</label>
+              <input id="menu-date" type="date" class="menu-control" :value="selectedDate" @change="onDateChange" />
+            </details>
           </div>
         </section>
 
-        <div
-          v-if="defaultHint && !onToday"
-          class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-honey-100 bg-honey-50/70 px-3.5 py-2.5 text-xs leading-5 text-honey-700"
-          role="status"
-        >
-          <span>{{ defaultHint }}；「今天」标记仍是真实的 {{ formatMonthDay(today) }}。</span>
-          <button
-            type="button"
-            class="rounded-full bg-white/80 px-3 py-1 text-[0.68rem] font-semibold text-honey-700 ring-1 ring-inset ring-honey-100"
-            @click="goToday"
-          >
-            回到今天 {{ formatMonthDay(today) }}
-          </button>
-        </div>
+        <p v-if="landingHint" class="menu-info">{{ landingHint }}</p>
+        <WeekStrip v-if="viewMode === 'day' && !weekLoading && !weekError" :days="calendarCells" @select="selectStripDate" />
 
-        <div v-if="viewMode === 'day'" class="mt-4">
-          <WeekStrip :days="calendarCells" @select="selectStripDate" />
+        <div v-if="weekLoading" class="menu-state menu-week-state" aria-busy="true" role="status">
+          正在读取{{ formatWeekNumber(selectedWeek) }}食谱…
         </div>
-
-        <div class="mt-7">
-          <DayView
-            v-if="viewMode === 'day'"
-            :date="selectedDate"
-            :week="selectedWeek"
-            :day="day"
-            :images="dayImages"
-            :is-today="selectedDate === today"
-            @trace="openTrace"
-            @preview="openPreview"
-            @today="goToday"
-          />
-
-          <WeekView
-            v-else
-            :week="selectedWeek"
-            :dates="weekDatesList"
-            :days-by-date="weekDaysByDate"
-            :selected-date="selectedDate"
-            :today="today"
-            @select="openWeekDay"
-          />
-        </div>
-
-        <div v-if="weekOptions.length === 0" class="mt-6 rounded-2xl border border-honey-100 bg-honey-50/70 px-4 py-3 text-sm text-honey-700">
-          食谱库还是空的。请让本地 Agent 写入 weeks/ 后再刷新。
-        </div>
+        <section v-else-if="weekError" class="menu-state menu-week-state" role="alert">
+          <h2>这周食谱未能加载</h2>
+          <p>{{ weekError }}</p>
+          <button type="button" class="menu-control menu-primary" @click="loadSelectedWeek">重试这周</button>
+        </section>
+        <section v-else-if="!weekReady" class="menu-state menu-week-state">
+          <h2>这周暂无登记的食谱</h2>
+          <p>未登记不代表停餐，也不代表没有过敏风险。</p>
+          <button v-if="mostRecentWeek && mostRecentWeek.week !== selectedWeek" type="button" class="menu-control" @click="selectWeek(mostRecentWeek.week)">查看最近一周</button>
+        </section>
+        <WeekView
+          v-else-if="viewMode === 'week'"
+          :key="selectedWeek"
+          ref="weekView"
+          :week="selectedWeek"
+          :dates="weekDatesList"
+          :days-by-date="weekDaysByDate"
+          :selected-date="selectedDate"
+          :today="today"
+          :scroll-left="weekScroll.get(selectedWeek) ?? 0"
+          @scroll="rememberWeekScroll"
+          @select="openWeekDay"
+        />
+        <DayView v-else :day="day" :images="dayImages" @trace="openTrace" @preview="openPreview" />
       </template>
     </main>
 
-    <footer class="border-t border-ink/[0.06]">
-      <div
-        class="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-6 text-[0.7rem] leading-5 text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
-      >
-        <p>Leleat v0.1 · 日视图 / 周视图 · 菜品知识库 {{ knowledgeCount }} 道</p>
-        <p class="font-mono text-ink-faint/80">构建 {{ buildCommit }}</p>
-        <p>前端只读静态 JSON；识别与知识库增量维护由本地 Agent 完成。</p>
+    <footer class="menu-site-footer">
+      <div class="menu-wrap menu-footer-content">
+        <p>食谱记录不等于安全保证；用餐前请核对当日配料、替餐和制作过程。</p>
+        <p class="menu-build"><span v-if="data">数据更新 {{ updatedAtLabel }} · </span>构建 {{ buildCommit }}</p>
       </div>
     </footer>
   </div>
 
   <PrintSheet
-    v-if="data && selectedWeek"
+    v-if="data && weekReady"
     :week="selectedWeek"
     :dates="weekDatesList"
     :days="weekDays"
@@ -627,16 +418,19 @@ onBeforeUnmount(() => {
     :school-name="data.settings.schoolName"
     :updated-at="updatedAtLabel"
   />
+  <p v-else class="print-only print-sheet">当前周没有可打印的食谱，请在页面中确认数据已加载。</p>
 
   <TraceDialog :target="traceTarget" @close="traceTarget = null" @preview="openPreview" />
   <ImageLightbox :image="preview" @close="preview = null" />
-
   <ExportDialog
     v-if="data"
     :open="exportOpen"
     :selected-week="selectedWeek"
     :selected-week-option="selectedWeekOption"
-    :week-recipes="weekRecipes"
+    :week-days="weekDays"
+    :week-ready="weekReady"
+    :week-loading="weekLoading"
+    :week-error="weekError"
     :index="data.index"
     :allergens="data.allergens"
     :substitutes="data.substitutes"

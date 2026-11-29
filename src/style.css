@@ -5,18 +5,24 @@
 @layer base {
   :root {
     color-scheme: light;
-  }
-
-  html {
-    scroll-behavior: smooth;
+    --menu-paper: #f8f6ef;
+    --menu-surface: #fffefa;
+    --menu-ink: #202c24;
+    --menu-muted: #526256;
+    --menu-line: #dedfd3;
+    --menu-forest: #285941;
+    --menu-sage: #e7eee3;
+    --menu-rose: #852d48;
+    --menu-rose-bg: #f8e9ed;
+    --menu-amber: #694416;
+    --menu-amber-bg: #f8efd9;
+    --menu-focus: #30647c;
   }
 
   body {
-    @apply min-h-screen bg-cream font-sans text-ink antialiased;
-    background-image:
-      radial-gradient(circle at 12% -4%, rgba(82, 123, 92, 0.13), transparent 34rem),
-      radial-gradient(circle at 94% 8%, rgba(180, 70, 63, 0.06), transparent 26rem);
-    background-attachment: fixed;
+    @apply min-h-screen font-sans antialiased;
+    background: var(--menu-paper);
+    color: var(--menu-ink);
   }
 
   button,
@@ -26,7 +32,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgba(82, 123, 92, 0.45);
+    outline: 3px solid var(--menu-focus);
     outline-offset: 3px;
   }
 
@@ -108,6 +114,197 @@
   .ingredient-pill {
     @apply rounded-lg bg-ink/[0.045] px-2 py-1 text-xs font-medium text-ink-muted;
   }
+}
+
+.menu-site {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.menu-wrap {
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 26px);
+}
+
+.menu-site-header {
+  border-bottom: 1px solid var(--menu-line);
+  background: var(--menu-surface);
+}
+
+.menu-brandbar,
+.menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-brandbar {
+  min-height: 67px;
+  justify-content: space-between;
+  padding-block: 9px;
+}
+
+.menu-brand { min-width: 0; }
+.menu-brand-name { font-size: 1.05rem; font-weight: 750; line-height: 1.25; }
+.menu-brand-note { margin-top: 2px; color: var(--menu-muted); font-size: .78rem; }
+
+.menu-logo {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--menu-forest);
+  color: #fff;
+}
+
+.menu-logo svg { width: 24px; height: 24px; }
+
+.menu-control {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--menu-line);
+  border-radius: 12px;
+  padding: 7px 12px;
+  background: var(--menu-surface);
+  color: var(--menu-ink);
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.menu-control:hover:not(:disabled) { border-color: var(--menu-forest); }
+.menu-control:disabled { cursor: not-allowed; opacity: .55; }
+.menu-primary { border-color: var(--menu-forest); background: var(--menu-forest); color: #fff; }
+.menu-primary:hover:not(:disabled) { background: #214a36; }
+.menu-main { flex: 1; padding-block: 18px 38px; }
+
+.menu-controls,
+.menu-navigation {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.menu-controls { margin-bottom: 12px; }
+.menu-navigation { flex-wrap: nowrap; }
+.menu-navigation > button { flex: none; white-space: nowrap; }
+
+.menu-segment {
+  display: inline-flex;
+  gap: 3px;
+  border-radius: 14px;
+  padding: 3px;
+  background: var(--menu-sage);
+}
+
+.menu-segment button {
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 7px 14px;
+  font-size: .94rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-segment button:hover { background: #28594114; }
+.menu-segment button[aria-pressed='true'] { background: var(--menu-forest); color: #fff; }
+
+.menu-week-picker {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px;
+}
+
+.menu-arrow { padding: 0; }
+.menu-arrow svg { width: 20px; height: 20px; }
+.menu-select { display: block; width: 100%; max-width: 16rem; padding-inline: 7px; text-overflow: ellipsis; }
+
+.menu-context {
+  display: grid;
+  gap: 10px 18px;
+  align-items: end;
+  border: 1px solid #d5e1d5;
+  border-radius: 18px;
+  padding: 13px clamp(14px, 3vw, 22px);
+  background: var(--menu-sage);
+}
+
+.menu-context-name { min-width: 0; }
+.menu-context h1 { font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 750; line-height: 1.3; }
+.menu-context h1:focus-visible { outline-offset: 2px; }
+.menu-kicker { margin-bottom: 3px; color: var(--menu-forest); font-size: .83rem; font-weight: 700; }
+
+.menu-context-actions,
+.menu-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-context-actions { align-items: start; justify-content: space-between; }
+
+.menu-pill {
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: var(--menu-surface);
+  color: var(--menu-muted);
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.menu-pill-risk { background: var(--menu-rose-bg); color: var(--menu-rose); }
+.menu-date-jump { margin-inline-start: auto; max-width: 100%; font-size: .85rem; }
+.menu-date-jump summary { min-height: 28px; padding-block: 3px; color: var(--menu-forest); cursor: pointer; font-weight: 650; }
+.menu-date-jump input { display: block; max-width: 100%; margin-top: 4px; }
+
+.menu-info {
+  margin-top: 10px;
+  border-inline-start: 3px solid #b48a42;
+  border-radius: 0 12px 12px 0;
+  padding: 8px 11px;
+  background: var(--menu-amber-bg);
+  color: var(--menu-amber);
+  font-size: .875rem;
+}
+
+.menu-state {
+  border: 1px solid var(--menu-line);
+  border-radius: 18px;
+  padding: clamp(14px, 4vw, 24px);
+  background: var(--menu-surface);
+  color: var(--menu-muted);
+}
+
+.menu-week-state { margin-top: 12px; }
+.menu-state h1,
+.menu-state h2 { margin-bottom: 5px; color: var(--menu-ink); font-size: 1.15rem; font-weight: 700; }
+.menu-state button { margin-top: 12px; }
+
+.menu-site-footer { border-top: 1px solid var(--menu-line); color: var(--menu-muted); font-size: .82rem; }
+.menu-footer-content { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 18px; padding-block: 14px 20px; }
+.menu-build { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+@media (max-width: 540px) {
+  .menu-navigation { flex: 1 1 100%; }
+  .menu-week-picker { flex: 1; }
+  .menu-select { max-width: none; }
+}
+
+@media (min-width: 640px) {
+  .menu-context { grid-template-columns: minmax(0, 1fr) auto; }
+  .menu-context-actions { justify-content: flex-end; }
 }
 
 .modal-enter-active,

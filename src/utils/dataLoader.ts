@@ -335,7 +335,7 @@ function parseWeekDocument(value: unknown, expectedWeek: string): RecipeEntry[] 
   })
 
   if (value.recipes.length > 0 && recipes.length === 0) {
-    console.error(`[leleat] ${expectedWeek} 的周食谱里没有通过校验的条目。`)
+    throw new DataLoadError('week', `${expectedWeek} 的周食谱格式异常，没有可显示的条目。`)
   }
 
   return recipes
@@ -733,7 +733,11 @@ export function loadIngredientIndex(): Promise<IngredientIndex | null> {
   if (!ingredientIndexPromise) {
     ingredientIndexPromise = fetchOptionalJson('ingredient-index.json').then((raw) => {
       const parsed = parseIngredientIndex(raw)
-      if (!parsed) warn('ingredient-index.json 不可用，按食材统计功能将不可用。')
+      if (!parsed) {
+        // 暂时失败不永久缓存；下次打开溯源可以重新获取。
+        ingredientIndexPromise = null
+        warn('ingredient-index.json 暂不可用，按食材反查功能暂不可用。')
+      }
       return parsed
     })
   }

@@ -1,19 +1,24 @@
 <script setup lang="ts">
+import { computed, nextTick } from 'vue'
 import type {
   Allergen,
   DataIndex,
-  RecipeEntry,
+  MenuDay,
   SubstituteLibrary,
   SubstitutesMap,
   WeekOption,
 } from '../types'
 import ExportPanel from './ExportPanel.vue'
+import ModalFrame from './ModalFrame.vue'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   selectedWeek: string
   selectedWeekOption: WeekOption | null
-  weekRecipes: RecipeEntry[]
+  weekReady: boolean
+  weekLoading: boolean
+  weekError: string
+  weekDays: MenuDay[]
   index: DataIndex
   allergens: Allergen[]
   substitutes: SubstitutesMap
@@ -27,68 +32,81 @@ const emit = defineEmits<{
   close: []
 }>()
 
-function printCurrentWeek(): void {
-  window.print()
+const canPrint = computed(() =>
+  props.weekReady && !props.weekLoading && !props.weekError && props.weekDays.length > 0,
+)
+
+const printHint = computed(() => {
+  if (props.weekLoading) return '正在加载本周食谱…'
+  if (props.weekError) return '本周食谱加载失败，暂不能打印。'
+  if (!canPrint.value) return '本周没有可打印的食谱，可在下方选择历史日期导出。'
+  return 'A4 横向，包含周一至周五食谱和周一至周日补剂勾选。'
+})
+
+async function printCurrentWeek(): Promise<void> {
+  if (!props.open || !canPrint.value) return
+  emit('close')
+  // 先移除原生弹窗的顶层和遮罩，再打印最新确认可用的周表。
+  await nextTick()
+  if (!props.open && canPrint.value) window.print()
 }
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div
-        v-if="open"
-        class="screen-only fixed inset-0 z-50 flex items-end justify-center bg-ink/70 p-0 backdrop-blur-sm sm:items-center sm:p-5"
-        @click.self="emit('close')"
-      >
-        <div
-          class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-cream p-4 shadow-2xl sm:rounded-3xl sm:p-5"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="export-dialog-title"
-        >
-          <div class="mb-4 flex items-start justify-between gap-4 px-1">
-            <div>
-              <p class="eyebrow">Export & Print</p>
-              <h2 id="export-dialog-title" class="mt-1 font-display text-2xl font-semibold text-ink">
-                导出 / 打印
-              </h2>
-              <p class="mt-1 text-xs leading-5 text-ink-muted">
-                DOCX 可用 Word 继续修改；浏览器打印直接输出本周周表和 7 天补剂清单。
-              </p>
-            </div>
-            <button type="button" class="icon-btn" aria-label="关闭导出面板" @click="emit('close')">
-              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              </svg>
-            </button>
-          </div>
-
-          <div class="mb-4 flex flex-col gap-2 rounded-2xl border border-leaf-100 bg-leaf-50/70 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p class="text-sm font-semibold text-leaf-800">在线打印本周</p>
-              <p class="mt-0.5 text-xs text-leaf-700/75">
-                A4 横向，包含 5 天食谱和周一至周日补剂勾选。打印对话框若默认竖向，手动切到「横向」即可。
-              </p>
-            </div>
-            <button type="button" class="btn btn-secondary shrink-0 bg-white/70" @click="printCurrentWeek">
-              打印本周
-            </button>
-          </div>
-
-          <ExportPanel
-            :selected-week="selectedWeek"
-            :selected-week-option="selectedWeekOption"
-            :week-recipes="weekRecipes"
-            :index="index"
-            :allergens="allergens"
-            :substitutes="substitutes"
-            :substitute-library="substituteLibrary"
-            :supplements="supplements"
-            :school-name="schoolName"
-            :updated-at="updatedAt"
-          />
-        </div>
+  <ModalFrame :open="open" labelledby="export-dialog-title" size="wide" @close="emit('close')">
+    <div class="mb-4 flex items-start justify-between gap-4 px-1">
+      <div>
+        <p class="eyebrow">Export &amp; Print</p>
+        <h2 id="export-dialog-title" class="mt-1 font-display text-2xl font-semibold text-ink">
+          导出 / 打印
+        </h2>
+        <p class="mt-1 text-xs leading-5 text-ink-muted">
+          纸面和 Word 只列已确认的专属替餐；其他风险菜标为待核对。
+        </p>
       </div>
-    </Transition>
-  </Teleport>
+      <button
+        type="button"
+        class="icon-btn shrink-0"
+        aria-label="关闭导出面板"
+        autofocus
+        @click="emit('close')"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mb-4 flex flex-col gap-2 rounded-2xl border border-leaf-100 bg-leaf-50/70 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-sm font-semibold text-leaf-800">在线打印本周</p>
+        <p id="export-print-hint" class="mt-0.5 text-xs text-leaf-700/75" role="status">{{ printHint }}</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary shrink-0 bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="!canPrint"
+        aria-describedby="export-print-hint"
+        @click="printCurrentWeek"
+      >
+        打印本周
+      </button>
+    </div>
+
+    <ExportPanel
+      :selected-week="selectedWeek"
+      :selected-week-option="selectedWeekOption"
+      :week-ready="weekReady"
+      :week-loading="weekLoading"
+      :week-error="weekError"
+      :week-days="weekDays"
+      :index="index"
+      :allergens="allergens"
+      :substitutes="substitutes"
+      :substitute-library="substituteLibrary"
+      :supplements="supplements"
+      :school-name="schoolName"
+      :updated-at="updatedAt"
+    />
+  </ModalFrame>
 </template>

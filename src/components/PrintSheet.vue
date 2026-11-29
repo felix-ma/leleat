@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { MEAL_LABELS, MEAL_ORDER, type MealPeriod, type MenuDay, type MenuDish } from '../types'
 import { formatWeekNumber, formatWeekRange, weekdayLong } from '../utils/date'
+import { confirmedSubstitute } from '../utils/menu'
 
 const props = defineProps<{
   week: string
@@ -14,6 +15,7 @@ const props = defineProps<{
 
 const daysByDate = computed(() => new Map(props.days.map((day) => [day.date, day])))
 const menuDates = computed(() => props.dates.slice(0, 5))
+const supplementDates = computed(() => props.dates.slice(0, 7))
 
 interface MealRow {
   period: MealPeriod
@@ -22,8 +24,8 @@ interface MealRow {
 
 const mealRows = computed<MealRow[]>(() => {
   const labels = new Map<MealPeriod, string>()
-  for (const day of props.days) {
-    for (const meal of day.meals) {
+  for (const date of menuDates.value) {
+    for (const meal of daysByDate.value.get(date)?.meals ?? []) {
       if (!labels.has(meal.mealPeriod)) {
         labels.set(meal.mealPeriod, meal.mealLabel || MEAL_LABELS[meal.mealPeriod])
       }
@@ -37,6 +39,12 @@ const mealRows = computed<MealRow[]>(() => {
 function dishesFor(date: string, period: MealPeriod): MenuDish[] {
   const day = daysByDate.value.get(date)
   return day?.meals.find((meal) => meal.mealPeriod === period)?.dishes ?? []
+}
+
+function printSubstitute(dish: MenuDish): string {
+  if (dish.riskAllergens.length === 0) return ''
+  const confirmed = confirmedSubstitute(dish)
+  return confirmed ? `（替：${confirmed}）` : '（待核对）'
 }
 
 function rangeLabel(): string {
@@ -60,7 +68,7 @@ function shortDate(date: string): string {
       </div>
     </header>
 
-    <template v-if="days.length > 0">
+    <template v-if="mealRows.length > 0">
       <table class="print-menu-table">
         <colgroup>
           <col style="width: 8%" />
@@ -68,27 +76,24 @@ function shortDate(date: string): string {
         </colgroup>
         <thead>
           <tr>
-            <th>餐次</th>
-            <th v-for="date in menuDates" :key="date">
+            <th scope="col">餐次</th>
+            <th v-for="date in menuDates" :key="date" scope="col">
               {{ weekdayLong(date) }}<br /><span class="print-date">{{ shortDate(date) }}</span>
             </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="mealRow in mealRows" :key="mealRow.period">
-            <th class="print-meal-label">{{ mealRow.label }}</th>
+            <th class="print-meal-label" scope="row">{{ mealRow.label }}</th>
             <td v-for="date in menuDates" :key="date">
               <template v-if="dishesFor(date, mealRow.period).length > 0">
                 <p
-                  v-for="dish in dishesFor(date, mealRow.period)"
-                  :key="dish.name"
+                  v-for="(dish, index) in dishesFor(date, mealRow.period)"
+                  :key="index"
                   class="print-dish"
                   :class="{ 'print-risk': dish.riskAllergens.length > 0 }"
                 >
-                  {{ dish.name
-                  }}<template v-if="dish.riskAllergens.length > 0 && dish.recommendation[0]"
-                    >（替：{{ dish.recommendation[0] }}）</template
-                  >
+                  {{ dish.name + printSubstitute(dish) }}
                 </p>
               </template>
               <span v-else class="print-empty-cell">—</span>
@@ -108,20 +113,20 @@ function shortDate(date: string): string {
       <table class="print-supplement-table">
         <colgroup>
           <col style="width: 16%" />
-          <col v-for="date in dates" :key="date" style="width: 12%" />
+          <col v-for="date in supplementDates" :key="date" style="width: 12%" />
         </colgroup>
         <thead>
           <tr>
-            <th>补剂</th>
-            <th v-for="date in dates" :key="date">
+            <th scope="col">补剂</th>
+            <th v-for="date in supplementDates" :key="date" scope="col">
               {{ weekdayLong(date) }}<br /><span class="print-date">{{ shortDate(date) }}</span>
             </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="item in supplements" :key="item">
-            <th>{{ item }}</th>
-            <td v-for="date in dates" :key="date">□</td>
+            <th scope="row">{{ item }}</th>
+            <td v-for="date in supplementDates" :key="date">□</td>
           </tr>
         </tbody>
       </table>

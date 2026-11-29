@@ -215,7 +215,7 @@ export interface WeekOption {
   shortLabel: string
 }
 
-export type SubstituteSource = 'dish' | 'library' | 'none'
+export type SubstituteSource = 'dish' | 'library' | 'legacy' | 'none'
 
 export interface MenuDish extends Dish {
   allergenNames: string[]
@@ -261,7 +261,10 @@ export interface ExportRow {
   mealLabel: string
   dishName: string
   riskNames: string
-  substitute: string
+  substituteStatus: '已确认' | '待核对'
+  confirmedSubstitute: string
+  candidate: string
+  candidateSource: '动态替餐库' | '旧版替餐表' | ''
 }
 
 export interface ImagePreview {

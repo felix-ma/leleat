@@ -23,6 +23,7 @@ import {
   formatWeekRange,
   formatWeekRangeShort,
   isoWeekEnd,
+  isoWeekForDate,
   isoWeekStart,
   toIsoDate,
   weekdayLabel,
@@ -416,7 +417,7 @@ function getRecommendation(
   const deduped = uniqueStrings(recommendation)
   return {
     recommendation: deduped,
-    source: deduped.length > 0 ? 'library' : 'none',
+    source: deduped.length > 0 ? 'legacy' : 'none',
     tags: [],
   }
 }
@@ -517,6 +518,12 @@ export function auditMeal(
   return issues
 }
 
+/** 只有标记风险且通过专属分支的替餐，才是可供交接的确认项。 */
+export function confirmedSubstitute(dish: MenuDish): string {
+  if (dish.riskAllergens.length === 0 || dish.substituteSource !== 'dish') return ''
+  return dish.substitute?.trim() ?? ''
+}
+
 export function buildMenuDays(
   entries: RecipeEntry[],
   allergens: Allergen[],
@@ -524,10 +531,10 @@ export function buildMenuDays(
   substituteLibrary: SubstituteLibrary = { recipes: [] },
 ): MenuDay[] {
   const mealBuckets = new Map<string, RecipeEntry[]>()
-  // 整周共用，保证同一周内替餐不重复。
+  // 用量及餐次的上次建议只在同一 ISO 周内参与计分。
   const usedCounts = new Map<string, number>()
-  // 每个餐次上一次用的替餐，避免连两天同一道。
   const recentByPeriod = new Map<string, { date: string; name: string }>()
+  let activeWeek: string | undefined
   // 当天早点已给水果的日子，午点替餐不再给水果。
   const fruitSnackDays = collectFruitSnackDays(entries)
 
@@ -549,6 +556,13 @@ export function buildMenuDays(
 
   const meals: MenuMeal[] = orderedBuckets.map(([key, bucket]) => {
     const first = bucket[0]
+    const week = isoWeekForDate(first.date) ?? first.week
+    if (week !== activeWeek) {
+      activeWeek = week
+      usedCounts.clear()
+      recentByPeriod.clear()
+    }
+
     const mealDishNames = new Set(bucket.flatMap((entry) => entry.dishes.map((dish) => dish.name)))
     const bucketDishes = bucket.flatMap((entry) => entry.dishes)
     const dishes = bucket.flatMap((entry) =>
@@ -624,72 +638,29 @@ export function buildMenuDays(
     })
 }
 
-export function buildExportRows(
-  entries: RecipeEntry[],
-  allergens: Allergen[],
-  substitutes: SubstitutesMap,
-  substituteLibrary: SubstituteLibrary = { recipes: [] },
-): ExportRow[] {
-  const usedCounts = new Map<string, number>()
-  const recentByPeriod = new Map<string, { date: string; name: string }>()
-  const mealDishNames = new Map<string, Set<string>>()
-  const mealDishes = new Map<string, RecipeEntry['dishes']>()
-  // 当天早点已给水果的日子，午点替餐不再给水果。
-  const fruitSnackDays = collectFruitSnackDays(entries)
+/** 直接投影已计算的菜单；不要对导出区间里的条目重新挑选替餐。 */
+export function buildExportRows(days: MenuDay[]): ExportRow[] {
+  return days.flatMap((day) =>
+    day.meals.flatMap((meal) =>
+      meal.dishes.flatMap((dish): ExportRow[] => {
+        if (dish.riskAllergens.length === 0) return []
 
-  for (const entry of entries) {
-    const mealKey = `${entry.date}__${entry.mealPeriod}`
-    const names = mealDishNames.get(mealKey) ?? new Set<string>()
-    for (const dish of entry.dishes) names.add(dish.name)
-    mealDishNames.set(mealKey, names)
-    mealDishes.set(mealKey, [...(mealDishes.get(mealKey) ?? []), ...entry.dishes])
-  }
+        const confirmed = confirmedSubstitute(dish)
+        const candidateSource = dish.substituteSource === 'library'
+          ? '动态替餐库'
+          : dish.substituteSource === 'legacy' ? '旧版替餐表' : ''
 
-  return entries
-    .flatMap((entry) =>
-      entry.dishes
-        .map((dish) => {
-          if (dish.riskAllergens.length === 0) return null
-
-          const mealKey = `${entry.date}__${entry.mealPeriod}`
-          const { recommendation } = getRecommendation(
-            dish,
-            allergens,
-            substitutes,
-            substituteLibrary.recipes,
-            {
-              usedCounts,
-              mealDishNames: mealDishNames.get(mealKey) ?? new Set<string>(),
-              mealPeriod: entry.mealPeriod,
-              category: inferDishCategory(dish, entry.mealPeriod),
-              dayHasFruitSnack: fruitSnackDays.has(entry.date),
-              profile: buildMealProfile(
-                (mealDishes.get(mealKey) ?? []).filter((item) => item.name !== dish.name),
-                entry.mealPeriod,
-              ),
-              recentByPeriod,
-              date: entry.date,
-            },
-          )
-
-          return {
-            date: entry.date,
-            mealLabel: entry.mealLabel || MEAL_LABELS[entry.mealPeriod],
-            dishName: dish.name,
-            riskNames: getAllergenNames(dish.riskAllergens, allergens).join('、'),
-            substitute: recommendation.length > 0 ? recommendation.join('、') : '待与幼儿园确认',
-          }
-        })
-        .filter((row): row is ExportRow => row !== null),
-    )
-    .sort((left, right) => {
-      const dateCompare = compareIsoDates(left.date, right.date)
-      if (dateCompare !== 0) return dateCompare
-      return mealOrderFromLabel(left.mealLabel) - mealOrderFromLabel(right.mealLabel)
-    })
-}
-
-function mealOrderFromLabel(label: string): number {
-  const entry = Object.entries(MEAL_LABELS).find(([, value]) => value === label)
-  return entry ? MEAL_ORDER[entry[0] as keyof typeof MEAL_ORDER] : 99
+        return [{
+          date: day.date,
+          mealLabel: meal.mealLabel,
+          dishName: dish.name,
+          riskNames: dish.allergenNames.join('、'),
+          substituteStatus: confirmed ? '已确认' : '待核对',
+          confirmedSubstitute: confirmed,
+          candidate: candidateSource ? dish.recommendation.join('、') : '',
+          candidateSource,
+        }]
+      }),
+    ),
+  )
 }

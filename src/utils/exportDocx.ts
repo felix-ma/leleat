@@ -19,22 +19,15 @@ import {
 } from 'docx'
 import { MEAL_LABELS, MEAL_ORDER, type MealPeriod, type MenuDay, type MenuMeal } from '../types'
 import { downloadBlob } from './download'
-import {
-  addDays,
-  formatWeekNumber,
-  formatWeekRange,
-  isoWeekForDate,
-  isoWeekStart,
-  parseIsoDate,
-  toIsoDate,
-} from './date'
+import { confirmedSubstitute } from './menu'
+import { formatWeekNumber, formatWeekRange, isoWeekForDate, parseIsoDate, weekDates, weekdayLong } from './date'
 
 /** 微软雅黑在 Windows / WPS / 手机 Word 上都有，比宋体在小字号下更清楚。 */
 const FONT = '微软雅黑'
 const RED = 'FF0000'
 const BLACK = '000000'
-// 横向 A4 可用宽度：16838 - 2 × 283 = 16272 twips，铺满整页。
-const TABLE_WIDTH = 15926
+// 横向 A4 可用宽度：16838 - 2 × 454 = 15930 twips。
+const TABLE_WIDTH = 15930
 const LABEL_WIDTH = 900
 // docx 会按 orientation 交换宽高；这里填入 A4 的短边/长边，
 // 生成结果才是 16838 × 11906 的横向页面。
@@ -47,8 +40,6 @@ const BORDER = { style: BorderStyle.SINGLE, size: 6, color: '666666' }
 const HEAD_FILL = 'F1F1F1'
 const LABEL_FILL = 'F7F7F7'
 const MUTED = '555555'
-const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
-const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] as const
 
 interface WeekColumn {
   date: string
@@ -63,10 +54,10 @@ interface WeekMealRow {
 
 interface WeekBlock {
   week: string
+  dates: string[]
   columns: WeekColumn[]
   meals: WeekMealRow[]
   dayMap: Map<string, MenuDay>
-  rangeLabel: string
 }
 
 export interface DocxExportOptions {
@@ -145,12 +136,6 @@ function borderSet(): {
   }
 }
 
-function longWeekday(isoDate: string): string {
-  const date = parseIsoDate(isoDate)
-  if (!date) return ''
-  return WEEKDAY_NAMES[date.getUTCDay()]
-}
-
 function shortDate(isoDate: string): string {
   const date = parseIsoDate(isoDate)
   if (!date) return isoDate
@@ -159,10 +144,12 @@ function shortDate(isoDate: string): string {
 }
 
 function buildWeekBlocks(options: DocxExportOptions): WeekBlock[] {
-  const sortedDays = [...options.days].sort((left, right) => left.date.localeCompare(right.date))
+  const rangeStart = parseIsoDate(options.rangeStart) ? options.rangeStart : ''
+  const rangeEnd = parseIsoDate(options.rangeEnd) ? options.rangeEnd : ''
   const groups = new Map<string, MenuDay[]>()
 
-  for (const day of sortedDays) {
+  for (const day of options.days) {
+    if ((rangeStart && day.date < rangeStart) || (rangeEnd && day.date > rangeEnd)) continue
     const week = isoWeekForDate(day.date)
     if (!week) continue
     const bucket = groups.get(week)
@@ -173,41 +160,24 @@ function buildWeekBlocks(options: DocxExportOptions): WeekBlock[] {
     }
   }
 
-  const fallbackStart = sortedDays[0]?.date ?? options.rangeStart
-  const fallbackEnd = sortedDays[sortedDays.length - 1]?.date ?? options.rangeEnd
-  const rangeStart = parseIsoDate(options.rangeStart) ? options.rangeStart : fallbackStart
-  const rangeEnd = parseIsoDate(options.rangeEnd) ? options.rangeEnd : fallbackEnd
-
   return [...groups.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([week, weekDays]) => {
-      const dayMap = new Map(weekDays.map((day) => [day.date, day]))
-      const monday = isoWeekStart(week)
-      if (!monday) return null
+      const dates = weekDates(weekDays[0].date)
+      const menuDates = dates.slice(0, 5)
+      const menuDays = weekDays.filter((day) => menuDates.includes(day.date))
+      if (menuDays.length === 0) return null
+      const dayMap = new Map(menuDays.map((day) => [day.date, day]))
 
-      const dataDates = new Set(dayMap.keys())
-      const dates: string[] = []
-
-      for (let offset = 0; offset < 5; offset += 1) {
-        const date = addDays(toIsoDate(monday), offset)
-        if (date && date >= rangeStart && date <= rangeEnd) dates.push(date)
-      }
-
-      for (const date of dataDates) {
-        if (!dates.includes(date) && date >= rangeStart && date <= rangeEnd) dates.push(date)
-      }
-
-      dates.sort()
-      if (dates.length === 0) return null
-
-      const columns: WeekColumn[] = dates.map((date) => ({
+      // 自定义区间仍用同一张五列模板；所选区间外的食谱不填入。
+      const columns: WeekColumn[] = menuDates.map((date) => ({
         date,
-        weekday: longWeekday(date),
+        weekday: weekdayLong(date),
         shortDate: shortDate(date),
       }))
 
       const mealMap = new Map<MealPeriod, string>()
-      for (const day of weekDays) {
+      for (const day of menuDays) {
         for (const meal of day.meals) {
           if (!mealMap.has(meal.mealPeriod)) {
             mealMap.set(meal.mealPeriod, meal.mealLabel || MEAL_LABELS[meal.mealPeriod])
@@ -219,40 +189,16 @@ function buildWeekBlocks(options: DocxExportOptions): WeekBlock[] {
         .map(([period, label]) => ({ period, label }))
         .sort((left, right) => MEAL_ORDER[left.period] - MEAL_ORDER[right.period])
 
-      const firstDate = columns[0].date
-      const lastDate = columns[columns.length - 1].date
-
-      return {
-        week,
-        columns,
-        meals,
-        dayMap,
-        rangeLabel: formatWeekRange(firstDate, lastDate),
-      }
+      return { week, dates, columns, meals, dayMap }
     })
     .filter((block): block is WeekBlock => block !== null)
-}
-
-
-function noBorders() {
-  return {
-    top: NO_BORDER,
-    bottom: NO_BORDER,
-    left: NO_BORDER,
-    right: NO_BORDER,
-    insideHorizontal: NO_BORDER,
-    insideVertical: NO_BORDER,
-  }
 }
 
 /** 页首：左侧小字+大标题，右侧两行 meta，下方一条横线。只用段落 + 右对齐制表位，
  *  避免嵌套表格在 Word 里被额外撑高（那会让整份文档溢出到第二页）。 */
 function buildPrintHeader(block: WeekBlock, options: DocxExportOptions): Paragraph[] {
-  // 与打印版一致：周一到周日的完整区间 + 「第 N 周」
-  const monday = isoWeekStart(block.week)
-  const mondayIso = monday ? toIsoDate(monday) : null
-  const sundayIso = mondayIso ? addDays(mondayIso, 6) : null
-  const range = mondayIso && sundayIso ? formatWeekRange(mondayIso, sundayIso) : options.rangeLabel
+  // 与打印版一致：周一到周日的完整区间 + 「第 N 周」。
+  const range = formatWeekRange(block.dates[0], block.dates[6])
   const meta = [`${range} · ${formatWeekNumber(block.week)}`]
   if (options.updatedAt) meta.push(`数据更新：${options.updatedAt}`)
   const tabStops = [{ type: TabStopType.RIGHT, position: TABLE_WIDTH }]
@@ -313,9 +259,10 @@ function buildDishParagraph(dish: MenuMeal['dishes'][number]): Paragraph {
     }),
   ]
 
-  if (hasRisk && dish.recommendation[0]) {
+  if (hasRisk) {
+    const confirmed = confirmedSubstitute(dish)
     runs.push(
-      textRun(`（替：${dish.recommendation[0]}）`, {
+      textRun(confirmed ? `（替：${confirmed}）` : '（待核对）', {
         size: 21,
         bold: true,
         color: RED,
@@ -396,13 +343,7 @@ function buildMenuTable(block: WeekBlock): Table {
 
 function buildSupplementTable(block: WeekBlock, supplements: string[]): Table {
   const labelWidth = 1600
-  const monday = isoWeekStart(block.week)
-  const supplementDates =
-    monday === null
-      ? []
-      : Array.from({ length: 7 }, (_, index) => addDays(toIsoDate(monday), index)).filter(
-          (date): date is string => date !== null,
-        )
+  const supplementDates = block.dates
   const dayWidth = Math.floor((TABLE_WIDTH - labelWidth) / supplementDates.length)
 
   const header = new TableRow({
@@ -424,7 +365,7 @@ function buildSupplementTable(block: WeekBlock, supplements: string[]): Table {
             margins: compactCellMargins(),
             shading: { fill: HEAD_FILL },
             children: [
-              paragraph(longWeekday(date), { bold: true, size: 16 }),
+              paragraph(weekdayLong(date), { bold: true, size: 16 }),
               paragraph(shortDate(date), { size: 16, color: MUTED }),
             ],
           }),
@@ -546,7 +487,8 @@ export function buildWeeklyMenuDocument(options: DocxExportOptions): Document {
 }
 
 export async function exportDocx(options: DocxExportOptions): Promise<void> {
+  const fileName = `${options.fileBase}.docx`
   const document = buildWeeklyMenuDocument(options)
   const blob = await Packer.toBlob(document)
-  downloadBlob(blob, `${options.fileBase}.docx`)
+  downloadBlob(blob, fileName)
 }

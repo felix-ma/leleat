@@ -1,138 +1,182 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { ImagePreview, MenuDay, MenuDish, MenuMeal, MenuImage } from '../types'
-import { formatMonthDay, formatWeekNumber, weekdayLong } from '../utils/date'
+import { computed, ref, useId } from 'vue'
+import type { ImagePreview, MenuDay, MenuDish, MenuImage, MenuMeal } from '../types'
 import MealCard from './MealCard.vue'
 
 const props = defineProps<{
-  date: string
-  week: string
   day: MenuDay | null
   images: MenuImage[]
-  isToday: boolean
 }>()
 
 const emit = defineEmits<{
   trace: [dish: MenuDish, meal: MenuMeal]
   preview: [image: ImagePreview]
-  today: []
 }>()
 
-const riskDishCount = computed(() => props.day?.riskDishCount ?? 0)
-const mealCount = computed(() => props.day?.meals.length ?? 0)
-const safeMealCount = computed(
-  () => props.day?.meals.filter((meal) => !meal.hasRisk).length ?? 0,
-)
+const titleId = useId()
 const onlyRisk = ref(false)
+const allMealsButton = ref<HTMLButtonElement | null>(null)
 const visibleMeals = computed(() => {
   const meals = props.day?.meals ?? []
   return onlyRisk.value ? meals.filter((meal) => meal.hasRisk) : meals
 })
+
+function resetFilter(): void {
+  onlyRisk.value = false
+  allMealsButton.value?.focus()
+}
 </script>
 
 <template>
-  <section aria-labelledby="day-title">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <p class="eyebrow">{{ week }} · Day</p>
-          <span v-if="isToday" class="tag bg-honey-50 text-honey-700 ring-1 ring-inset ring-honey-100">
-            今天
-          </span>
+  <section class="day-menu" :aria-labelledby="titleId">
+    <template v-if="day">
+      <div class="day-bar">
+        <h2 :id="titleId">当天餐次</h2>
+        <div class="day-actions">
+          <div class="day-filters" role="group" aria-label="餐次筛选">
+            <button
+              ref="allMealsButton"
+              type="button"
+              class="menu-control"
+              :aria-pressed="!onlyRisk"
+              @click="onlyRisk = false"
+            >
+              全部
+            </button>
+            <button
+              type="button"
+              class="menu-control"
+              :aria-pressed="onlyRisk"
+              @click="onlyRisk = true"
+            >
+              仅需替餐
+            </button>
+          </div>
+          <div v-if="images.length" class="day-images" role="group" aria-label="查看食谱原图">
+            <button
+              v-for="(image, index) in images"
+              :key="image.src"
+              type="button"
+              class="menu-control"
+              :aria-label="`食谱原图${images.length > 1 ? ` ${index + 1}` : ''}：${image.alt}`"
+              @click="emit('preview', image)"
+            >
+              食谱原图{{ images.length > 1 ? ` ${index + 1}` : '' }}
+            </button>
+          </div>
         </div>
-        <h2 id="day-title" class="mt-2 font-display text-3xl font-semibold text-ink sm:text-4xl">
-          {{ formatMonthDay(date) }}
-          <span class="ml-1 text-xl font-normal text-ink-muted sm:text-2xl">{{ weekdayLong(date) }}</span>
-        </h2>
-        <p class="mt-2 text-sm leading-6 text-ink-muted">
-          <template v-if="day">
-            {{ mealCount }} 个餐次 · {{ riskDishCount }} 道需替餐 · {{ safeMealCount }} 餐安全
-          </template>
-          <template v-else>这一天没有登记食谱</template>
-        </p>
       </div>
 
-      <div v-if="day" class="flex flex-wrap items-center gap-2">
-        <span class="summary-chip">
-          <span class="text-ink-faint">餐次</span>
-          <strong>{{ mealCount }}</strong>
-        </span>
-        <button
-          type="button"
-          class="summary-chip transition"
-          :class="[
-            riskDishCount > 0 ? 'border-berry-100 bg-berry-50/70' : '',
-            onlyRisk ? 'ring-2 ring-berry-300' : '',
-          ]"
-          :aria-pressed="onlyRisk"
-          :disabled="riskDishCount === 0"
-          :title="onlyRisk ? '显示全部餐次' : '只看需要替餐的餐次'"
-          @click="onlyRisk = !onlyRisk"
-        >
-          <span :class="riskDishCount > 0 ? 'text-berry-700' : 'text-ink-faint'">需替餐</span>
-          <strong :class="riskDishCount > 0 ? 'text-berry-700' : ''">{{ riskDishCount }}</strong>
-          <span v-if="riskDishCount > 0" class="text-[0.62rem] text-berry-700">
-            {{ onlyRisk ? '只看这些' : '点击只看' }}
-          </span>
-        </button>
-        <button
-          v-for="(image, index) in images"
-          :key="image.src"
-          type="button"
-          class="group relative h-12 w-16 overflow-hidden rounded-xl border border-ink/10 bg-white"
-          :aria-label="`查看${image.alt}`"
-          @click="emit('preview', image)"
-        >
-          <img
-            :src="image.src"
-            :alt="image.alt"
-            class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
-          <span
-            class="absolute inset-0 flex items-center justify-center bg-ink/55 text-[0.6rem] font-semibold text-white opacity-0 transition group-hover:opacity-100"
-          >
-            原图{{ images.length > 1 ? ` ${index + 1}` : '' }}
-          </span>
-        </button>
-        <span v-if="images.length > 0" class="sr-only">{{ formatWeekNumber(week) }} 当日食谱原图</span>
+      <p class="filter-note" role="status">
+        <template v-if="onlyRisk">
+          {{ visibleMeals.length ? `显示 ${visibleMeals.length} / ${day.meals.length} 个餐次（仅需替餐）` : '据当前记录，这天没有标记需要替餐的餐次。' }}
+        </template>
+      </p>
+      <div v-if="visibleMeals.length" class="meal-cards">
+        <MealCard
+          v-for="meal in visibleMeals"
+          :key="meal.key"
+          :meal="meal"
+          @trace="(dish, currentMeal) => emit('trace', dish, currentMeal)"
+        />
       </div>
-    </div>
+      <div v-else class="day-empty">
+        <button v-if="onlyRisk" type="button" class="menu-control" @click="resetFilter">
+          查看全部餐次
+        </button>
+        <p v-else>当天没有登记餐次。</p>
+      </div>
+    </template>
 
-    <div v-if="day" class="mt-5 space-y-3.5">
-      <p v-if="onlyRisk" class="text-xs text-ink-faint">
-        只显示需要替餐的餐次（{{ visibleMeals.length }} / {{ mealCount }}），再点「需替餐」可看全部。
-      </p>
-      <p v-if="onlyRisk && visibleMeals.length === 0" class="text-sm text-leaf-700">
-        这一天没有需要替餐的餐次。
-      </p>
-      <MealCard
-        v-for="meal in visibleMeals"
-        :key="meal.key"
-        :meal="meal"
-        @trace="(dish, currentMeal) => emit('trace', dish, currentMeal)"
-      />
-    </div>
-
-    <div v-else class="card mt-5 flex flex-col items-center px-6 py-14 text-center">
-      <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink/[0.045] text-ink-faint">
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M6.5 4.5h11a1 1 0 0 1 1 1v13.2l-3-2-3 2-3-2-3 2V5.5a1 1 0 0 1 1-1Z"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          />
-          <path d="M8.5 8h7M8.5 11h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-      </span>
-      <h3 class="mt-4 text-lg font-bold text-ink">这天还没有食谱</h3>
-      <p class="mt-1.5 max-w-sm text-sm leading-6 text-ink-muted">
-        幼儿园通常只登记周一到周五。可以切换到其他日期，或回到今天。
-      </p>
-      <button type="button" class="btn btn-secondary mt-5" @click="emit('today')">
-        回到今天
-      </button>
+    <div v-else class="day-empty unrecorded">
+      <h2 :id="titleId">没有登记食谱</h2>
+      <p>可以换一个日期，或回到周览查看。本日未登记不代表没有过敏风险。</p>
     </div>
   </section>
 </template>
+
+<style scoped>
+.day-menu {
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.day-bar,
+.day-actions,
+.day-images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.day-bar {
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 9px;
+}
+
+.day-bar h2,
+.day-empty h2 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.day-filters {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 3px;
+  border-radius: 14px;
+  padding: 3px;
+  background: var(--menu-sage, #e7eee3);
+}
+
+.day-filters .menu-control {
+  background: transparent;
+}
+
+.day-filters .menu-control[aria-pressed='true'] {
+  border-color: var(--menu-forest, #285941);
+  background: var(--menu-forest, #285941);
+  color: #fff;
+}
+
+.filter-note,
+.day-empty p {
+  color: var(--menu-muted, #526256);
+  font-size: 0.88rem;
+}
+
+.filter-note:not(:empty) {
+  margin-bottom: 9px;
+}
+
+.meal-cards {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+}
+
+.day-empty {
+  border: 1px solid var(--menu-line, #dedfd3);
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--menu-surface, #fffefa);
+}
+
+.day-empty.unrecorded {
+  padding-block: 22px;
+}
+
+.day-empty h2 + p {
+  margin-top: 4px;
+}
+
+@media (min-width: 1024px) {
+  .meal-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>

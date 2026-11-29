@@ -1,300 +1,388 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import {
-  MEAL_LABELS,
-  MEAL_ORDER,
-  type MealPeriod,
-  type MenuDay,
-  type MenuMeal,
-} from '../types'
-import { formatMonthDay, formatWeekRange, formatWeekNumber, weekdayLabel } from '../utils/date'
+import { computed, onMounted, ref, useId, watch } from 'vue'
+import { MEAL_LABELS, MEAL_PERIODS, type MenuDay } from '../types'
+import { formatMonthDay, weekdayLong } from '../utils/date'
+import { confirmedSubstitute } from '../utils/menu'
 
-const props = defineProps<{
-  week: string
-  dates: string[]
-  daysByDate: Map<string, MenuDay>
-  selectedDate: string
-  today: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    week: string
+    dates: string[]
+    daysByDate: Map<string, MenuDay>
+    selectedDate: string
+    today: string
+    scrollLeft?: number
+  }>(),
+  { scrollLeft: 0 },
+)
 
 const emit = defineEmits<{
   select: [date: string]
+  scroll: [left: number, week: string]
 }>()
 
-const availableDays = computed(() =>
-  props.dates.map((date) => props.daysByDate.get(date)).filter((day): day is MenuDay => Boolean(day)),
-)
-const riskDishCount = computed(() =>
-  availableDays.value.reduce((total, day) => total + day.riskDishCount, 0),
-)
-const safeMealCount = computed(() =>
-  availableDays.value.reduce(
-    (total, day) => total + day.meals.filter((meal) => !meal.hasRisk).length,
-    0,
-  ),
-)
-const rangeLabel = computed(() => formatWeekRange(props.dates[0] ?? '', props.dates[6] ?? ''))
+const titleId = useId()
+const helpId = useId()
+const scrollRegion = ref<HTMLDivElement | null>(null)
+const corner = ref<HTMLTableCellElement | null>(null)
+let restoredWeek: string | undefined
+let pendingReveal: string | undefined
 
-const mealsAt = computed(() => {
-  const map = new Map<string, Map<MealPeriod, MenuMeal>>()
-  for (const date of props.dates) {
+const columns = computed(() =>
+  props.dates.map((date, index) => {
     const day = props.daysByDate.get(date)
-    const inner = new Map<MealPeriod, MenuMeal>()
-    for (const meal of day?.meals ?? []) inner.set(meal.mealPeriod, meal)
-    map.set(date, inner)
-  }
-  return map
-})
-const mealAt = (date: string, period: MealPeriod): MenuMeal | null =>
-  mealsAt.value.get(date)?.get(period) ?? null
+    const riskCount = day?.riskDishCount ?? 0
+    return {
+      date,
+      day,
+      isWeekend: index >= 5,
+      isToday: date === props.today,
+      isSelected: date === props.selectedDate,
+      weekday: weekdayLong(date),
+      monthDay: formatMonthDay(date),
+      riskCount,
+      status: !day ? '未登记' : riskCount > 0 ? `需替餐 ${riskCount} 道` : '未标记风险',
+    }
+  }),
+)
 
-/** 本表出现过的餐次，按固定顺序排列。 */
-const periods = computed<MealPeriod[]>(() => {
-  const found = new Set<MealPeriod>()
-  for (const day of availableDays.value) {
-    for (const meal of day.meals) found.add(meal.mealPeriod)
-  }
-  return [...found].sort((left, right) => MEAL_ORDER[left] - MEAL_ORDER[right])
-})
+const rows = computed(() =>
+  MEAL_PERIODS.map((period) => ({
+    period,
+    label: MEAL_LABELS[period],
+    cells: columns.value.map((column) => ({
+      date: column.date,
+      isWeekend: column.isWeekend,
+      isToday: column.isToday,
+      meal: column.day?.meals.find((meal) => meal.mealPeriod === period),
+    })),
+  }))
+    .filter(({ period, cells }) => period !== 'dinner' || cells.some(({ meal }) => meal))
+    .map(({ period, label, cells }) => ({
+      period,
+      label,
+      cells: cells.map(({ meal, ...cell }) => ({
+        ...cell,
+        dishes: (meal?.dishes ?? []).map((dish) => ({
+          name: dish.name,
+          hasRisk: dish.riskAllergens.length > 0,
+          allergens: dish.allergenNames.join('、'),
+          confirmed: confirmedSubstitute(dish),
+        })),
+      })),
+    })),
+)
 
-function periodLabel(period: MealPeriod): string {
-  for (const day of availableDays.value) {
-    const meal = day.meals.find((item) => item.mealPeriod === period)
-    if (meal) return meal.mealLabel
+function restoreScroll(): void {
+  const region = scrollRegion.value
+  if (!region) return
+  region.scrollLeft = props.scrollLeft
+  restoredWeek = props.week
+  if (pendingReveal) {
+    const date = pendingReveal
+    pendingReveal = undefined
+    revealDate(date)
   }
-  return MEAL_LABELS[period]
 }
 
-/** 列宽随天数与内容自适应，行高由同一行最高的一格决定。 */
-const gridStyle = computed(() => ({
-  gridTemplateColumns: `5.2rem repeat(${props.dates.length}, minmax(6.4rem, 1fr))`,
-  minWidth: `${5.2 + props.dates.length * 6.8}rem`,
-}))
+function reportScroll(): void {
+  if (scrollRegion.value && restoredWeek === props.week) {
+    emit('scroll', scrollRegion.value.scrollLeft, props.week)
+  }
+}
+
+/** 将日期移到冻结餐次列右侧的可见区，不移动页面或接管焦点。 */
+function revealDate(date: string): void {
+  const region = scrollRegion.value
+  if (!region || restoredWeek !== props.week) {
+    // 父组件可能先于 onMounted 定位今天；等周表恢复之前的滑动位置后再定位。
+    pendingReveal = date
+    return
+  }
+
+  const heading = Array.from(region.querySelectorAll<HTMLButtonElement>('[data-date]')).find(
+    (button) => button.dataset.date === date,
+  )
+  if (!heading) return
+
+  const start = region.getBoundingClientRect().left + region.clientLeft
+  const visibleStart = start + (corner.value?.getBoundingClientRect().width ?? 0)
+  const visibleEnd = start + region.clientWidth
+  const { left, right } = heading.getBoundingClientRect()
+  if (left < visibleStart) region.scrollLeft += left - visibleStart
+  else if (right > visibleEnd) region.scrollLeft += right - visibleEnd
+}
+
+onMounted(restoreScroll)
+watch(() => props.week, restoreScroll, { flush: 'post' })
+defineExpose({ revealDate })
 </script>
 
 <template>
-  <section aria-labelledby="week-title">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p class="eyebrow">{{ week }} · Week</p>
-        <h2 id="week-title" class="mt-2 font-display text-3xl font-semibold text-ink sm:text-4xl">
-          一周总览
-        </h2>
-        <p class="mt-2 text-sm text-ink-muted">
-          {{ rangeLabel }} · {{ formatWeekNumber(week) }}
-        </p>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        <span class="summary-chip">
-          <span class="text-ink-faint">有食谱</span>
-          <strong>{{ availableDays.length }} 天</strong>
-        </span>
-        <span class="summary-chip" :class="riskDishCount > 0 ? 'border-berry-100 bg-berry-50/70' : ''">
-          <span :class="riskDishCount > 0 ? 'text-berry-700' : 'text-ink-faint'">需替餐</span>
-          <strong :class="riskDishCount > 0 ? 'text-berry-700' : ''">{{ riskDishCount }}</strong>
-        </span>
-        <span class="summary-chip border-leaf-100 bg-leaf-50/60">
-          <span class="text-leaf-700/70">安全餐</span>
-          <strong class="text-leaf-700">{{ safeMealCount }}</strong>
-        </span>
-      </div>
+  <section class="week-board" :aria-labelledby="titleId">
+    <div class="week-bar">
+      <h2 :id="titleId">整周食谱</h2>
+      <p :id="helpId">
+        <span class="week-gesture"><span aria-hidden="true">↔ </span>左右滑动看整周 · </span>点日期看当天
+      </p>
     </div>
-
-    <div class="mt-5 overflow-x-auto pb-2">
-      <div class="week-grid" :style="gridStyle" role="table" aria-label="本周食谱表">
-        <div class="week-grid-label week-grid-corner" role="columnheader">餐次</div>
-        <button
-          v-for="date in dates"
-          :key="date"
-          type="button"
-          role="columnheader"
-          class="week-grid-head"
-          :class="[
-            date === today ? 'week-grid-head-today' : '',
-            date === selectedDate ? 'week-grid-head-selected' : '',
-          ]"
-          :aria-label="`查看 ${formatMonthDay(date)} ${weekdayLabel(date)} 的食谱`"
-          @click="emit('select', date)"
-        >
-          <span class="text-[0.6rem] font-bold tracking-wider text-ink-faint">
-            {{ weekdayLabel(date) }}
-          </span>
-          <span class="font-display text-xl font-semibold leading-none text-ink">
-            {{ Number(date.slice(8, 10)) }}
-          </span>
-          <span class="text-[0.56rem] text-ink-faint">{{ formatMonthDay(date) }}</span>
-          <span
-            v-if="date === today"
-            class="rounded-full bg-honey-50 px-1.5 py-0.5 text-[0.55rem] font-bold text-honey-700"
-          >
-            今天
-          </span>
-        </button>
-
-        <template v-for="period in periods" :key="period">
-          <div class="week-grid-label" role="rowheader">
-            <span class="text-[0.66rem] font-bold text-ink-muted">{{ periodLabel(period) }}</span>
-          </div>
-          <button
-            v-for="date in dates"
-            :key="`${period}-${date}`"
-            type="button"
-            role="cell"
-            class="week-grid-cell"
-            :class="[
-              mealAt(date, period)?.hasRisk ? 'week-grid-cell-risk' : '',
-              date === selectedDate ? 'week-grid-cell-selected' : '',
-            ]"
-            @click="emit('select', date)"
-          >
-            <template v-if="mealAt(date, period)">
-              <p
-                v-for="dish in mealAt(date, period)?.dishes"
-                :key="dish.name"
-                class="week-grid-dish"
-                :class="dish.riskAllergens.length > 0 ? 'font-semibold text-berry-700' : 'text-ink-muted'"
+    <div
+      ref="scrollRegion"
+      class="week-scroll"
+      role="region"
+      tabindex="0"
+      :aria-labelledby="titleId"
+      :aria-describedby="helpId"
+      @scroll.passive="reportScroll"
+    >
+      <table class="week-table">
+        <caption class="sr-only">周一到周日，按餐次对照</caption>
+        <colgroup>
+          <col class="meal-column" />
+          <col v-if="dates.length" :span="dates.length" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th ref="corner" scope="col" class="row-label">餐次</th>
+            <th
+              v-for="column in columns"
+              :key="column.date"
+              scope="col"
+              :class="{ weekend: column.isWeekend, current: column.isToday }"
+            >
+              <button
+                type="button"
+                class="week-date"
+                :class="{ selected: column.isSelected }"
+                :data-date="column.date"
+                :aria-current="column.isToday ? 'date' : undefined"
+                :aria-label="`${column.weekday}${column.isToday ? ' 今天' : ''}，${column.monthDay}，${column.status}，查看当天食谱`"
+                @focus="revealDate(column.date)"
+                @click="emit('select', column.date)"
               >
-                {{ dish.name
-                }}<template v-if="dish.riskAllergens.length > 0 && dish.recommendation[0]"
-                  ><span class="font-normal text-berry-500">（替：{{ dish.recommendation[0] }}）</span></template
-                >
-              </p>
-            </template>
-            <span v-else class="text-[0.62rem] text-ink-faint/70">—</span>
-          </button>
-        </template>
-
-        <div class="week-grid-label week-grid-foot" role="rowheader">
-          <span class="text-[0.62rem] font-semibold text-ink-faint">当天小结</span>
-        </div>
-        <div
-          v-for="date in dates"
-          :key="`foot-${date}`"
-          role="cell"
-          class="week-grid-cell week-grid-foot"
-        >
-          <template v-if="daysByDate.get(date)">
-            <span class="text-[0.62rem] text-ink-faint">
-              {{ daysByDate.get(date)?.meals.length }} 餐
-            </span>
-            <span
-              class="text-[0.62rem]"
-              :class="
-                (daysByDate.get(date)?.riskDishCount ?? 0) > 0
-                  ? 'font-semibold text-berry-700'
-                  : 'font-medium text-leaf-700'
-              "
+                <strong>{{ column.weekday }} <small v-if="column.isToday" class="today-label">今天</small></strong>
+                <time :datetime="column.date">{{ column.monthDay }}</time>
+                <small :class="{ 'has-risk': column.riskCount > 0 }">{{ column.status }}</small>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.period">
+            <th scope="row" class="row-label">{{ row.label }}</th>
+            <td
+              v-for="cell in row.cells"
+              :key="cell.date"
+              :class="{ weekend: cell.isWeekend, current: cell.isToday }"
             >
-              {{
-                (daysByDate.get(date)?.riskDishCount ?? 0) > 0
-                  ? `${daysByDate.get(date)?.riskDishCount} 道需替餐`
-                  : '全天安全'
-              }}
-            </span>
-            <span
-              v-if="(daysByDate.get(date)?.auditCount ?? 0) > 0"
-              class="text-[0.62rem] font-medium text-honey-700"
-            >
-              搭配提醒 {{ daysByDate.get(date)?.auditCount }}
-            </span>
-          </template>
-          <span v-else class="text-[0.62rem] text-ink-faint/70">无食谱</span>
-        </div>
-      </div>
+              <ul v-if="cell.dishes.length" class="week-dishes" role="list">
+                <li v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`">
+                  <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
+                  <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed }">
+                    <template v-if="dish.allergens">{{ dish.allergens }} · </template>
+                    {{ dish.confirmed ? `已确认：${dish.confirmed}` : '替餐待确认' }}
+                  </span>
+                </li>
+              </ul>
+              <span v-else class="not-listed">未登记</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-    <p class="mt-3 text-xs text-ink-faint">点表头或任意一格，进入当天的食谱和食材溯源。</p>
   </section>
 </template>
 
 <style scoped>
-.week-grid {
-  display: grid;
-  gap: 1px;
-  background: rgba(34, 34, 34, 0.09);
-  border: 1px solid rgba(34, 34, 34, 0.09);
-  border-radius: 0.95rem;
-  overflow: hidden;
-}
-
-.week-grid > * {
-  background: #fffdfa;
+.week-board {
+  margin-top: 12px;
   min-width: 0;
+  max-width: 100%;
+  container: menu-week-board / inline-size;
 }
 
-.week-grid-label {
-  position: sticky;
-  left: 0;
-  z-index: 1;
+.week-bar {
   display: flex;
-  align-items: center;
-  padding: 0.5rem 0.55rem;
-  background: #f7f4ec;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
 }
 
-.week-grid-corner {
-  font-size: 0.6rem;
+.week-bar h2 {
+  font-size: 1.18rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: rgb(var(--ink-faint, 130 130 130));
+  line-height: 1.3;
 }
 
-.week-grid-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.55rem 0.6rem;
-  text-align: left;
-  transition: background-color 0.2s ease;
+.week-bar p {
+  font-size: 0.88rem;
+  color: var(--menu-muted, #526256);
 }
 
-.week-grid-head:hover {
-  background: #fbf8f1;
+.week-gesture {
+  color: var(--menu-forest, #285941);
+  font-weight: 700;
 }
 
-.week-grid-head-today {
-  background: #fffaf0;
+@container menu-week-board (min-width: calc(58rem + 2px)) {
+  .week-gesture {
+    display: none;
+  }
 }
 
-.week-grid-head-selected {
-  box-shadow: inset 0 -2px 0 0 rgb(190 76 108);
+.week-scroll {
+  --meal-column: 4.75rem;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline-start: var(--meal-column);
+  scroll-behavior: auto;
+  border: 1px solid var(--menu-line, #dedfd3);
+  border-radius: 18px;
+  background: var(--menu-surface, #fffefa);
 }
 
-.week-grid-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  padding: 0.5rem 0.6rem;
-  text-align: left;
-  transition: background-color 0.2s ease;
-}
-
-.week-grid-cell:hover {
-  background: #fbf8f1;
-}
-
-.week-grid-cell-risk {
-  background: #fff8f9;
-}
-
-.week-grid-cell-selected {
-  box-shadow: inset 2px 0 0 0 rgb(190 76 108);
-}
-
-.week-grid-dish {
-  font-size: 0.72rem;
-  line-height: 1.5;
+.week-table {
+  width: 100%;
+  min-width: 58rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
   overflow-wrap: anywhere;
 }
 
-.week-grid-foot {
-  background: #faf8f3;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+.meal-column {
+  width: var(--meal-column);
+}
+
+.week-table th,
+.week-table td {
+  border-bottom: 1px solid var(--menu-line, #dedfd3);
+  border-inline-end: 1px solid var(--menu-line, #dedfd3);
+  padding: 10px;
+  text-align: start;
+  vertical-align: top;
+}
+
+.week-table tr > :last-child {
+  border-inline-end: none;
+}
+
+.week-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.week-table thead th {
+  padding: 0;
+  background: #eef0e7;
+  vertical-align: middle;
+}
+
+.week-table .row-label {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #eef0e7;
+  box-shadow: 2px 0 3px #202c2417;
+  padding: 10px 7px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.week-table thead .row-label {
+  z-index: 2;
+}
+
+.week-table .weekend {
+  background: #f5f3eb;
+}
+
+.week-table .current {
+  background: #eef5eb;
+}
+
+.week-date {
+  display: block;
+  width: 100%;
+  min-height: 78px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  color: var(--menu-ink, #202c24);
+}
+
+.week-date:hover {
+  background: #2859410d;
+}
+
+.week-date:focus-visible {
+  outline-offset: -4px;
+}
+
+.week-date.selected {
+  box-shadow: inset 0 -3px var(--menu-forest, #285941);
+}
+
+.week-date strong,
+.week-date time {
+  display: block;
+}
+
+.week-date small,
+.week-date time {
+  color: var(--menu-muted, #526256);
+  font-size: 0.8rem;
+}
+
+.week-date small {
+  font-weight: 600;
+}
+
+.week-date .today-label {
+  color: var(--menu-forest, #285941);
+  font-weight: 750;
+}
+
+.week-date .has-risk,
+.week-dishes .has-risk {
+  color: var(--menu-rose, #852d48);
+  font-weight: 700;
+}
+
+.week-dishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.94rem;
+}
+
+.week-dishes li + li {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--menu-line, #dedfd3);
+}
+
+.replacement {
+  display: block;
+  margin-top: 3px;
+  color: var(--menu-amber, #694416);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.replacement.confirmed {
+  color: var(--menu-forest, #285941);
+}
+
+.not-listed {
+  color: var(--menu-muted, #526256);
+  font-size: 0.82rem;
 }
 </style>
