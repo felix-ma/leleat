@@ -24,35 +24,27 @@ export interface SaveEdit {
   preference?: { key: string; candidateId: string | null }
 }
 
-export const EDIT_TOKEN_KEY = 'leleat-edit-token'
-const TOKEN = /^[0-9a-f]{64}$/
-
-export function readEditToken(browser: Window): string {
-  const hash = browser.location?.hash ?? ''
-  if (!hash.startsWith('#edit=')) {
-    try {
-      const saved = browser.localStorage.getItem(EDIT_TOKEN_KEY) ?? ''
-      return TOKEN.test(saved) ? saved : ''
-    } catch { return '' }
-  }
-  const token = hash.slice(6)
-  browser.history.replaceState(browser.history.state, '', browser.location.pathname + browser.location.search)
-  if (!TOKEN.test(token)) return ''
-  try { browser.localStorage.setItem(EDIT_TOKEN_KEY, token) } catch { /* available until reload */ }
-  return token
+function anonymousHeaders(key: string): Record<string, string> {
+  const headers = { 'Content-Type': 'application/json', apikey: key }
+  if (key.startsWith('sb_publishable_')) return headers
+  try {
+    const payload = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    if (JSON.parse(atob(payload)).role === 'anon') return { ...headers, Authorization: `Bearer ${key}` }
+  } catch { /* reject non-public configuration before making a request */ }
+  throw new Error('替餐服务需要 Supabase publishable key 或旧版 anon key。')
 }
 
-export async function requestEdits(base: string, token: string, edit?: SaveEdit): Promise<EditState> {
-  const response = await fetch(`${base.replace(/\/+$/, '')}/functions/v1/leleat-substitutions`, {
+export async function requestEdits(base: string, key: string, edit?: SaveEdit): Promise<EditState> {
+  const response = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/leleat_substitutions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-leleat-edit-token': token },
+    headers: anonymousHeaders(key),
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(12_000),
-    body: JSON.stringify(edit ? { action: 'save', ...edit } : { action: 'load' }),
+    body: JSON.stringify({ p_request: edit ? { action: 'save', ...edit } : { action: 'load' } }),
   })
-  if (response.status === 401 || response.status === 403) throw new Error('编辑链接无效，请重新打开有效的私密链接。')
+  if (response.status === 401 || response.status === 403) throw new Error('替餐服务未允许匿名访问，请检查部署配置。')
   if (!response.ok) throw new Error('未能与替餐服务同步，请重试。')
   const { state } = await response.json()
   if (!state?.overrides || !Array.isArray(state.custom) || !state.preferences) throw new Error('替餐服务返回的数据无效。')

@@ -180,7 +180,7 @@ function close(): void {
             <label>食材<textarea v-model="ingredientsText" rows="2" placeholder="填具体原料（含调味料），用顿号、逗号或换行分隔" /></label>
             <label>在家做法<textarea v-model="method" rows="2" placeholder="写下备料、烹饪和复热方法" /></label>
             <label>标签<input v-model="tagsText" type="text" placeholder="例如：主食、蛋白质、蔬菜" /></label>
-            <p class="muted">新增菜品会记入私密菜品库，方便下次查找。</p>
+            <p class="muted">新增菜品对所有访客可见，请勿填写姓名等个人信息。</p>
           </template>
 
           <div v-if="hasChoice" class="editor-review">
