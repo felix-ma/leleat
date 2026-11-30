@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-11-24T12:52:00+08:00",
+  "updatedAt": "2026-11-30T10:21:48+08:00",
   "note": "食材索引：按规范食材名聚合；hits 指回菜名与变体，form 只在写法与规范名不同时出现。",
   "total": {
-    "ingredients": 149,
-    "hits": 741,
-    "dishes": 161,
-    "variants": 179
+    "ingredients": 156,
+    "hits": 868,
+    "dishes": 176,
+    "variants": 196
   },
   "ingredients": {
     "鹌鹑蛋": {
@@ -13,9 +13,9 @@
         "鹌鹑蛋"
       ],
       "dishCount": 2,
-      "hitCount": 4,
+      "hitCount": 5,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-16",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "鹌鹑蛋",
         "鲜肉鸟巢蒸蛋"
@@ -43,6 +43,12 @@
           "dish": "鹌鹑蛋",
           "variantId": "鹌鹑蛋#de1622e0",
           "date": "2026-11-16",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "鹌鹑蛋",
+          "variantId": "鹌鹑蛋#de1622e0",
+          "date": "2026-11-30",
           "mealPeriod": "breakfast"
         }
       ]
@@ -132,13 +138,14 @@
       "forms": [
         "白萝卜"
       ],
-      "dishCount": 5,
-      "hitCount": 7,
+      "dishCount": 6,
+      "hitCount": 8,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-11-20",
+      "lastSeen": "2026-12-01",
       "dishes": [
         "大骨白萝卜汤",
         "萝卜焖牛腩",
+        "萝卜酿肉",
         "肉沫焖萝卜",
         "鱼头萝卜丝汤",
         "自制肉丸"
@@ -185,6 +192,32 @@
           "variantId": "大骨白萝卜汤#09afbe58",
           "date": "2026-11-20",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "萝卜酿肉",
+          "variantId": "萝卜酿肉#f68cc48a",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        }
+      ]
+    },
+    "白糯米": {
+      "forms": [
+        "白糯米"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "鲜肉烧麦"
+      ],
+      "hits": [
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -193,9 +226,9 @@
         "白糖"
       ],
       "dishCount": 10,
-      "hitCount": 12,
+      "hitCount": 14,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "八宝粥",
         "豆沙卷",
@@ -280,6 +313,18 @@
           "variantId": "南瓜饼#7e7c63d5",
           "date": "2026-11-27",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "豆沙卷",
+          "variantId": "豆沙卷#b1f878fd",
+          "date": "2026-11-30",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "小米苹果粥",
+          "variantId": "小米苹果粥#cc1a6f6d",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -288,9 +333,9 @@
         "白西米"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-05",
-      "lastSeen": "2026-11-05",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "雪梨西米露"
       ],
@@ -299,6 +344,12 @@
           "dish": "雪梨西米露",
           "variantId": "雪梨西米露#7c8e00eb",
           "date": "2026-11-05",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "雪梨西米露",
+          "variantId": "雪梨西米露#7c8e00eb",
+          "date": "2026-12-03",
           "mealPeriod": "afternoonTea"
         }
       ]
@@ -375,9 +426,9 @@
         "包菜"
       ],
       "dishCount": 2,
-      "hitCount": 4,
+      "hitCount": 5,
       "firstSeen": "2026-10-22",
-      "lastSeen": "2026-11-18",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "三丝炒米粉",
         "瘦肉包"
@@ -406,6 +457,12 @@
           "variantId": "瘦肉包#94ede045",
           "date": "2026-11-18",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "瘦肉包",
+          "variantId": "瘦肉包#ede57c5b",
+          "date": "2026-12-02",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -413,11 +470,12 @@
       "forms": [
         "贝贝南瓜"
       ],
-      "dishCount": 1,
-      "hitCount": 2,
+      "dishCount": 2,
+      "hitCount": 3,
       "firstSeen": "2026-10-23",
-      "lastSeen": "2026-11-10",
+      "lastSeen": "2026-12-03",
       "dishes": [
+        "贝贝南瓜",
         "蒸贝贝南瓜"
       ],
       "hits": [
@@ -432,6 +490,12 @@
           "variantId": "蒸贝贝南瓜#a53a5d0f",
           "date": "2026-11-10",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "贝贝南瓜",
+          "variantId": "贝贝南瓜#b548d24b",
+          "date": "2026-12-03",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -527,9 +591,9 @@
         "橙子"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-11-04",
+      "lastSeen": "2026-12-01",
       "dishes": [
         "橙子"
       ],
@@ -538,6 +602,12 @@
           "dish": "橙子",
           "variantId": "橙子#f45c2334",
           "date": "2026-11-04",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "橙子",
+          "variantId": "橙子#f45c2334",
+          "date": "2026-12-01",
           "mealPeriod": "morningSnack"
         }
       ]
@@ -566,12 +636,13 @@
       "forms": [
         "虫草花"
       ],
-      "dishCount": 4,
-      "hitCount": 4,
+      "dishCount": 5,
+      "hitCount": 5,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-11-24",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "虫草花红枣冬菇蒸鸡",
+        "虫草花焖鸡",
         "虫草花蒸鸡",
         "大骨菌菇虫草花汤",
         "菌菇虫草花鸡汤"
@@ -599,6 +670,12 @@
           "dish": "大骨菌菇虫草花汤",
           "variantId": "大骨菌菇虫草花汤#e426c754",
           "date": "2026-11-24",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "虫草花焖鸡",
+          "variantId": "虫草花焖鸡#f146212a",
+          "date": "2026-12-03",
           "mealPeriod": "lunch"
         }
       ]
@@ -739,15 +816,17 @@
       "forms": [
         "大米"
       ],
-      "dishCount": 15,
-      "hitCount": 40,
+      "dishCount": 17,
+      "hitCount": 47,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "八宝粥",
+        "白粥",
         "煲仔饭",
         "菠菜胡萝卜肉粥",
         "彩蔬肉粥",
+        "红豆米饭",
         "红枣小米粥",
         "老南瓜淮山瘦肉粥",
         "米饭",
@@ -1000,6 +1079,48 @@
           "variantId": "山药老南瓜肉粥#a9820c23",
           "date": "2026-11-27",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "米饭",
+          "variantId": "米饭#d22190b1",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "白粥",
+          "variantId": "白粥#85a79702",
+          "date": "2026-12-01",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "米饭",
+          "variantId": "米饭#1ef23f79",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "米饭",
+          "variantId": "米饭#1ef23f79",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "小米苹果粥",
+          "variantId": "小米苹果粥#cc1a6f6d",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "红豆米饭",
+          "variantId": "红豆米饭#407c3c37",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -1103,9 +1224,9 @@
         "冬瓜"
       ],
       "dishCount": 3,
-      "hitCount": 3,
+      "hitCount": 4,
       "firstSeen": "2026-11-03",
-      "lastSeen": "2026-11-25",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "冬瓜焖鸭",
         "冬瓜薏米老鸭汤",
@@ -1129,6 +1250,12 @@
           "variantId": "上汤肉沫蒸冬瓜#437e1478",
           "date": "2026-11-25",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "冬瓜薏米老鸭汤",
+          "variantId": "冬瓜薏米老鸭汤#80a3749b",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -1136,15 +1263,16 @@
       "forms": [
         "豆腐"
       ],
-      "dishCount": 4,
-      "hitCount": 4,
+      "dishCount": 5,
+      "hitCount": 5,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-23",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "豆腐蒸肉卷",
         "红烧肉酱豆腐",
         "瘦肉焖豆腐",
-        "丝瓜豆腐鱼汤"
+        "丝瓜豆腐鱼汤",
+        "鱼头豆腐汤"
       ],
       "hits": [
         {
@@ -1169,6 +1297,12 @@
           "dish": "瘦肉焖豆腐",
           "variantId": "瘦肉焖豆腐#55373855",
           "date": "2026-11-23",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "鱼头豆腐汤",
+          "variantId": "鱼头豆腐汤#27796270",
+          "date": "2026-12-03",
           "mealPeriod": "lunch"
         }
       ]
@@ -1198,9 +1332,9 @@
         "豆干"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-06",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "卤豆干"
       ],
@@ -1209,6 +1343,12 @@
           "dish": "卤豆干",
           "variantId": "卤豆干#d076df9e",
           "date": "2026-11-06",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "卤豆干",
+          "variantId": "卤豆干#d076df9e",
+          "date": "2026-12-04",
           "mealPeriod": "breakfast"
         }
       ]
@@ -1238,9 +1378,9 @@
         "豆奶"
       ],
       "dishCount": 1,
-      "hitCount": 7,
+      "hitCount": 10,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "豆奶"
       ],
@@ -1286,6 +1426,24 @@
           "variantId": "豆奶#99602800",
           "date": "2026-11-27",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "豆奶",
+          "variantId": "豆奶#99602800",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "豆奶",
+          "variantId": "豆奶#99602800",
+          "date": "2026-12-02",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "豆奶",
+          "variantId": "豆奶#99602800",
+          "date": "2026-12-03",
+          "mealPeriod": "morningSnack"
         }
       ]
     },
@@ -1395,14 +1553,34 @@
         }
       ]
     },
+    "橄榄菜": {
+      "forms": [
+        "橄榄菜"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "豆角橄榄菜炒肉沫"
+      ],
+      "hits": [
+        {
+          "dish": "豆角橄榄菜炒肉沫",
+          "variantId": "豆角橄榄菜炒肉沫#4ec69813",
+          "date": "2026-12-01",
+          "mealPeriod": "breakfast"
+        }
+      ]
+    },
     "干米粉": {
       "forms": [
         "干米粉"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-05",
-      "lastSeen": "2026-11-05",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "酱香肉沫蒸米粉"
       ],
@@ -1412,6 +1590,12 @@
           "variantId": "酱香肉沫蒸米粉#17684f53",
           "date": "2026-11-05",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "酱香肉沫蒸米粉",
+          "variantId": "酱香肉沫蒸米粉#17684f53",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -1419,16 +1603,17 @@
       "forms": [
         "枸杞"
       ],
-      "dishCount": 7,
-      "hitCount": 9,
+      "dishCount": 8,
+      "hitCount": 11,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-20",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "大骨白萝卜汤",
         "大骨淮山汤",
         "广式糖水",
         "海鲜菇山药瘦肉汤",
         "红枣银耳雪梨糖水",
+        "淮山肉丸汤",
         "丝瓜豆腐鱼汤",
         "雪梨西米露"
       ],
@@ -1486,6 +1671,18 @@
           "variantId": "大骨白萝卜汤#09afbe58",
           "date": "2026-11-20",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "淮山肉丸汤",
+          "variantId": "淮山肉丸汤#b97c18b7",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "雪梨西米露",
+          "variantId": "雪梨西米露#7c8e00eb",
+          "date": "2026-12-03",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -1493,18 +1690,25 @@
       "forms": [
         "枸杞叶"
       ],
-      "dishCount": 1,
-      "hitCount": 1,
+      "dishCount": 2,
+      "hitCount": 2,
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-06",
+      "lastSeen": "2026-12-04",
       "dishes": [
-        "枸杞叶猪肝瘦肉丸子汤"
+        "枸杞叶猪肝瘦肉丸子汤",
+        "枸杞叶猪肝瘦汤"
       ],
       "hits": [
         {
           "dish": "枸杞叶猪肝瘦肉丸子汤",
           "variantId": "枸杞叶猪肝瘦肉丸子汤#1a1e66f9",
           "date": "2026-11-06",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "枸杞叶猪肝瘦汤",
+          "variantId": "枸杞叶猪肝瘦汤#df387b95",
+          "date": "2026-12-04",
           "mealPeriod": "lunch"
         }
       ]
@@ -1554,9 +1758,9 @@
         "哈密瓜"
       ],
       "dishCount": 1,
-      "hitCount": 10,
+      "hitCount": 12,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-25",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "哈密瓜"
       ],
@@ -1619,6 +1823,18 @@
           "dish": "哈密瓜",
           "variantId": "哈密瓜#c66fd365",
           "date": "2026-11-25",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "哈密瓜",
+          "variantId": "哈密瓜#c66fd365",
+          "date": "2026-12-02",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "哈密瓜",
+          "variantId": "哈密瓜#c66fd365",
+          "date": "2026-12-04",
           "mealPeriod": "morningSnack"
         }
       ]
@@ -1713,14 +1929,15 @@
       "forms": [
         "红豆"
       ],
-      "dishCount": 3,
-      "hitCount": 3,
+      "dishCount": 4,
+      "hitCount": 5,
       "firstSeen": "2026-11-03",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "八宝粥",
         "豆沙卷",
-        "红豆莲子西米露"
+        "红豆莲子西米露",
+        "红豆米饭"
       ],
       "hits": [
         {
@@ -1740,6 +1957,18 @@
           "variantId": "八宝粥#ca2fce98",
           "date": "2026-11-26",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "豆沙卷",
+          "variantId": "豆沙卷#b1f878fd",
+          "date": "2026-11-30",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "红豆米饭",
+          "variantId": "红豆米饭#407c3c37",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -1786,9 +2015,9 @@
         "红糖"
       ],
       "dishCount": 3,
-      "hitCount": 5,
+      "hitCount": 7,
       "firstSeen": "2026-10-20",
-      "lastSeen": "2026-11-16",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "红豆莲子西米露",
         "红糖馒头",
@@ -1824,6 +2053,18 @@
           "variantId": "红糖馒头#cc914735",
           "date": "2026-11-16",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "雪梨西米露",
+          "variantId": "雪梨西米露#7c8e00eb",
+          "date": "2026-12-03",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "红糖馒头",
+          "variantId": "红糖馒头#cc914735",
+          "date": "2026-12-04",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -1832,9 +2073,9 @@
         "红枣"
       ],
       "dishCount": 20,
-      "hitCount": 21,
+      "hitCount": 25,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "板栗花生瘦肉汤",
         "虫草花红枣冬菇蒸鸡",
@@ -1983,6 +2224,30 @@
           "variantId": "竹蔗马蹄大骨汤#50866651",
           "date": "2026-11-27",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "冬瓜薏米老鸭汤",
+          "variantId": "冬瓜薏米老鸭汤#80a3749b",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "莲藕红枣瘦肉汤",
+          "variantId": "莲藕红枣瘦肉汤#36d54c63",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "小米苹果粥",
+          "variantId": "小米苹果粥#cc1a6f6d",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "雪梨西米露",
+          "variantId": "雪梨西米露#7c8e00eb",
+          "date": "2026-12-03",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -1991,10 +2256,10 @@
         "红萝卜",
         "胡萝卜"
       ],
-      "dishCount": 38,
-      "hitCount": 44,
+      "dishCount": 41,
+      "hitCount": 51,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "板栗焖鸡",
         "煲仔饭",
@@ -2018,6 +2283,7 @@
         "肉焖土豆",
         "肉沫青菜蝴蝶粉",
         "肉沫青菜汤面",
+        "肉烧土豆",
         "三丝炒米粉",
         "三鲜螺纹粉",
         "烧麦",
@@ -2031,6 +2297,8 @@
         "五彩瘦肉汤面",
         "西红柿蔬菜瘦肉汤面",
         "西葫芦炒肉",
+        "西葫芦炒肉丝",
+        "鲜肉烧麦",
         "香菇蒸鸡肉",
         "腰果玉米炒肉丁",
         "自制肉丸"
@@ -2332,6 +2600,53 @@
           "variantId": "番茄肉酱面#cafdbb4f",
           "date": "2026-11-27",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "三鲜螺纹粉",
+          "variantId": "三鲜螺纹粉#ac2bb0aa",
+          "date": "2026-11-30",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "form": "红萝卜",
+          "dish": "西葫芦炒肉丝",
+          "variantId": "西葫芦炒肉丝#4e0c7a8f",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "form": "红萝卜",
+          "dish": "炒三丁",
+          "variantId": "炒三丁#cd3546b3",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "form": "红萝卜",
+          "dish": "酱香肉沫蒸米粉",
+          "variantId": "酱香肉沫蒸米粉#17684f53",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "form": "红萝卜",
+          "dish": "肉烧土豆",
+          "variantId": "肉烧土豆#fdb2cbbc",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
+        },
+        {
+          "form": "红萝卜",
+          "dish": "红烧牛肉面",
+          "variantId": "红烧牛肉面#300dd10d",
+          "date": "2026-12-04",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -2367,9 +2682,9 @@
         "花生"
       ],
       "dishCount": 4,
-      "hitCount": 7,
+      "hitCount": 8,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "板栗花生瘦肉汤",
         "卤花生",
@@ -2418,6 +2733,12 @@
           "variantId": "板栗花生瘦肉汤#420542e5",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "五香花生",
+          "variantId": "五香花生#76f2f67b",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -2426,9 +2747,9 @@
         "花生油"
       ],
       "dishCount": 2,
-      "hitCount": 2,
+      "hitCount": 3,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-04",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "鲜肉鸟巢蒸蛋",
         "油焖大虾"
@@ -2445,6 +2766,12 @@
           "variantId": "油焖大虾#aced3fb2",
           "date": "2026-11-04",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "油焖大虾",
+          "variantId": "油焖大虾#aced3fb2",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -2452,13 +2779,14 @@
       "forms": [
         "淮山"
       ],
-      "dishCount": 5,
-      "hitCount": 6,
+      "dishCount": 6,
+      "hitCount": 7,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-25",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "大骨淮山汤",
         "广式糖水",
+        "淮山肉丸汤",
         "淮山玉米排骨汤",
         "老南瓜淮山瘦肉粥",
         "太子参淮山瘦肉汤"
@@ -2499,6 +2827,12 @@
           "variantId": "太子参淮山瘦肉汤#0c142189",
           "date": "2026-11-25",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "淮山肉丸汤",
+          "variantId": "淮山肉丸汤#b97c18b7",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -2506,13 +2840,14 @@
       "forms": [
         "黄豆"
       ],
-      "dishCount": 2,
-      "hitCount": 4,
+      "dishCount": 3,
+      "hitCount": 5,
       "firstSeen": "2026-10-19",
-      "lastSeen": "2026-11-16",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "海带黄豆大骨汤",
-        "黄豆焖排骨"
+        "黄豆焖排骨",
+        "排骨焖黄豆"
       ],
       "hits": [
         {
@@ -2537,6 +2872,12 @@
           "dish": "海带黄豆大骨汤",
           "variantId": "海带黄豆大骨汤#0be5177a",
           "date": "2026-11-16",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "排骨焖黄豆",
+          "variantId": "排骨焖黄豆#bf184d7f",
+          "date": "2026-11-30",
           "mealPeriod": "lunch"
         }
       ]
@@ -2591,15 +2932,16 @@
       "forms": [
         "火腿"
       ],
-      "dishCount": 6,
-      "hitCount": 7,
+      "dishCount": 7,
+      "hitCount": 9,
       "firstSeen": "2026-10-23",
-      "lastSeen": "2026-11-24",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "煲仔饭",
         "火腿炒豆角粒",
         "烧麦",
         "五彩肉丁",
+        "鲜肉烧麦",
         "扬州炒饭",
         "紫菜肉松饭团"
       ],
@@ -2645,6 +2987,18 @@
           "variantId": "紫菜肉松饭团#f68499fc",
           "date": "2026-11-24",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -2652,10 +3006,10 @@
       "forms": [
         "鸡蛋"
       ],
-      "dishCount": 13,
-      "hitCount": 18,
+      "dishCount": 14,
+      "hitCount": 21,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "煲仔饭",
         "豆腐皮肉卷",
@@ -2668,6 +3022,7 @@
         "瘦肉青菜蝴蝶粉",
         "瘦肉青菜鸡蛋炒面",
         "水煮蛋",
+        "西红柿炒鸡蛋",
         "扬州炒饭",
         "紫菜鸡蛋汤"
       ],
@@ -2779,6 +3134,24 @@
           "variantId": "水煮蛋#2f01daba",
           "date": "2026-11-27",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "西红柿炒鸡蛋",
+          "variantId": "西红柿炒鸡蛋#1032baee",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "紫菜鸡蛋汤",
+          "variantId": "紫菜鸡蛋汤#59598106",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -2807,9 +3180,9 @@
         "鸡腿"
       ],
       "dishCount": 3,
-      "hitCount": 3,
+      "hitCount": 4,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-16",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "红烧鸡腿",
         "可乐鸡腿",
@@ -2832,6 +3205,12 @@
           "dish": "红烧鸡腿",
           "variantId": "红烧鸡腿#bd93eae7",
           "date": "2026-11-16",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "卤鸡腿",
+          "variantId": "卤鸡腿#aafdaa23",
+          "date": "2026-12-04",
           "mealPeriod": "lunch"
         }
       ]
@@ -2875,9 +3254,9 @@
         "基围虾"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-11-04",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "油焖大虾"
       ],
@@ -2886,6 +3265,12 @@
           "dish": "油焖大虾",
           "variantId": "油焖大虾#aced3fb2",
           "date": "2026-11-04",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "油焖大虾",
+          "variantId": "油焖大虾#aced3fb2",
+          "date": "2026-12-02",
           "mealPeriod": "lunch"
         }
       ]
@@ -2915,9 +3300,9 @@
         "橘子"
       ],
       "dishCount": 1,
-      "hitCount": 7,
+      "hitCount": 8,
       "firstSeen": "2026-10-19",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "橘子"
       ],
@@ -2962,6 +3347,12 @@
           "dish": "橘子",
           "variantId": "橘子#a86c33e4",
           "date": "2026-11-27",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "橘子",
+          "variantId": "橘子#a86c33e4",
+          "date": "2026-11-30",
           "mealPeriod": "morningSnack"
         }
       ]
@@ -3072,9 +3463,9 @@
         "老鸭"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-11",
-      "lastSeen": "2026-11-11",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "冬瓜薏米老鸭汤"
       ],
@@ -3084,6 +3475,12 @@
           "variantId": "冬瓜薏米老鸭汤#2961982e",
           "date": "2026-11-11",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "冬瓜薏米老鸭汤",
+          "variantId": "冬瓜薏米老鸭汤#80a3749b",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -3092,9 +3489,9 @@
         "梨子"
       ],
       "dishCount": 2,
-      "hitCount": 8,
+      "hitCount": 10,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-24",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "梨子",
         "时蔬秋梨肉汤"
@@ -3147,6 +3544,18 @@
           "variantId": "梨子#cf47c891",
           "date": "2026-11-24",
           "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "梨子",
+          "variantId": "梨子#cf47c891",
+          "date": "2026-12-02",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "梨子",
+          "variantId": "梨子#cf47c891",
+          "date": "2026-12-04",
+          "mealPeriod": "morningSnack"
         }
       ]
     },
@@ -3155,9 +3564,9 @@
         "莲藕"
       ],
       "dishCount": 3,
-      "hitCount": 3,
+      "hitCount": 4,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-11-24",
+      "lastSeen": "2026-12-01",
       "dishes": [
         "莲藕红枣瘦肉汤",
         "莲藕胡萝卜蒸肉饼",
@@ -3180,6 +3589,12 @@
           "dish": "莲藕胡萝卜蒸肉饼",
           "variantId": "莲藕胡萝卜蒸肉饼#6155dc96",
           "date": "2026-11-24",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "莲藕红枣瘦肉汤",
+          "variantId": "莲藕红枣瘦肉汤#36d54c63",
+          "date": "2026-12-01",
           "mealPeriod": "lunch"
         }
       ]
@@ -3236,9 +3651,9 @@
         "螺纹粉"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-02",
-      "lastSeen": "2026-11-02",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "三鲜螺纹粉"
       ],
@@ -3247,6 +3662,12 @@
           "dish": "三鲜螺纹粉",
           "variantId": "三鲜螺纹粉#ac2bb0aa",
           "date": "2026-11-02",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "三鲜螺纹粉",
+          "variantId": "三鲜螺纹粉#ac2bb0aa",
+          "date": "2026-11-30",
           "mealPeriod": "breakfast"
         }
       ]
@@ -3384,14 +3805,34 @@
         }
       ]
     },
+    "蜜薯": {
+      "forms": [
+        "蜜薯"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "蒸蜜薯"
+      ],
+      "hits": [
+        {
+          "dish": "蒸蜜薯",
+          "variantId": "蒸蜜薯#c7b36a05",
+          "date": "2026-12-01",
+          "mealPeriod": "breakfast"
+        }
+      ]
+    },
     "面粉": {
       "forms": [
         "面粉"
       ],
       "dishCount": 13,
-      "hitCount": 24,
+      "hitCount": 27,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "豆沙卷",
         "红糖馒头",
@@ -3551,6 +3992,24 @@
           "variantId": "南瓜饼#7e7c63d5",
           "date": "2026-11-27",
           "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "豆沙卷",
+          "variantId": "豆沙卷#b1f878fd",
+          "date": "2026-11-30",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "瘦肉包",
+          "variantId": "瘦肉包#ede57c5b",
+          "date": "2026-12-02",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "红糖馒头",
+          "variantId": "红糖馒头#cc914735",
+          "date": "2026-12-04",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -3605,9 +4064,9 @@
         "奶粉"
       ],
       "dishCount": 5,
-      "hitCount": 8,
+      "hitCount": 9,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-11-25",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "豆沙卷",
         "红糖馒头",
@@ -3663,6 +4122,12 @@
           "variantId": "小葱芝麻卷#9b920129",
           "date": "2026-11-25",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "红糖馒头",
+          "variantId": "红糖馒头#cc914735",
+          "date": "2026-12-04",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -3712,9 +4177,9 @@
         "牛奶"
       ],
       "dishCount": 2,
-      "hitCount": 19,
+      "hitCount": 21,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "纯牛奶",
         "酸牛奶"
@@ -3836,6 +4301,18 @@
           "variantId": "纯牛奶#e9dd22df",
           "date": "2026-11-26",
           "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "纯牛奶",
+          "variantId": "纯牛奶#e9dd22df",
+          "date": "2026-11-30",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "纯牛奶",
+          "variantId": "纯牛奶#e9dd22df",
+          "date": "2026-12-04",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -3870,9 +4347,9 @@
         "牛肉"
       ],
       "dishCount": 3,
-      "hitCount": 3,
+      "hitCount": 4,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-13",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "红烧牛肉面",
         "茄汁牛肉意面",
@@ -3896,6 +4373,12 @@
           "variantId": "茄汁牛肉意面#1b3fac80",
           "date": "2026-11-13",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "红烧牛肉面",
+          "variantId": "红烧牛肉面#300dd10d",
+          "date": "2026-12-04",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -3903,14 +4386,15 @@
       "forms": [
         "排骨"
       ],
-      "dishCount": 4,
-      "hitCount": 5,
+      "dishCount": 5,
+      "hitCount": 6,
       "firstSeen": "2026-10-23",
-      "lastSeen": "2026-11-20",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "大骨白萝卜汤",
         "淮山玉米排骨汤",
         "黄豆焖排骨",
+        "排骨焖黄豆",
         "排骨蒸南瓜"
       ],
       "hits": [
@@ -3942,6 +4426,12 @@
           "dish": "大骨白萝卜汤",
           "variantId": "大骨白萝卜汤#09afbe58",
           "date": "2026-11-20",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "排骨焖黄豆",
+          "variantId": "排骨焖黄豆#bf184d7f",
+          "date": "2026-11-30",
           "mealPeriod": "lunch"
         }
       ]
@@ -3977,9 +4467,9 @@
         "苹果"
       ],
       "dishCount": 3,
-      "hitCount": 4,
+      "hitCount": 5,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-12",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "海底椰苹果肉汤",
         "苹果",
@@ -4009,6 +4499,12 @@
           "variantId": "海底椰苹果肉汤#adf66e62",
           "date": "2026-11-12",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "小米苹果粥",
+          "variantId": "小米苹果粥#cc1a6f6d",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -4017,9 +4513,9 @@
         "葡萄干"
       ],
       "dishCount": 1,
-      "hitCount": 2,
+      "hitCount": 3,
       "firstSeen": "2026-10-20",
-      "lastSeen": "2026-11-05",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "葡萄干"
       ],
@@ -4034,6 +4530,12 @@
           "dish": "葡萄干",
           "variantId": "葡萄干#2cdf189b",
           "date": "2026-11-05",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "葡萄干",
+          "variantId": "葡萄干#2cdf189b",
+          "date": "2026-12-03",
           "mealPeriod": "morningSnack"
         }
       ]
@@ -4062,13 +4564,14 @@
       "forms": [
         "青菜"
       ],
-      "dishCount": 10,
-      "hitCount": 10,
+      "dishCount": 11,
+      "hitCount": 13,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-24",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "彩蔬肉粥",
         "红烧牛肉面",
+        "淮山肉丸汤",
         "鸡丝汤面",
         "青菜瘦肉炒面",
         "三鲜通心粉",
@@ -4138,6 +4641,44 @@
           "variantId": "西红柿蔬菜瘦肉汤面#4c007028",
           "date": "2026-11-24",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "淮山肉丸汤",
+          "variantId": "淮山肉丸汤#b97c18b7",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "红烧牛肉面",
+          "variantId": "红烧牛肉面#300dd10d",
+          "date": "2026-12-04",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
+        }
+      ]
+    },
+    "青豆": {
+      "forms": [
+        "青豆"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "鲜肉烧麦"
+      ],
+      "hits": [
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -4146,9 +4687,9 @@
         "青瓜"
       ],
       "dishCount": 5,
-      "hitCount": 5,
+      "hitCount": 7,
       "firstSeen": "2026-11-02",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "炒三丁",
         "酱香肉沫蒸米粉",
@@ -4186,6 +4727,18 @@
           "variantId": "青瓜炒瘦肉#cfe5f90c",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "炒三丁",
+          "variantId": "炒三丁#cd3546b3",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "酱香肉沫蒸米粉",
+          "variantId": "酱香肉沫蒸米粉#17684f53",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -4213,18 +4766,25 @@
       "forms": [
         "肉丸"
       ],
-      "dishCount": 1,
-      "hitCount": 1,
+      "dishCount": 2,
+      "hitCount": 2,
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-06",
+      "lastSeen": "2026-12-02",
       "dishes": [
-        "枸杞叶猪肝瘦肉丸子汤"
+        "枸杞叶猪肝瘦肉丸子汤",
+        "淮山肉丸汤"
       ],
       "hits": [
         {
           "dish": "枸杞叶猪肝瘦肉丸子汤",
           "variantId": "枸杞叶猪肝瘦肉丸子汤#1a1e66f9",
           "date": "2026-11-06",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "淮山肉丸汤",
+          "variantId": "淮山肉丸汤#b97c18b7",
+          "date": "2026-12-02",
           "mealPeriod": "lunch"
         }
       ]
@@ -4311,9 +4871,9 @@
         "生菜"
       ],
       "dishCount": 8,
-      "hitCount": 9,
+      "hitCount": 10,
       "firstSeen": "2026-10-16",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "肉沫青菜蝴蝶粉",
         "肉沫青菜汤面",
@@ -4378,6 +4938,12 @@
           "variantId": "紫菜虾皮云吞面#de164d52",
           "date": "2026-11-26",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "三鲜螺纹粉",
+          "variantId": "三鲜螺纹粉#ac2bb0aa",
+          "date": "2026-11-30",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -4386,9 +4952,9 @@
         "生抽"
       ],
       "dishCount": 5,
-      "hitCount": 5,
+      "hitCount": 6,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-11-23",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "红烧鸡腿",
         "可乐鸡腿",
@@ -4426,6 +4992,12 @@
           "variantId": "卤肉#c6d3bff5",
           "date": "2026-11-23",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "卤鸡腿",
+          "variantId": "卤鸡腿#aafdaa23",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -4454,9 +5026,9 @@
         "圣女果"
       ],
       "dishCount": 1,
-      "hitCount": 4,
+      "hitCount": 5,
       "firstSeen": "2026-10-22",
-      "lastSeen": "2026-11-19",
+      "lastSeen": "2026-12-01",
       "dishes": [
         "圣女果"
       ],
@@ -4484,6 +5056,12 @@
           "variantId": "圣女果#4dc59075",
           "date": "2026-11-19",
           "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "圣女果",
+          "variantId": "圣女果#4dc59075",
+          "date": "2026-12-01",
+          "mealPeriod": "morningSnack"
         }
       ]
     },
@@ -4492,9 +5070,9 @@
         "时菜"
       ],
       "dishCount": 4,
-      "hitCount": 15,
+      "hitCount": 17,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "肉炒时菜",
         "肉沫时菜",
@@ -4591,6 +5169,18 @@
           "variantId": "时菜炒肉#40e4b380",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时菜炒肉",
+          "variantId": "时菜炒肉#40e4b380",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时菜炒肉",
+          "variantId": "时菜炒肉#40e4b380",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -4599,9 +5189,9 @@
         "时蔬"
       ],
       "dishCount": 4,
-      "hitCount": 9,
+      "hitCount": 11,
       "firstSeen": "2026-10-20",
-      "lastSeen": "2026-11-19",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "肉沫时蔬",
         "时蔬炒肉",
@@ -4662,6 +5252,18 @@
           "variantId": "瘦肉时蔬#46f94cb5",
           "date": "2026-11-19",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "肉沫时蔬",
+          "variantId": "肉沫时蔬#4436f2d0",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时蔬炒肉",
+          "variantId": "时蔬炒肉#5ea8e2d5",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -4669,10 +5271,10 @@
       "forms": [
         "瘦肉"
       ],
-      "dishCount": 79,
-      "hitCount": 109,
+      "dishCount": 84,
+      "hitCount": 124,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "霸王花瘦肉汤",
         "板栗花生瘦肉汤",
@@ -4684,9 +5286,11 @@
         "葱油肉拌面",
         "豆腐皮肉卷",
         "豆腐蒸肉卷",
+        "豆角橄榄菜炒肉沫",
         "番茄肉酱面",
         "番茄肉酱意面",
         "腐竹烧肉",
+        "枸杞叶猪肝瘦汤",
         "海底椰苹果肉汤",
         "海鲜菇山药瘦肉汤",
         "红烧肉酱豆腐",
@@ -4696,6 +5300,7 @@
         "莲藕红枣瘦肉汤",
         "莲藕胡萝卜蒸肉饼",
         "卤肉",
+        "萝卜酿肉",
         "木瓜花生瘦肉汤",
         "皮蛋瘦肉粥",
         "青菜瘦肉炒面",
@@ -4710,6 +5315,7 @@
         "肉沫时蔬",
         "肉沫蒸滑蛋",
         "肉沫蒸水蛋",
+        "肉烧土豆",
         "三丝炒米粉",
         "三鲜螺纹粉",
         "三鲜通心粉",
@@ -4742,6 +5348,7 @@
         "西红柿瘦肉汤米粉",
         "西红柿蔬菜瘦肉汤面",
         "西葫芦炒肉",
+        "西葫芦炒肉丝",
         "西兰花炒肉",
         "鲜肉鸟巢蒸蛋",
         "香菇瘦肉虾粥",
@@ -5408,6 +6015,96 @@
           "variantId": "山药老南瓜肉粥#a9820c23",
           "date": "2026-11-27",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "肉沫时蔬",
+          "variantId": "肉沫时蔬#4436f2d0",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "三鲜螺纹粉",
+          "variantId": "三鲜螺纹粉#ac2bb0aa",
+          "date": "2026-11-30",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "西葫芦炒肉丝",
+          "variantId": "西葫芦炒肉丝#4e0c7a8f",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "豆角橄榄菜炒肉沫",
+          "variantId": "豆角橄榄菜炒肉沫#4ec69813",
+          "date": "2026-12-01",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "莲藕红枣瘦肉汤",
+          "variantId": "莲藕红枣瘦肉汤#36d54c63",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "萝卜酿肉",
+          "variantId": "萝卜酿肉#f68cc48a",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时菜炒肉",
+          "variantId": "时菜炒肉#40e4b380",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "炒三丁",
+          "variantId": "炒三丁#cd3546b3",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时菜炒肉",
+          "variantId": "时菜炒肉#40e4b380",
+          "date": "2026-12-02",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "瘦肉包",
+          "variantId": "瘦肉包#ede57c5b",
+          "date": "2026-12-02",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "酱香肉沫蒸米粉",
+          "variantId": "酱香肉沫蒸米粉#17684f53",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "肉烧土豆",
+          "variantId": "肉烧土豆#fdb2cbbc",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "时蔬炒肉",
+          "variantId": "时蔬炒肉#5ea8e2d5",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "枸杞叶猪肝瘦汤",
+          "variantId": "枸杞叶猪肝瘦汤#df387b95",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -5416,9 +6113,9 @@
         "蔬菜面"
       ],
       "dishCount": 1,
-      "hitCount": 1,
+      "hitCount": 2,
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-06",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "红烧牛肉面"
       ],
@@ -5427,6 +6124,12 @@
           "dish": "红烧牛肉面",
           "variantId": "红烧牛肉面#300dd10d",
           "date": "2026-11-06",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "红烧牛肉面",
+          "variantId": "红烧牛肉面#300dd10d",
+          "date": "2026-12-04",
           "mealPeriod": "breakfast"
         }
       ]
@@ -5533,16 +6236,17 @@
       "forms": [
         "土豆"
       ],
-      "dishCount": 5,
-      "hitCount": 5,
+      "dishCount": 6,
+      "hitCount": 6,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-16",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "炒三丁",
         "红烧肉炖土豆",
         "红烧土豆",
         "罗宋汤",
-        "肉焖土豆"
+        "肉焖土豆",
+        "肉烧土豆"
       ],
       "hits": [
         {
@@ -5573,6 +6277,12 @@
           "dish": "肉焖土豆",
           "variantId": "肉焖土豆#d4e5b9b6",
           "date": "2026-11-16",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "肉烧土豆",
+          "variantId": "肉烧土豆#fdb2cbbc",
+          "date": "2026-12-03",
           "mealPeriod": "lunch"
         }
       ]
@@ -5635,16 +6345,17 @@
       "forms": [
         "西红柿"
       ],
-      "dishCount": 9,
-      "hitCount": 10,
+      "dishCount": 10,
+      "hitCount": 11,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-01",
       "dishes": [
         "葱油肉拌面",
         "番茄肉酱面",
         "番茄肉酱意面",
         "茄汁牛肉意面",
         "汤米粉",
+        "西红柿炒鸡蛋",
         "西红柿口蘑瘦肉汤米粉",
         "西红柿瘦肉汤",
         "西红柿瘦肉汤米粉",
@@ -5710,6 +6421,12 @@
           "variantId": "番茄肉酱面#cafdbb4f",
           "date": "2026-11-27",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "西红柿炒鸡蛋",
+          "variantId": "西红柿炒鸡蛋#1032baee",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -5717,18 +6434,25 @@
       "forms": [
         "西葫芦"
       ],
-      "dishCount": 1,
-      "hitCount": 1,
+      "dishCount": 2,
+      "hitCount": 2,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-10-15",
+      "lastSeen": "2026-11-30",
       "dishes": [
-        "西葫芦炒肉"
+        "西葫芦炒肉",
+        "西葫芦炒肉丝"
       ],
       "hits": [
         {
           "dish": "西葫芦炒肉",
           "variantId": "西葫芦炒肉#603fed87",
           "date": "2026-10-15",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "西葫芦炒肉丝",
+          "variantId": "西葫芦炒肉丝#4e0c7a8f",
+          "date": "2026-11-30",
           "mealPeriod": "lunch"
         }
       ]
@@ -5811,13 +6535,14 @@
       "forms": [
         "鲜鸡"
       ],
-      "dishCount": 5,
-      "hitCount": 5,
+      "dishCount": 6,
+      "hitCount": 6,
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "板栗焖鸡",
         "虫草花红枣冬菇蒸鸡",
+        "虫草花焖鸡",
         "虫草花蒸鸡",
         "菌菇虫草花鸡汤",
         "香菇蒸鸡肉"
@@ -5852,6 +6577,32 @@
           "variantId": "香菇蒸鸡肉#96636b2d",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "虫草花焖鸡",
+          "variantId": "虫草花焖鸡#f146212a",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
+        }
+      ]
+    },
+    "鲜肉": {
+      "forms": [
+        "鲜肉"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "鲜肉烧麦"
+      ],
+      "hits": [
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -5946,11 +6697,13 @@
       "forms": [
         "香菇"
       ],
-      "dishCount": 4,
-      "hitCount": 6,
+      "dishCount": 6,
+      "hitCount": 8,
       "firstSeen": "2026-10-21",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
+        "虫草花焖鸡",
+        "萝卜酿肉",
         "香菇腐竹焖鸭肉",
         "香菇瘦肉虾粥",
         "香菇蒸鸡肉",
@@ -5992,6 +6745,18 @@
           "variantId": "香菇蒸鸡肉#96636b2d",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "萝卜酿肉",
+          "variantId": "萝卜酿肉#f68cc48a",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "虫草花焖鸡",
+          "variantId": "虫草花焖鸡#f146212a",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -6000,9 +6765,9 @@
         "香蕉"
       ],
       "dishCount": 1,
-      "hitCount": 11,
+      "hitCount": 12,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-11-30",
       "dishes": [
         "香蕉"
       ],
@@ -6071,6 +6836,12 @@
           "dish": "香蕉",
           "variantId": "香蕉#aa1ce0b5",
           "date": "2026-11-27",
+          "mealPeriod": "morningSnack"
+        },
+        {
+          "dish": "香蕉",
+          "variantId": "香蕉#aa1ce0b5",
+          "date": "2026-11-30",
           "mealPeriod": "morningSnack"
         }
       ]
@@ -6144,10 +6915,10 @@
       "forms": [
         "小葱"
       ],
-      "dishCount": 19,
-      "hitCount": 24,
+      "dishCount": 23,
+      "hitCount": 29,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "冬瓜焖鸭",
         "红烧肉酱豆腐",
@@ -6155,16 +6926,20 @@
         "茄汁牛肉意面",
         "酱香肉沫蒸米粉",
         "卤肉",
+        "萝卜酿肉",
+        "排骨焖黄豆",
         "排骨蒸南瓜",
         "皮蛋瘦肉粥",
         "肉沫焖萝卜",
         "肉沫蒸滑蛋",
         "肉沫蒸水蛋",
         "上汤肉沫蒸冬瓜",
+        "西红柿炒鸡蛋",
         "鲜肉鸟巢蒸蛋",
         "香菇蒸鸡肉",
         "小葱瘦肉卷",
         "小葱芝麻卷",
+        "鱼头豆腐汤",
         "鱼头萝卜丝汤",
         "紫菜鸡蛋汤",
         "自制肉丸"
@@ -6313,6 +7088,36 @@
           "variantId": "香菇蒸鸡肉#96636b2d",
           "date": "2026-11-26",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "排骨焖黄豆",
+          "variantId": "排骨焖黄豆#bf184d7f",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "萝卜酿肉",
+          "variantId": "萝卜酿肉#f68cc48a",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "西红柿炒鸡蛋",
+          "variantId": "西红柿炒鸡蛋#1032baee",
+          "date": "2026-12-01",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "酱香肉沫蒸米粉",
+          "variantId": "酱香肉沫蒸米粉#17684f53",
+          "date": "2026-12-03",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "鱼头豆腐汤",
+          "variantId": "鱼头豆腐汤#27796270",
+          "date": "2026-12-03",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -6360,9 +7165,9 @@
         "小米"
       ],
       "dishCount": 4,
-      "hitCount": 7,
+      "hitCount": 9,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-23",
+      "lastSeen": "2026-12-02",
       "dishes": [
         "红枣小米粥",
         "米饭",
@@ -6411,6 +7216,18 @@
           "variantId": "米饭#d22190b1",
           "date": "2026-11-23",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "米饭",
+          "variantId": "米饭#d22190b1",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "小米苹果粥",
+          "variantId": "小米苹果粥#cc1a6f6d",
+          "date": "2026-12-02",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -6459,9 +7276,9 @@
         "雪梨"
       ],
       "dishCount": 3,
-      "hitCount": 3,
+      "hitCount": 4,
       "firstSeen": "2026-10-13",
-      "lastSeen": "2026-11-10",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "红枣银耳雪梨糖水",
         "雪梨西米露",
@@ -6485,6 +7302,12 @@
           "variantId": "竹蔗雪梨红枣瘦肉汤#5ec5eb44",
           "date": "2026-11-10",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "雪梨西米露",
+          "variantId": "雪梨西米露#7c8e00eb",
+          "date": "2026-12-03",
+          "mealPeriod": "afternoonTea"
         }
       ]
     },
@@ -6608,6 +7431,26 @@
         }
       ]
     },
+    "薏米": {
+      "forms": [
+        "薏米"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-11-30",
+      "lastSeen": "2026-11-30",
+      "dishes": [
+        "冬瓜薏米老鸭汤"
+      ],
+      "hits": [
+        {
+          "dish": "冬瓜薏米老鸭汤",
+          "variantId": "冬瓜薏米老鸭汤#80a3749b",
+          "date": "2026-11-30",
+          "mealPeriod": "lunch"
+        }
+      ]
+    },
     "薏苡仁": {
       "forms": [
         "薏苡仁"
@@ -6659,11 +7502,12 @@
       "forms": [
         "鱼头"
       ],
-      "dishCount": 1,
-      "hitCount": 1,
+      "dishCount": 2,
+      "hitCount": 2,
       "firstSeen": "2026-11-05",
-      "lastSeen": "2026-11-05",
+      "lastSeen": "2026-12-03",
       "dishes": [
+        "鱼头豆腐汤",
         "鱼头萝卜丝汤"
       ],
       "hits": [
@@ -6671,6 +7515,12 @@
           "dish": "鱼头萝卜丝汤",
           "variantId": "鱼头萝卜丝汤#cbbb3b02",
           "date": "2026-11-05",
+          "mealPeriod": "lunch"
+        },
+        {
+          "dish": "鱼头豆腐汤",
+          "variantId": "鱼头豆腐汤#27796270",
+          "date": "2026-12-03",
           "mealPeriod": "lunch"
         }
       ]
@@ -6750,10 +7600,10 @@
       "forms": [
         "玉米粒"
       ],
-      "dishCount": 8,
-      "hitCount": 10,
+      "dishCount": 9,
+      "hitCount": 13,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-27",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "煲仔饭",
         "番茄肉酱面",
@@ -6761,6 +7611,7 @@
         "烧麦",
         "瘦肉包",
         "五彩肉丁",
+        "鲜肉烧麦",
         "扬州炒饭",
         "腰果玉米炒肉丁"
       ],
@@ -6824,6 +7675,44 @@
           "variantId": "番茄肉酱面#cafdbb4f",
           "date": "2026-11-27",
           "mealPeriod": "lunch"
+        },
+        {
+          "dish": "鲜肉烧麦",
+          "variantId": "鲜肉烧麦#a9a4c8c0",
+          "date": "2026-12-01",
+          "mealPeriod": "afternoonTea"
+        },
+        {
+          "dish": "瘦肉包",
+          "variantId": "瘦肉包#ede57c5b",
+          "date": "2026-12-02",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "扬州炒饭",
+          "variantId": "扬州炒饭#ab8f0018",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
+        }
+      ]
+    },
+    "长豆角": {
+      "forms": [
+        "长豆角"
+      ],
+      "dishCount": 1,
+      "hitCount": 1,
+      "firstSeen": "2026-12-01",
+      "lastSeen": "2026-12-01",
+      "dishes": [
+        "豆角橄榄菜炒肉沫"
+      ],
+      "hits": [
+        {
+          "dish": "豆角橄榄菜炒肉沫",
+          "variantId": "豆角橄榄菜炒肉沫#4ec69813",
+          "date": "2026-12-01",
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -6851,13 +7740,14 @@
       "forms": [
         "猪肝"
       ],
-      "dishCount": 2,
-      "hitCount": 2,
+      "dishCount": 3,
+      "hitCount": 3,
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-12",
+      "lastSeen": "2026-12-04",
       "dishes": [
         "菠菜猪肝瘦肉汤",
-        "枸杞叶猪肝瘦肉丸子汤"
+        "枸杞叶猪肝瘦肉丸子汤",
+        "枸杞叶猪肝瘦汤"
       ],
       "hits": [
         {
@@ -6871,6 +7761,12 @@
           "variantId": "菠菜猪肝瘦肉汤#6c726a32",
           "date": "2026-11-12",
           "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "枸杞叶猪肝瘦汤",
+          "variantId": "枸杞叶猪肝瘦汤#df387b95",
+          "date": "2026-12-04",
+          "mealPeriod": "lunch"
         }
       ]
     },
@@ -6879,9 +7775,9 @@
         "紫菜"
       ],
       "dishCount": 4,
-      "hitCount": 6,
+      "hitCount": 7,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-11-26",
+      "lastSeen": "2026-12-03",
       "dishes": [
         "紫菜鸡蛋汤",
         "紫菜肉松饭团",
@@ -6923,6 +7819,12 @@
           "dish": "紫菜虾皮云吞面",
           "variantId": "紫菜虾皮云吞面#de164d52",
           "date": "2026-11-26",
+          "mealPeriod": "breakfast"
+        },
+        {
+          "dish": "紫菜鸡蛋汤",
+          "variantId": "紫菜鸡蛋汤#59598106",
+          "date": "2026-12-03",
           "mealPeriod": "breakfast"
         }
       ]
