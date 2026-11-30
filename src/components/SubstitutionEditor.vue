@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeMount, onUnmounted, ref, shallowRef, useId, watch } from 'vue'
-import type { Allergen, MenuDish } from '../types'
-import { candidateCanConfirm } from '../utils/substitutions'
+import type { MenuDish, MenuMeal } from '../types'
+import { confirmedSubstitute } from '../utils/menu'
 import type { Candidate, Selection } from '../utils/substitutions'
 import ModalFrame from './ModalFrame.vue'
 
@@ -9,12 +9,12 @@ type ApplyPayload = { selection: Selection | null; custom?: Candidate; remember?
 
 const props = defineProps<{
   dish: MenuDish
+  meal: MenuMeal
   candidates: Candidate[]
   recommendedIds: string[]
   saving: boolean
   error: string
   hasOverride: boolean
-  allergens?: Allergen[]
 }>()
 const emit = defineEmits<{ close: []; apply: [payload: ApplyPayload] }>()
 
@@ -28,7 +28,6 @@ const name = ref('')
 const ingredientsText = ref('')
 const method = ref('')
 const tagsText = ref('')
-const reviewed = ref(false)
 const remember = ref(false)
 const lastAction = shallowRef<ApplyPayload | null>(null)
 const searchInput = ref<HTMLInputElement | null>(null)
@@ -48,6 +47,11 @@ const normalize = (text: string): string => text.normalize('NFKC').toLowerCase()
 const list = (text: string): string[] => [...new Set(text.split(/[、，,；;\n]+/).map((value) => value.trim()).filter(Boolean))]
 const targets = computed(() => [...new Set(props.dish.riskAllergens)])
 const targetLabel = computed(() => props.dish.allergenNames.join('、') || targets.value.join('、'))
+const mealRows = computed(() => props.meal.dishes.map((dish) => ({
+  dish,
+  editing: dish === props.dish || (Boolean(dish.occurrenceId) && dish.occurrenceId === props.dish.occurrenceId),
+  replacement: confirmedSubstitute(dish),
+})))
 const recommendedRank = computed(() => new Map(props.recommendedIds.map((id, index) => [id, index])))
 const filtered = computed(() => {
   const needles = query.value.trim().split(/\s+/).map(normalize).filter(Boolean)
@@ -58,32 +62,12 @@ const filtered = computed(() => {
 })
 const selected = computed(() => props.candidates.find((candidate) => candidate.id === selectedId.value))
 const customIngredients = computed(() => list(ingredientsText.value))
-const activeIngredients = computed(() => mode.value === 'custom' ? customIngredients.value : selected.value?.ingredients ?? [])
 const activeName = computed(() => mode.value === 'custom' ? name.value.trim() : selected.value?.name ?? '')
-const activeMethod = computed(() => mode.value === 'custom' ? method.value.trim() : selected.value?.method ?? '')
-const namedIngredients = computed(() => activeIngredients.value.length > 0 &&
-  activeIngredients.value.every((item) => /\p{L}/u.test(item) &&
-    !/(未知|不明|未登记|未填写|未标明|未注明|未确认|待确认|待核|不详|unknown|^无$|^暂无$|^其他$|^适量$|^若干$)/iu.test(normalize(item))))
-const reviewCandidate = computed<Candidate | undefined>(() => mode.value === 'search' ? selected.value : {
-  id: '', name: activeName.value, ingredients: activeIngredients.value, method: activeMethod.value,
-  tags: list(tagsText.value), replaces: targets.value,
-})
-const pendingReason = computed(() => {
-  if (!namedIngredients.value) return '食材未登记完整或不明确。'
-  if (targets.value.some((id) => !props.allergens?.some((allergen) => allergen.id === id))) return '部分目标过敏原缺少核对资料。'
-  if (mode.value === 'search' && !targets.value.every((id) => selected.value?.replaces.includes(id))) return '该菜的记录未覆盖本次全部目标过敏原。'
-  if (!reviewCandidate.value || !candidateCanConfirm(reviewCandidate.value, props.dish, props.allergens ?? [])) return '菜名或食材可能与本次目标过敏原冲突。'
-  if (mode.value === 'custom' && !activeMethod.value) return '请填写做法再确认。'
-  return ''
-})
-const confirmed = computed(() => Boolean(activeName.value && !pendingReason.value && reviewed.value))
 const hasChoice = computed(() => Boolean(activeName.value))
 
-watch([mode, selectedId, name, ingredientsText, method, tagsText], () => {
-  reviewed.value = false
+watch([mode, selectedId, name, ingredientsText, method, tagsText, remember], () => {
   lastAction.value = null
 }, { flush: 'sync' })
-watch([reviewed, remember], () => { lastAction.value = null }, { flush: 'sync' })
 
 async function switchMode(value: 'search' | 'custom'): Promise<void> {
   if (props.saving || mode.value === value) return
@@ -102,18 +86,18 @@ function submit(payload: ApplyPayload): void {
 function applyChoice(): void {
   if (props.saving || !hasChoice.value) return
   if (mode.value === 'search') {
-    if (selected.value) submit({ selection: { candidate: selected.value, confirmed: confirmed.value }, remember: confirmed.value && remember.value })
+    if (selected.value) submit({ selection: { candidate: selected.value, confirmed: true }, remember: remember.value })
     return
   }
   const custom: Candidate = {
     id: `custom-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`,
     name: activeName.value,
     ingredients: customIngredients.value,
-    method: activeMethod.value,
+    method: method.value.trim(),
     tags: list(tagsText.value),
-    replaces: confirmed.value ? [...targets.value] : [],
+    replaces: [],
   }
-  submit({ selection: { candidate: custom, confirmed: confirmed.value }, custom, remember: confirmed.value && remember.value })
+  submit({ selection: { candidate: custom, confirmed: true }, custom, remember: remember.value })
 }
 
 function retry(): void {
@@ -130,18 +114,26 @@ function close(): void {
     <div class="substitution-editor">
       <header class="editor-header">
         <div>
-          <h2 :id="titleId">选择替餐</h2>
+          <h2 :id="titleId">{{ meal.mealLabel }} · 选择替餐</h2>
           <p class="muted">只修改这次的替餐，不改幼儿园原菜单。</p>
         </div>
         <button type="button" class="menu-control" :aria-disabled="saving" autofocus @click="close">关闭</button>
       </header>
 
-      <div class="editor-source">
-        <p><strong>原菜：</strong>{{ dish.name }}</p>
+      <section class="editor-source meal-overview">
+        <h3>{{ hasChoice ? '替换后的本餐菜单（未保存）' : '本餐菜单' }}</h3>
+        <ul class="meal-dishes" role="list">
+          <li v-for="({ dish: item, editing, replacement }, index) in mealRows" :key="item.occurrenceId || index" :class="{ 'editing-dish': editing }">
+            <span>{{ item.name }}</span>
+            <template v-if="editing && hasChoice"> → <strong>{{ activeName }}</strong></template>
+            <template v-else-if="replacement"> → <strong>{{ replacement }}</strong></template>
+            <span v-else-if="item.personalSelection === null" class="muted"> · 已清除替餐</span>
+            <span v-if="editing" class="editing-label"> · 正在编辑</span>
+          </li>
+        </ul>
         <p class="muted">原菜食材：{{ dish.ingredients.join('、') || '未登记' }}</p>
-        <p class="muted">当前替餐：{{ dish.personalSelection === null ? '已清除' : dish.personalSelection?.candidate.name || dish.substitute || '未选择' }}</p>
         <p class="muted">目标过敏原：{{ targetLabel || '未标记（不代表没有风险）' }}</p>
-      </div>
+      </section>
 
       <form class="editor-form" @submit.prevent="applyChoice">
         <fieldset class="editor-fields" :disabled="saving">
@@ -161,7 +153,7 @@ function close(): void {
                   <input v-model="selectedId" type="radio" :name="groupName" :value="candidate.id" />
                   <span>
                     <strong>{{ candidate.name }}</strong>
-                    <span v-if="recommendedRank.has(candidate.id)" class="recommended-label">推荐 · 待核对</span>
+                    <span v-if="recommendedRank.has(candidate.id)" class="recommended-label">优先推荐</span>
                     <small>食材：{{ candidate.ingredients.join('、') || '未登记' }}</small>
                     <small v-if="candidate.tags.length">标签：{{ candidate.tags.join('、') }}</small>
                   </span>
@@ -169,7 +161,6 @@ function close(): void {
               </div>
             </fieldset>
             <div v-if="selected" class="editor-source">
-              <p><strong>已选：</strong>{{ selected.name }}</p>
               <p class="muted">食材：{{ selected.ingredients.join('、') || '未登记' }}</p>
               <p class="muted">在家做法：{{ selected.method || '未登记' }}</p>
             </div>
@@ -177,21 +168,17 @@ function close(): void {
 
           <template v-else>
             <label>菜名<input ref="nameInput" v-model="name" type="text" autocomplete="off" required /></label>
-            <label>食材<textarea v-model="ingredientsText" rows="2" placeholder="填具体原料（含调味料），用顿号、逗号或换行分隔" /></label>
-            <label>在家做法<textarea v-model="method" rows="2" placeholder="写下备料、烹饪和复热方法" /></label>
-            <label>标签<input v-model="tagsText" type="text" placeholder="例如：主食、蛋白质、蔬菜" /></label>
+            <details class="editor-details">
+              <summary>补充食材、做法或标签（选填）</summary>
+              <label>食材<textarea v-model="ingredientsText" rows="2" placeholder="填具体原料（含调味料），用顿号、逗号或换行分隔" /></label>
+              <label>在家做法<textarea v-model="method" rows="2" placeholder="写下备料、烹饪和复热方法" /></label>
+              <label>标签<input v-model="tagsText" type="text" placeholder="例如：主食、蛋白质、蔬菜" /></label>
+            </details>
             <p class="muted">新增菜品对所有访客可见，请勿填写姓名等个人信息。</p>
           </template>
 
-          <div v-if="hasChoice" class="editor-review">
-            <label v-if="!pendingReason" class="editor-check">
-              <input v-model="reviewed" type="checkbox" />
-              <span>我已核对全部食材和制作过程<span v-if="targetLabel">，确认可避开本次目标过敏原：<strong>{{ targetLabel }}</strong></span>。</span>
-            </label>
-            <p v-if="!confirmed" class="pending">{{ pendingReason || '尚未确认全部目标过敏原。' }}保存为待核对，不用于交接或导出。</p>
-            <p v-else class="muted">将保存为已确认替餐。</p>
-            <label v-if="confirmed" class="editor-check"><input v-model="remember" type="checkbox" /> 下次遇到这道原菜时优先推荐</label>
-          </div>
+          <label v-if="hasChoice" class="editor-check"><input v-model="remember" type="checkbox" /> 下次遇到这道原菜时优先推荐</label>
+          <p class="muted">食材、做法和标签仅供参考，不代表过敏安全；请核对实际配料和制作过程。</p>
         </fieldset>
 
         <div class="editor-footer">
@@ -223,12 +210,19 @@ function close(): void {
 .editor-header { justify-content: space-between; }
 .editor-header h2 { font-weight: 700; font-size: 1.24rem; }
 .muted { color: var(--menu-muted, #526256); font-size: .88rem; }
-.editor-source, .editor-review, .save-error {
+.editor-source, .save-error {
   padding: 9px 11px;
   border-radius: 10px;
   background: var(--menu-paper, #f8f6ef);
 }
 .editor-header + .editor-source { margin-block: 12px; }
+.meal-overview h3 { font-weight: 700; }
+.meal-dishes { margin-block: 4px 8px; }
+.meal-dishes li { padding: 2px 6px; }
+.editing-dish { border-radius: 6px; background: var(--menu-sage, #e7eee3); }
+.editing-label { color: var(--menu-forest, #285941); font-size: .8rem; }
+.editor-details summary { cursor: pointer; }
+.editor-details label { margin-top: 8px; }
 .editor-form, .editor-fields { display: grid; gap: 8px; min-width: 0; }
 .editor-fields label:not(.candidate-row, .editor-check) { display: grid; gap: 4px; }
 .editor-fields input:not([type='checkbox'], [type='radio']), .editor-fields textarea {
@@ -257,8 +251,6 @@ function close(): void {
 .candidate-row small { display: block; color: var(--menu-muted, #526256); }
 .candidate-row input, .editor-check input { flex: none; margin-top: .3em; accent-color: var(--menu-forest, #285941); }
 .recommended-label { margin-inline-start: 6px; font-size: .78rem; color: var(--menu-amber, #694416); }
-.pending { color: var(--menu-amber, #694416); font-size: .88rem; }
-.editor-check + .pending { margin-top: 6px; }
 .editor-footer { display: grid; gap: 8px; }
 .save-error { background: var(--menu-rose-bg, #f8e9ed); color: var(--menu-rose, #852d48); }
 .save-error button { margin-top: 5px; }

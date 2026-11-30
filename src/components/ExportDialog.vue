@@ -64,7 +64,7 @@ async function printCurrentWeek(): Promise<void> {
           导出 / 打印
         </h2>
         <p class="mt-1 text-xs leading-5 text-ink-muted">
-          纸面和 Word 只列已确认的专属替餐；其他风险菜标为待核对。
+          打印和 Word 使用已保存的替餐；尚未安排替餐的风险菜标为待核对。保存替餐不代表已核实过敏原。
         </p>
       </div>
       <button

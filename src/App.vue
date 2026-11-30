@@ -151,7 +151,7 @@ const recommendedIds = computed(() => {
   const target = editor.value
   if (!target || !data.value) return []
   const preferred = edits.value?.preferences[preferenceKey(target.dish, target.meal.mealPeriod)]
-  return editorCandidates.value.filter((item) => target.dish.riskAllergens.length > 0 && candidateCanConfirm(item, target.dish, data.value!.allergens))
+  return editorCandidates.value.filter((item) => item.id === preferred || (target.dish.riskAllergens.length > 0 && candidateCanConfirm(item, target.dish, data.value!.allergens)))
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 5).map((item) => item.id)
   function rank(item: Candidate): number {
@@ -185,9 +185,7 @@ async function applyEdit(payload: { selection: Selection | null; custom?: Candid
   const previous = edits.value.overrides[dishId]
   const previousPreference = edits.value.preferences[key] ?? null
   const candidate = payload.selection?.candidate
-  const selection = candidate ? { candidate, confirmed: Boolean(payload.selection?.confirmed &&
-    candidateCanConfirm(candidate, dish, data.value.allergens) &&
-    candidateFitsMeal(candidate, meal.mealPeriod, hadMorningFruit(day.value))) } : null
+  const selection = candidate ? { candidate, confirmed: true } : null
   const nextPreference = payload.remember && selection?.confirmed ? selection.candidate.id
     : (!selection && previous?.candidate.id === previousPreference ? null : undefined)
   const edit: SaveEdit = { dishId, selection, custom: payload.custom, restore: payload.restore,
@@ -198,7 +196,7 @@ async function applyEdit(payload: { selection: Selection | null; custom?: Candid
     edits.value = await requestEdits(editEndpoint, publicKey, edit)
     undoEdit.value = { dishId, selection: previous ?? null, restore: previous === undefined,
       preference: edit.preference ? { key, candidateId: previousPreference } : undefined }
-    saveNotice.value = selection && !selection.confirmed ? '已保存为待核对，不进入正式替餐栏。' : '替餐已保存。'
+    saveNotice.value = '替餐已保存。'
     editor.value = null
   } catch (error) {
     saveError.value = error instanceof Error ? error.message : '保存失败，请重试。'
@@ -255,7 +253,7 @@ async function loadPageData(): Promise<void> {
         ? `已到周末或放学后，先显示 ${formatMonthDay(initialDate)} 所在周。`
         : ''
     selectedDate.value = initialDate
-    setViewMode('week')
+    setViewMode('week', false)
     data.value = bundle
   } catch (caught) {
     console.error('[leleat] 数据加载失败', caught)
@@ -295,7 +293,8 @@ watch([weekView, dateToReveal], ([table, date]) => {
   }
 }, { flush: 'post' })
 
-function setViewMode(mode: ViewMode): void {
+function setViewMode(mode: ViewMode, refresh = true): void {
+  if (refresh) void syncEdits()
   if (mode === viewMode.value) return
   if (mode === 'week') onlyRisk.value = false
   viewMode.value = mode
@@ -423,7 +422,6 @@ onBeforeUnmount(() => {
       <p v-if="editPartiallyConfigured" role="status" class="menu-info">替餐服务配置不完整，目前仅可浏览静态食谱。</p>
       <div v-if="edits && !syncBusy" class="menu-info">
         <span>替餐是公开共享的，修改对所有访客可见。</span>
-        <button type="button" class="menu-control" :disabled="saving || overlayOpen" @click="syncEdits">刷新方案</button>
       </div>
       <div v-if="saveNotice" class="menu-info">
         <span role="status">{{ saveNotice }}</span>
@@ -537,6 +535,7 @@ onBeforeUnmount(() => {
   <SubstitutionEditor
     v-if="editor && data"
     :dish="editor.dish"
+    :meal="editor.meal"
     :candidates="editorCandidates"
     :recommended-ids="recommendedIds"
     :allergens="data.allergens"

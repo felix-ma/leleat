@@ -603,8 +603,8 @@ export function buildMenuDays(
       const source = { occurrenceId: id, sourceImage: entry.sourceImage ? resolveAssetUrl(entry.sourceImage) : undefined }
       if (selection === undefined) return { ...enrichDish(dish, allergens, substitutes, library, context, edits ?? undefined), ...source }
       const candidate = selection?.candidate
-      const confirmed = Boolean(selection?.confirmed && candidate && candidateCanConfirm(candidate, dish, allergens) &&
-        candidateFitsMeal(candidate, entry.mealPeriod, context.dayHasFruitSnack))
+      // A saved manual choice is the effective substitute, even for older pending records.
+      const confirmed = Boolean(candidate)
       if (confirmed && candidate) {
         usedCounts.set(candidate.id, (usedCounts.get(candidate.id) ?? 0) + 1)
         recentByPeriod.set(entry.mealPeriod, { date: entry.date, name: candidate.name })

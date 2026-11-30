@@ -165,7 +165,7 @@ try {
   })
   const daysByDate = new Map(days.map((day) => [day.date, day]))
 
-  await test('saved substitutions are occurrence-specific and revalidated for export', () => {
+  await test('saved substitutions are occurrence-specific and shared by print and export', async () => {
     const egg = [{ id: 'test-egg', name: '蛋', keywords: ['蛋黄'] }]
     const dish = { name: '测试蛋料理', ingredients: ['鸡蛋'], riskAllergens: ['test-egg'], substitute: '默认替餐' }
     const entries = [date, dates[3]].map((day) => ({ date: day, week, mealPeriod: 'breakfast', mealLabel: '早餐', dishes: [dish] }))
@@ -175,8 +175,14 @@ try {
     const state = (selection) => ({ overrides: { [id]: selection }, custom: [candidate], preferences: {} })
     const project = (edits) => buildExportRows(menu(edits)).map((row) => row.confirmedSubstitute)
     assert.deepEqual(project(state({ candidate, confirmed: true })), ['黄瓜粥', '默认替餐'])
-    assert.deepEqual(project(state({ candidate, confirmed: false })), ['', '默认替餐'])
-    assert.deepEqual(project(state({ candidate: { ...candidate, ingredients: ['蛋黄'] }, confirmed: true })), ['', '默认替餐'])
+    assert.deepEqual(project(state({ candidate, confirmed: false })), ['黄瓜粥', '默认替餐'])
+    const nameOnly = { ...candidate, name: '米汤', ingredients: [], method: '', replaces: [] }
+    const saved = state({ candidate: nameOnly, confirmed: true })
+    assert.deepEqual(project(saved), ['米汤', '默认替餐'])
+    const print = await render('PrintSheet', { week, dates, days: menu(saved), supplements: [], updatedAt: '' })
+    assert.match(print, /替：米汤/)
+    const word = buildWeeklyMenuDocument({ days: menu(saved), rangeStart: date, rangeEnd: date, supplements: [], title: '测试', rangeLabel: '测试范围', fileBase: 'test' })
+    assert.match(JSON.stringify(word), /米汤/)
     assert.deepEqual(project(state(null)), ['', '默认替餐'])
     assert.deepEqual(project({ ...state(null), overrides: {} }), ['默认替餐', '默认替餐'])
     const duplicate = menu(state(null), [{ ...entries[0], dishes: [dish, dish] }])
