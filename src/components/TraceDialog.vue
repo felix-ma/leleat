@@ -42,8 +42,8 @@ const primaryNote = computed(() => {
 const confirmed = computed(() => props.target ? confirmedSubstitute(props.target.dish) : '')
 const replacementLabel = computed(() => {
   if (confirmed.value) return '已确认替餐'
-  if (props.target?.dish.substituteSource === 'library') return '替餐候选 · 来自替餐库'
-  if (props.target?.dish.substituteSource === 'legacy') return '替餐参考 · 来自旧版映射'
+  if (props.target?.dish.substituteSource === 'library') return '推荐替餐（待核对） · 动态替餐库'
+  if (props.target?.dish.substituteSource === 'legacy') return '推荐替餐（待核对） · 旧替餐表'
   return '替餐待核对'
 })
 
@@ -140,7 +140,7 @@ watch(() => props.target, async (target) => {
         </section>
       </div>
 
-      <section v-if="target.dish.riskAllergens.length" class="trace-section trace-replacement mt-3" :class="{ 'trace-replacement--confirmed': confirmed }">
+      <section v-if="target.dish.riskAllergens.length" class="trace-section trace-replacement mt-3" :class="{ 'trace-replacement--confirmed': confirmed, 'trace-replacement--recommended': !confirmed && target.dish.recommendation.length }">
         <h3>{{ replacementLabel }}</h3>
         <p class="mt-1">{{ confirmed || target.dish.recommendation.join('、') || '暂无匹配候选，请核对当日替餐。' }}</p>
         <p v-if="!confirmed && target.dish.recommendation.length" class="mt-1 text-xs">仅供核对，不是已确认的交接安排。</p>
@@ -187,6 +187,7 @@ watch(() => props.target, async (target) => {
 button.trace-ingredient { min-height: 44px; border: 1px solid var(--menu-line); }
 button.trace-ingredient:hover, button.trace-ingredient[aria-expanded='true'] { border-color: var(--menu-forest); }
 .trace-hits { border-radius: 8px; padding: 6px 8px; background: var(--menu-surface); font-size: .82rem; }
-.trace-replacement { background: var(--menu-amber-bg); color: var(--menu-amber); }
-.trace-replacement--confirmed { background: var(--menu-sage); color: var(--menu-forest); }
+.trace-replacement { color: var(--menu-muted, #526256); }
+.trace-replacement--recommended { background: #fff3c5; color: #795600; }
+.trace-replacement--confirmed { background: #fae9ec; color: #a11c2c; }
 </style>

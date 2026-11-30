@@ -179,8 +179,12 @@ try {
     assert.match(table, /<tfoot\b[^>]*>[\s\S]*?当天小结[\s\S]*?1 餐[\s\S]*?搭配提醒 1[\s\S]*?<\/tfoot>/)
     assert.match(table, /星期日/)
     assert.match(table, /未登记/)
-    assert.match(table, /已确认：确认替餐甲/)
-    assert.doesNotMatch(table, /仅候选乙/)
+    const replacements = [...table.matchAll(/<span class="([^"]*\breplacement\b[^"]*)"[^>]*>(.*?)<\/span>/g)]
+      .map(([, classes, text]) => [classes.split(' ').sort().join(' '), text.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').trim()])
+    assert.deepEqual(replacements, [
+      ['confirmed replacement', '蛋 · 已确认：确认替餐甲'],
+      ['recommended replacement', '蛋 · 推荐（待核对）：仅候选乙'],
+    ])
 
     const tabs = await render('WeekStrip', { days: dates.map((day, index) => ({
       date: day, weekday: weekdayLabel(day), monthDay: formatMonthDay(day), dayNumber: day.slice(-2),

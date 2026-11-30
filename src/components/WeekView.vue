@@ -71,6 +71,7 @@ const rows = computed(() =>
           hasRisk: dish.riskAllergens.length > 0,
           allergens: dish.allergenNames.join('、'),
           confirmed: confirmedSubstitute(dish),
+          recommendation: dish.recommendation.join('、'),
         })),
       })),
     })),
@@ -200,9 +201,9 @@ defineExpose({ revealDate })
                 <span v-if="cell.dishes.length" class="week-dishes">
                   <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
                     <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
-                    <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed }">
+                    <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed, recommended: !dish.confirmed && dish.recommendation }">
                       <template v-if="dish.allergens">{{ dish.allergens }} · </template>
-                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : '替餐待确认' }}
+                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : dish.recommendation ? `推荐（待核对）：${dish.recommendation}` : '暂无推荐，请核对' }}
                     </span>
                   </span>
                 </span>
@@ -443,13 +444,17 @@ defineExpose({ revealDate })
 .replacement {
   display: block;
   margin-top: 3px;
-  color: var(--menu-amber, #694416);
+  color: var(--menu-muted, #526256);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
+.replacement.recommended {
+  color: #795600;
+}
+
 .replacement.confirmed {
-  color: var(--menu-forest, #285941);
+  color: #a11c2c;
 }
 
 .not-listed,

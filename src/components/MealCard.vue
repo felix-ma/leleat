@@ -51,9 +51,9 @@ const dishRows = computed(() =>
         </div>
         <p class="meal-meta">食材：{{ dish.ingredients.join('、') || '未登记' }}</p>
 
-        <div v-if="hasRisk" class="substitute" :class="{ confirmed }">
+        <div v-if="hasRisk" class="substitute" :class="{ confirmed, recommended: candidates }">
           <p class="substitute-title">
-            {{ confirmed ? '已确认替餐' : candidates ? '候选待核对' : '替餐待确认' }}
+            {{ confirmed ? '已确认替餐' : candidates ? '推荐替餐（待核对）' : '替餐待确认' }}
             <span v-if="confirmed || candidateSource" class="meal-meta">
               · {{ confirmed ? '菜品专属记录' : candidateSource }}
             </span>
@@ -180,9 +180,19 @@ const dishRows = computed(() =>
   font-size: 0.88rem;
 }
 
+.substitute {
+  background: #f0f0e9;
+  color: var(--menu-muted, #526256);
+}
+
+.substitute.recommended {
+  background: #fff3c5;
+  color: #795600;
+}
+
 .substitute.confirmed {
-  background: var(--menu-sage, #e7eee3);
-  color: var(--menu-forest, #285941);
+  background: #fae9ec;
+  color: #a11c2c;
 }
 
 .substitute-title {
