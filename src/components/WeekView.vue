@@ -202,9 +202,11 @@ defineExpose({ revealDate })
                 <span v-if="cell.dishes.length" class="week-dishes">
                   <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
                     <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
-                    <span v-if="dish.hasRisk || dish.personal !== undefined" class="replacement" :class="{ confirmed: dish.confirmed, recommended: !dish.confirmed && dish.recommendation }">
-                      <template v-if="dish.allergens">{{ dish.allergens }} · </template>
-                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : dish.personal === null ? '未安排替餐' : dish.personal ? `已选（待核对）：${dish.recommendation}` : dish.recommendation ? `推荐（待核对）：${dish.recommendation}` : '暂无推荐，请核对' }}
+                    <span v-if="dish.allergens" class="week-allergens">含 {{ dish.allergens }}</span>
+                    <span v-else-if="dish.hasRisk" class="week-allergens">过敏风险待核对</span>
+                    <span v-if="dish.confirmed || (dish.personal !== null && dish.recommendation)" class="sr-only">{{ dish.confirmed ? '已选替餐：' : '推荐替餐，待核对：' }}</span>
+                    <span v-if="dish.hasRisk || dish.personal !== undefined" class="replacement" :class="{ confirmed: dish.confirmed, recommended: !dish.confirmed && dish.personal !== null && dish.recommendation }">
+                      {{ dish.confirmed ? `替 ${dish.confirmed}` : dish.personal === null ? '未安排替餐' : dish.recommendation ? `替 ${dish.recommendation}` : '暂无推荐，请核对' }}
                     </span>
                   </span>
                 </span>
@@ -440,6 +442,12 @@ defineExpose({ revealDate })
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--menu-line, #dedfd3);
+}
+
+.week-allergens {
+  display: block;
+  color: var(--menu-rose, #852d48);
+  font-size: 0.8rem;
 }
 
 .replacement {

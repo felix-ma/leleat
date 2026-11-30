@@ -206,9 +206,16 @@ try {
     const replacements = [...table.matchAll(/<span class="([^"]*\breplacement\b[^"]*)"[^>]*>(.*?)<\/span>/g)]
       .map(([, classes, text]) => [classes.split(' ').sort().join(' '), text.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').trim()])
     assert.deepEqual(replacements, [
-      ['confirmed replacement', '蛋 · 已确认：确认替餐甲'],
-      ['recommended replacement', '蛋 · 推荐（待核对）：仅候选乙'],
+      ['confirmed replacement', '替 确认替餐甲'],
+      ['recommended replacement', '替 仅候选乙'],
     ])
+    assert.match(table, /class="week-allergens"[^>]*>含 蛋<\/span>/)
+    const card = await render('MealCard', { meal: daysByDate.get(date).meals[0] })
+    assert.match(card, /class="(?=[^"]*\bdish-title\b)(?=[^"]*\bhas-risk\b)[^"]*"[^>]*>/)
+    assert.match(card, /class="dish-allergens"[^>]*>含 蛋<\/p>/)
+    assert.match(card, /class="(?=[^"]*\bsubstitute\b)(?=[^"]*\bconfirmed\b)[^"]*"[^>]*>[\s\S]*?替 确认替餐甲/)
+    assert.match(card, /class="(?=[^"]*\bsubstitute\b)(?=[^"]*\brecommended\b)[^"]*"[^>]*>[\s\S]*?替 仅候选乙/)
+    assert.doesNotMatch(card, /已确认替餐|风险标记：|候选：/)
 
     const tabs = await render('WeekStrip', { days: dates.map((day, index) => ({
       date: day, weekday: weekdayLabel(day), monthDay: formatMonthDay(day), dayNumber: day.slice(-2),

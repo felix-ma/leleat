@@ -2,7 +2,6 @@
 import { computed, useId } from 'vue'
 import { MEAL_TIMES, type MenuDish, type MenuMeal } from '../types'
 import { confirmedSubstitute } from '../utils/menu'
-import RiskBadge from './RiskBadge.vue'
 
 const props = defineProps<{
   meal: MenuMeal
@@ -22,10 +21,10 @@ const dishRows = computed(() =>
       dish,
       hasRisk: dish.riskAllergens.length > 0,
       confirmed,
-      candidates: confirmed ? '' : dish.recommendation.join('、'),
-      candidateSource:
-        dish.substituteSource === 'legacy' ? '旧替餐表' :
-        dish.substituteSource === 'library' ? '动态替餐库' : '',
+      candidates: confirmed || dish.personalSelection === null ? '' : dish.recommendation.join('、'),
+      ingredients: dish.personalSelection?.candidate.ingredients ?? [],
+      tags: dish.personalSelection?.candidate.tags ?? dish.substituteTags,
+      method: dish.personalSelection?.candidate.method ?? dish.substituteMethod,
     }
   }),
 )
@@ -46,52 +45,26 @@ const dishRows = computed(() =>
     </header>
 
     <div
-      v-for="({ dish, hasRisk, confirmed, candidates, candidateSource }, index) in dishRows"
+      v-for="({ dish, hasRisk, confirmed, candidates, ingredients, tags, method }, index) in dishRows"
       :key="dish.occurrenceId || `${dish.name}-${index}`"
       class="dish-row"
       :class="{ 'dish-row-editable': editable }"
     >
       <div class="dish-meta">
-        <div class="dish-title">
-          <h4>{{ dish.name }}</h4>
-          <RiskBadge v-if="hasRisk" :allergen-names="dish.allergenNames" :has-risk="hasRisk" compact />
-        </div>
-        <p class="meal-meta">原菜食材：{{ dish.ingredients.join('、') || '未登记' }}</p>
+        <h4 class="dish-title" :class="{ 'has-risk': hasRisk }">{{ dish.name }}</h4>
+        <p v-if="dish.allergenNames.length" class="dish-allergens">含 {{ dish.allergenNames.join('、') }}</p>
+        <p v-else-if="hasRisk" class="dish-allergens">过敏风险待核对</p>
 
-        <div v-if="dish.personalSelection !== undefined" class="substitute" :class="{ confirmed, recommended: dish.personalSelection && !confirmed }">
-          <p class="substitute-title">
-            {{ confirmed ? '已确认替餐' : dish.personalSelection ? '替餐待核对' : '已清除本次替餐' }}
-            <span class="meal-meta"> · 手动选择</span>
-          </p>
-          <template v-if="dish.personalSelection">
-            <p>{{ dish.personalSelection.candidate.name }}</p>
-            <p v-if="!confirmed" class="meal-meta">不用于交接或导出。</p>
-            <p class="meal-meta">替餐食材：{{ dish.personalSelection.candidate.ingredients.join('、') || '未登记' }}</p>
-            <p v-if="dish.personalSelection.candidate.tags.length" class="meal-meta">{{ dish.personalSelection.candidate.tags.join(' · ') }}</p>
-            <p v-if="dish.personalSelection.candidate.method" class="substitute-method meal-meta">
-              <strong>{{ confirmed ? '在家做法' : '候选做法（待核对）' }}：</strong>{{ dish.personalSelection.candidate.method }}
+        <div v-if="hasRisk || dish.personalSelection !== undefined" class="substitute" :class="{ confirmed, recommended: candidates }">
+          <template v-if="confirmed || candidates">
+            <p class="substitute-title">
+              <span class="sr-only">{{ confirmed ? '已选替餐：' : '推荐替餐，待核对：' }}</span>替 {{ confirmed || candidates }}
             </p>
+            <p v-if="ingredients.length" class="meal-meta">替餐食材：{{ ingredients.join('、') }}</p>
+            <p v-if="tags.length" class="meal-meta">{{ tags.join(' · ') }}</p>
+            <p v-if="method" class="substitute-method meal-meta"><strong>在家做法：</strong>{{ method }}</p>
           </template>
-        </div>
-        <div v-else-if="hasRisk" class="substitute" :class="{ confirmed, recommended: candidates }">
-          <p class="substitute-title">
-            {{ confirmed ? '已确认替餐' : candidates ? '推荐替餐（待核对）' : '替餐待确认' }}
-            <span v-if="confirmed || candidateSource" class="meal-meta">
-              · {{ confirmed ? '菜品专属记录' : candidateSource }}
-            </span>
-          </p>
-          <p v-if="confirmed">{{ confirmed }}</p>
-          <template v-else-if="candidates">
-            <p>候选：{{ candidates }}</p>
-            <p class="meal-meta">仅供核对，不用于交接。</p>
-          </template>
-          <p v-else>暂无候选，请与幼儿园核对。</p>
-          <p v-if="dish.substituteTags.length" class="meal-meta">
-            {{ dish.substituteTags.join(' · ') }}
-          </p>
-          <p v-if="dish.substituteMethod" class="substitute-method meal-meta">
-            <strong>{{ confirmed ? '在家做法' : '候选做法（待核对）' }}：</strong>{{ dish.substituteMethod }}
-          </p>
+          <p v-else>{{ dish.personalSelection === null ? '未安排替餐' : '暂无推荐，请核对' }}</p>
         </div>
       </div>
 
@@ -150,7 +123,7 @@ const dishRows = computed(() =>
 }
 
 .meal-header h3,
-.dish-title h4 {
+.dish-title {
   font-size: 1.04rem;
   font-weight: 700;
 }
@@ -194,11 +167,13 @@ const dishRows = computed(() =>
   min-width: 0;
 }
 
-.dish-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+.dish-title.has-risk,
+.dish-allergens {
+  color: var(--menu-rose, #852d48);
+}
+
+.dish-allergens {
+  font-size: 0.86rem;
 }
 
 .dish-actions {
@@ -244,10 +219,6 @@ const dishRows = computed(() =>
 
 .substitute-title {
   font-weight: 700;
-}
-
-.substitute-title .meal-meta {
-  font-weight: 500;
 }
 
 .substitute-method {
