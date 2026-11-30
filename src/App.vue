@@ -71,7 +71,6 @@ const syncError = ref('')
 const saving = ref(false)
 const saveError = ref('')
 const editor = shallowRef<{ dish: MenuDish; meal: MenuMeal } | null>(null)
-const undoEdit = shallowRef<SaveEdit | null>(null)
 const saveNotice = ref('')
 const exportBlocked = computed(() => saving.value || Boolean(editConfigured && (!edits.value || syncBusy.value)))
 const editable = computed(() => Boolean(edits.value && !syncBusy.value && !saving.value))
@@ -194,24 +193,11 @@ async function applyEdit(payload: { selection: Selection | null; custom?: Candid
   saveError.value = ''
   try {
     edits.value = await requestEdits(editEndpoint, publicKey, edit)
-    undoEdit.value = { dishId, selection: previous ?? null, restore: previous === undefined,
-      preference: edit.preference ? { key, candidateId: previousPreference } : undefined }
     saveNotice.value = '替餐已保存。'
     editor.value = null
   } catch (error) {
     saveError.value = error instanceof Error ? error.message : '保存失败，请重试。'
   } finally { saving.value = false }
-}
-
-async function undoLastEdit(): Promise<void> {
-  if (!undoEdit.value || saving.value) return
-  saving.value = true
-  try {
-    edits.value = await requestEdits(editEndpoint, publicKey, undoEdit.value)
-    undoEdit.value = null
-    saveNotice.value = '已撤销上次替餐修改。'
-  } catch { saveNotice.value = '撤销失败，可以重试。' }
-  finally { saving.value = false }
 }
 
 /** 周五放学后算下周，周末算下周一，其余 16 点后算次日。 */
@@ -422,7 +408,6 @@ onBeforeUnmount(() => {
       <p v-if="editPartiallyConfigured" role="status" class="menu-info">替餐服务配置不完整，目前仅可浏览静态食谱。</p>
       <div v-if="saveNotice" class="menu-info">
         <span role="status">{{ saveNotice }}</span>
-        <button v-if="undoEdit" type="button" class="menu-control" :disabled="saving" @click="undoLastEdit">撤销</button>
       </div>
       <div v-if="loading" class="menu-state" aria-busy="true" role="status">正在读取食谱索引…</div>
       <section v-else-if="error" class="menu-state" role="alert">
