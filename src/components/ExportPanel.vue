@@ -7,6 +7,8 @@ import { exportCsv } from '../utils/exportCsv'
 import type { DocxExportOptions } from '../utils/exportDocx'
 import { buildExportRows, buildMenuDays } from '../utils/menu'
 
+import type { EditState } from '../utils/substitutions'
+
 const props = defineProps<{
   selectedWeek: string
   selectedWeekOption: WeekOption | null
@@ -18,6 +20,7 @@ const props = defineProps<{
   allergens: Allergen[]
   substitutes: SubstitutesMap
   substituteLibrary: SubstituteLibrary
+  edits?: EditState | null
   supplements: string[]
   schoolName?: string
   updatedAt?: string
@@ -73,8 +76,8 @@ function customRangeError(start: string, end: string): string {
 
 watch(
   [rangeMode, customStart, customEnd, () => props.index, () => props.allergens,
-    () => props.substitutes, () => props.substituteLibrary, customRetry],
-  async ([mode, start, end, index, allergens, substitutes, library], _, onCleanup) => {
+    () => props.substitutes, () => props.substituteLibrary, () => props.edits, customRetry],
+  async ([mode, start, end, index, allergens, substitutes, library, edits], _, onCleanup) => {
     // 切换范围、日期、重试或关闭面板即作废本次请求。底层 loader 仍可按周缓存。
     let stale = false
     onCleanup(() => { stale = true })
@@ -99,7 +102,7 @@ watch(
       const entries = await loadWeeks(weeks)
       if (stale) return
       // 同一日期的建议始终按其完整 ISO 周评分，不因导出范围裁剪而改变。
-      const days = buildMenuDays(entries, allergens, substitutes, library)
+      const days = buildMenuDays(entries, allergens, substitutes, library, edits)
         .filter((day) => day.date >= start && day.date <= end)
       customState.value = days.length > 0
         ? { kind: 'ready', days }

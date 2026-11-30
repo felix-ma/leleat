@@ -42,7 +42,7 @@ function dishesFor(date: string, period: MealPeriod): MenuDish[] {
 }
 
 function printSubstitute(dish: MenuDish): string {
-  if (dish.riskAllergens.length === 0) return ''
+  if (dish.riskAllergens.length === 0 && !dish.personalSelection) return ''
   const confirmed = confirmedSubstitute(dish)
   return confirmed ? `（替：${confirmed}）` : '（待核对）'
 }

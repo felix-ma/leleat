@@ -6,10 +6,12 @@ import RiskBadge from './RiskBadge.vue'
 
 const props = defineProps<{
   meal: MenuMeal
+  editable?: boolean
 }>()
 
 const emit = defineEmits<{
   trace: [dish: MenuDish, meal: MenuMeal]
+  edit: [dish: MenuDish, meal: MenuMeal]
 }>()
 
 const titleId = useId()
@@ -43,15 +45,35 @@ const dishRows = computed(() =>
       <span v-else-if="meal.dishes.length" class="meal-status">未标记风险</span>
     </header>
 
-    <div v-for="({ dish, hasRisk, confirmed, candidates, candidateSource }, index) in dishRows" :key="`${dish.name}-${index}`" class="dish-row">
+    <div
+      v-for="({ dish, hasRisk, confirmed, candidates, candidateSource }, index) in dishRows"
+      :key="dish.occurrenceId || `${dish.name}-${index}`"
+      class="dish-row"
+      :class="{ 'dish-row-editable': editable }"
+    >
       <div class="dish-meta">
         <div class="dish-title">
           <h4>{{ dish.name }}</h4>
           <RiskBadge v-if="hasRisk" :allergen-names="dish.allergenNames" :has-risk="hasRisk" compact />
         </div>
-        <p class="meal-meta">食材：{{ dish.ingredients.join('、') || '未登记' }}</p>
+        <p class="meal-meta">原菜食材：{{ dish.ingredients.join('、') || '未登记' }}</p>
 
-        <div v-if="hasRisk" class="substitute" :class="{ confirmed, recommended: candidates }">
+        <div v-if="dish.personalSelection !== undefined" class="substitute" :class="{ confirmed, recommended: dish.personalSelection && !confirmed }">
+          <p class="substitute-title">
+            {{ confirmed ? '已确认替餐' : dish.personalSelection ? '替餐待核对' : '已清除本次替餐' }}
+            <span class="meal-meta"> · 手动选择</span>
+          </p>
+          <template v-if="dish.personalSelection">
+            <p>{{ dish.personalSelection.candidate.name }}</p>
+            <p v-if="!confirmed" class="meal-meta">不用于交接或导出。</p>
+            <p class="meal-meta">替餐食材：{{ dish.personalSelection.candidate.ingredients.join('、') || '未登记' }}</p>
+            <p v-if="dish.personalSelection.candidate.tags.length" class="meal-meta">{{ dish.personalSelection.candidate.tags.join(' · ') }}</p>
+            <p v-if="dish.personalSelection.candidate.method" class="substitute-method meal-meta">
+              <strong>{{ confirmed ? '在家做法' : '候选做法（待核对）' }}：</strong>{{ dish.personalSelection.candidate.method }}
+            </p>
+          </template>
+        </div>
+        <div v-else-if="hasRisk" class="substitute" :class="{ confirmed, recommended: candidates }">
           <p class="substitute-title">
             {{ confirmed ? '已确认替餐' : candidates ? '推荐替餐（待核对）' : '替餐待确认' }}
             <span v-if="confirmed || candidateSource" class="meal-meta">
@@ -73,14 +95,27 @@ const dishRows = computed(() =>
         </div>
       </div>
 
-      <button
-        type="button"
-        class="menu-control dish-detail"
-        :aria-label="`溯源：${dish.name}的食材与来源`"
-        @click="emit('trace', dish, meal)"
-      >
-        溯源
-      </button>
+      <div class="dish-actions">
+        <button
+          v-if="editable"
+          type="button"
+          class="menu-control dish-edit"
+          aria-haspopup="dialog"
+          :aria-label="`${confirmed || dish.personalSelection ? '更换替餐' : '选择替餐'}：${dish.name}`"
+          :disabled="!dish.occurrenceId"
+          @click="emit('edit', dish, meal)"
+        >
+          {{ !dish.occurrenceId ? '暂不能编辑' : confirmed || dish.personalSelection ? '更换替餐' : '选替餐' }}
+        </button>
+        <button
+          type="button"
+          class="menu-control"
+          :aria-label="`溯源：${dish.name}的食材与来源`"
+          @click="emit('trace', dish, meal)"
+        >
+          溯源
+        </button>
+      </div>
     </div>
     <p v-if="!meal.dishes.length" class="meal-meta">该餐次没有登记菜品。</p>
 
@@ -166,8 +201,20 @@ const dishRows = computed(() =>
   gap: 4px 8px;
 }
 
-.dish-detail {
+.dish-actions {
+  display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dish-edit {
+  color: var(--menu-forest, #285941);
+}
+
+@media (max-width: 520px) {
+  .dish-row-editable { flex-direction: column; gap: 6px; }
+  .dish-row-editable .dish-actions .menu-control { min-height: 44px; }
 }
 
 .substitute,

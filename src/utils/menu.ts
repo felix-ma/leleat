@@ -1,3 +1,4 @@
+import { asCandidate, candidateCanConfirm, candidateRecipe, dishFingerprint, preferenceKey, type Candidate, type EditState } from './substitutions'
 import {
   MEAL_LABELS,
   MEAL_ORDER,
@@ -193,6 +194,16 @@ function hasFruitDish(dishes: { name: string; substitute?: string | null }[]): b
 }
 
 /** 预先算出「这一天早点已经吃过水果」，午点替餐据此排除水果。 */
+export function candidateFitsMeal(candidate: Candidate, period: MenuMeal['mealPeriod'], hadFruit: boolean): boolean {
+  const recipe = candidateRecipe(candidate)
+  return inMealPeriod(recipe, period) && (period !== 'afternoonTea' ||
+    (!isStapleRecipe(recipe) && !(hadFruit && isFruitRecipe(recipe))))
+}
+
+export function hadMorningFruit(day: MenuDay | null): boolean {
+  return hasFruitDish(day?.meals.find((meal) => meal.mealPeriod === 'morningSnack')?.dishes ?? [])
+}
+
 function collectFruitSnackDays(entries: RecipeEntry[]): Set<string> {
   const days = new Set<string>()
   for (const entry of entries) {
@@ -315,6 +326,7 @@ function getRecommendation(
   substitutes: SubstitutesMap,
   library: SubstituteRecipe[],
   context: RecommendationContext,
+  edits?: EditState,
 ): {
   recommendation: string[]
   source: SubstituteSource
@@ -348,7 +360,8 @@ function getRecommendation(
   }
 
   const allSatisfied = library.filter((recipe) =>
-    dish.riskAllergens.every((id) => recipe.replaces.includes(id)),
+    dish.riskAllergens.every((id) => recipe.replaces.includes(id)) &&
+    (!edits || candidateCanConfirm(asCandidate(recipe), dish, allergens)),
   )
 
   // 午点只上水果或小食：替餐不许再替补成主食（发糕、炒饭、红薯这类）。
@@ -392,7 +405,8 @@ function getRecommendation(
     .sort((left, right) => right.score - left.score)
 
   if (candidates.length > 0) {
-    const chosen = candidates[0].recipe
+    const preferredId = edits?.preferences[preferenceKey(dish, context.mealPeriod)]
+    const chosen = (candidates.find(({ recipe }) => recipe.id === preferredId) ?? candidates[0]).recipe
     context.usedCounts.set(chosen.id, (context.usedCounts.get(chosen.id) ?? 0) + 1)
     context.recentByPeriod.set(context.mealPeriod, { date: context.date, name: chosen.name })
     return {
@@ -428,6 +442,7 @@ function enrichDish(
   substitutes: SubstitutesMap,
   library: SubstituteRecipe[],
   context: RecommendationContext,
+  edits?: EditState,
 ): MenuDish {
   const { recommendation, source, substituteId, tags, method } = getRecommendation(
     dish,
@@ -435,6 +450,7 @@ function enrichDish(
     substitutes,
     library,
     context,
+    edits,
   )
 
   return {
@@ -461,12 +477,13 @@ export function auditMeal(
   if (mealPeriod === 'morningSnack' || mealPeriod === 'afternoonTea') return []
 
   const issues: string[] = []
-  const finalNames = dishes.map((dish) => dish.recommendation[0] ?? dish.name)
-  const substituted = dishes.map((dish) => dish.recommendation.length > 0)
+  const usable = (dish: MenuDish) => dish.substituteSource !== 'personal' && dish.recommendation.length > 0
+  const finalNames = dishes.map((dish) => usable(dish) ? dish.recommendation[0] : dish.name)
+  const substituted = dishes.map(usable)
   const libraryById = new Map(library.map((recipe) => [recipe.id, recipe]))
   const texts = dishes.map((dish, index) => {
     // 已替换的菜按替餐本身的食材算，避免拿原菜的食材制造假重复。
-    const recipe = dish.substituteId ? libraryById.get(dish.substituteId) : undefined
+    const recipe = usable(dish) ? (dish.personalSelection?.candidate ?? (dish.substituteId ? libraryById.get(dish.substituteId) : undefined)) : undefined
     return finalNames[index] + (recipe ? recipe.ingredients.join('') : dish.ingredients.join(''))
   })
 
@@ -520,7 +537,7 @@ export function auditMeal(
 
 /** 只有标记风险且通过专属分支的替餐，才是可供交接的确认项。 */
 export function confirmedSubstitute(dish: MenuDish): string {
-  if (dish.riskAllergens.length === 0 || dish.substituteSource !== 'dish') return ''
+  if (dish.substituteSource !== 'dish' || (!dish.personalSelection && dish.riskAllergens.length === 0)) return ''
   return dish.substitute?.trim() ?? ''
 }
 
@@ -529,7 +546,9 @@ export function buildMenuDays(
   allergens: Allergen[],
   substitutes: SubstitutesMap,
   substituteLibrary: SubstituteLibrary = { recipes: [] },
+  edits?: EditState | null,
 ): MenuDay[] {
+  const library = [...substituteLibrary.recipes, ...(edits?.custom ?? []).map(candidateRecipe)]
   const mealBuckets = new Map<string, RecipeEntry[]>()
   // 用量及餐次的上次建议只在同一 ISO 周内参与计分。
   const usedCounts = new Map<string, number>()
@@ -565,23 +584,44 @@ export function buildMenuDays(
 
     const mealDishNames = new Set(bucket.flatMap((entry) => entry.dishes.map((dish) => dish.name)))
     const bucketDishes = bucket.flatMap((entry) => entry.dishes)
-    const dishes = bucket.flatMap((entry) =>
-      entry.dishes.map((dish) =>
-        enrichDish(dish, allergens, substitutes, substituteLibrary.recipes, {
-          usedCounts,
-          mealDishNames,
-          mealPeriod: entry.mealPeriod,
-          category: inferDishCategory(dish, entry.mealPeriod),
-          dayHasFruitSnack: fruitSnackDays.has(entry.date),
-          profile: buildMealProfile(
-            bucketDishes.filter((item) => item.name !== dish.name),
-            entry.mealPeriod,
-          ),
-          recentByPeriod,
-          date: entry.date,
-        }),
-      ),
-    )
+    const fingerprints = bucketDishes.map(dishFingerprint)
+    const dishes = bucket.flatMap((entry) => entry.dishes.map((dish) => {
+      const fingerprint = dishFingerprint(dish)
+      const id = fingerprints.indexOf(fingerprint) === fingerprints.lastIndexOf(fingerprint)
+        ? `${entry.date}:${entry.mealPeriod}:${fingerprint}` : undefined
+      const selection = id && edits && Object.hasOwn(edits.overrides, id) ? edits.overrides[id] : undefined
+      const context = {
+        usedCounts,
+        mealDishNames,
+        mealPeriod: entry.mealPeriod,
+        category: inferDishCategory(dish, entry.mealPeriod),
+        dayHasFruitSnack: fruitSnackDays.has(entry.date),
+        profile: buildMealProfile(bucketDishes.filter((item) => item.name !== dish.name), entry.mealPeriod),
+        recentByPeriod,
+        date: entry.date,
+      }
+      const source = { occurrenceId: id, sourceImage: entry.sourceImage ? resolveAssetUrl(entry.sourceImage) : undefined }
+      if (selection === undefined) return { ...enrichDish(dish, allergens, substitutes, library, context, edits ?? undefined), ...source }
+      const candidate = selection?.candidate
+      const confirmed = Boolean(selection?.confirmed && candidate && candidateCanConfirm(candidate, dish, allergens) &&
+        candidateFitsMeal(candidate, entry.mealPeriod, context.dayHasFruitSnack))
+      if (confirmed && candidate) {
+        usedCounts.set(candidate.id, (usedCounts.get(candidate.id) ?? 0) + 1)
+        recentByPeriod.set(entry.mealPeriod, { date: entry.date, name: candidate.name })
+      }
+      return {
+        ...dish, ...source, personalSelection: selection && { ...selection, confirmed },
+        allergenNames: getAllergenNames(dish.riskAllergens, allergens),
+        substitute: confirmed ? candidate!.name : null,
+        recommendation: candidate ? [candidate.name] : [],
+        substituteSource: confirmed ? 'dish' as const : 'personal' as const,
+        substituteId: candidate?.id, substituteTags: candidate?.tags ?? [], substituteMethod: candidate?.method,
+      }
+    }))
+    if (edits && first.mealPeriod === 'morningSnack') {
+      if (hasFruitDish(dishes)) fruitSnackDays.add(first.date)
+      else fruitSnackDays.delete(first.date)
+    }
     const riskDishCount = dishes.filter((dish) => dish.riskAllergens.length > 0).length
     const images = uniqueStrings(
       bucket
@@ -602,7 +642,7 @@ export function buildMenuDays(
       dishes,
       images,
       notes,
-      audit: auditMeal(dishes, first.mealPeriod, substituteLibrary.recipes),
+      audit: auditMeal(dishes, first.mealPeriod, library),
       hasRisk: riskDishCount > 0,
       riskDishCount,
     }
@@ -643,12 +683,12 @@ export function buildExportRows(days: MenuDay[]): ExportRow[] {
   return days.flatMap((day) =>
     day.meals.flatMap((meal) =>
       meal.dishes.flatMap((dish): ExportRow[] => {
-        if (dish.riskAllergens.length === 0) return []
+        if (dish.riskAllergens.length === 0 && !dish.personalSelection) return []
 
         const confirmed = confirmedSubstitute(dish)
         const candidateSource = dish.substituteSource === 'library'
           ? '动态替餐库'
-          : dish.substituteSource === 'legacy' ? '旧版替餐表' : ''
+          : dish.substituteSource === 'legacy' ? '旧版替餐表' : dish.substituteSource === 'personal' && dish.personalSelection ? '手动选择' : ''
 
         return [{
           date: day.date,

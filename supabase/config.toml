@@ -1,0 +1,4 @@
+project_id = "leleat"
+
+[functions.leleat-substitutions]
+verify_jwt = false

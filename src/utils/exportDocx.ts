@@ -259,7 +259,7 @@ function buildDishParagraph(dish: MenuMeal['dishes'][number]): Paragraph {
     }),
   ]
 
-  if (hasRisk) {
+  if (hasRisk || dish.personalSelection) {
     const confirmed = confirmedSubstitute(dish)
     runs.push(
       textRun(confirmed ? `（替：${confirmed}）` : '（待核对）', {

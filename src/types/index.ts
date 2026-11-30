@@ -1,3 +1,5 @@
+import type { Selection } from '../utils/substitutions'
+
 export const MEAL_PERIODS = ['breakfast', 'morningSnack', 'lunch', 'afternoonTea', 'dinner'] as const
 
 export type MealPeriod = (typeof MEAL_PERIODS)[number]
@@ -215,9 +217,12 @@ export interface WeekOption {
   shortLabel: string
 }
 
-export type SubstituteSource = 'dish' | 'library' | 'legacy' | 'none'
+export type SubstituteSource = 'dish' | 'library' | 'legacy' | 'personal' | 'none'
 
 export interface MenuDish extends Dish {
+  occurrenceId?: string
+  personalSelection?: Selection | null
+  sourceImage?: string
   allergenNames: string[]
   recommendation: string[]
   substituteSource: SubstituteSource
@@ -264,7 +269,7 @@ export interface ExportRow {
   substituteStatus: '已确认' | '待核对'
   confirmedSubstitute: string
   candidate: string
-  candidateSource: '动态替餐库' | '旧版替餐表' | ''
+  candidateSource: '动态替餐库' | '旧版替餐表' | '手动选择' | ''
 }
 
 export interface ImagePreview {
@@ -290,6 +295,4 @@ export interface DishTraceTarget {
   mealTime: string
   dish: MenuDish
   images: MenuImage[]
-  note?: string
-  knowledge?: DishKnowledge
 }

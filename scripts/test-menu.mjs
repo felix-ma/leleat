@@ -165,6 +165,24 @@ try {
   })
   const daysByDate = new Map(days.map((day) => [day.date, day]))
 
+  await test('saved substitutions are occurrence-specific and revalidated for export', () => {
+    const egg = [{ id: 'test-egg', name: '蛋', keywords: ['蛋黄'] }]
+    const dish = { name: '测试蛋料理', ingredients: ['鸡蛋'], riskAllergens: ['test-egg'], substitute: '默认替餐' }
+    const entries = [date, dates[3]].map((day) => ({ date: day, week, mealPeriod: 'breakfast', mealLabel: '早餐', dishes: [dish] }))
+    const menu = (edits, input = entries) => buildMenuDays(input, egg, {}, { recipes: [] }, edits)
+    const id = menu()[0].meals[0].dishes[0].occurrenceId
+    const candidate = { id: 'custom-example', name: '黄瓜粥', ingredients: ['黄瓜', '大米'], method: '加水煮', tags: [], replaces: ['test-egg'] }
+    const state = (selection) => ({ overrides: { [id]: selection }, custom: [candidate], preferences: {} })
+    const project = (edits) => buildExportRows(menu(edits)).map((row) => row.confirmedSubstitute)
+    assert.deepEqual(project(state({ candidate, confirmed: true })), ['黄瓜粥', '默认替餐'])
+    assert.deepEqual(project(state({ candidate, confirmed: false })), ['', '默认替餐'])
+    assert.deepEqual(project(state({ candidate: { ...candidate, ingredients: ['蛋黄'] }, confirmed: true })), ['', '默认替餐'])
+    assert.deepEqual(project(state(null)), ['', '默认替餐'])
+    assert.deepEqual(project({ ...state(null), overrides: {} }), ['默认替餐', '默认替餐'])
+    const duplicate = menu(state(null), [{ ...entries[0], dishes: [dish, dish] }])
+    assert.ok(duplicate[0].meals[0].dishes.every((item) => item.occurrenceId === undefined))
+  })
+
   await test('week table and day selector always include seven dates', async () => {
     const table = await render('WeekView', {
       week, dates, daysByDate: new Map([[date, { ...daysByDate.get(date), auditCount: 1 }]]),

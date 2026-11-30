@@ -4,6 +4,7 @@ import DayView from './components/DayView.vue'
 import ExportDialog from './components/ExportDialog.vue'
 import ImageLightbox from './components/ImageLightbox.vue'
 import PrintSheet from './components/PrintSheet.vue'
+import SubstitutionEditor from './components/SubstitutionEditor.vue'
 import TraceDialog from './components/TraceDialog.vue'
 import WeekStrip from './components/WeekStrip.vue'
 import WeekView from './components/WeekView.vue'
@@ -11,15 +12,14 @@ import {
   MEAL_TIMES,
   type CalendarDayCell,
   type DataBundle,
-  type DishKnowledge,
   type DishTraceTarget,
   type ImagePreview,
   type MenuDay,
   type MenuDish,
   type MenuMeal,
+  type MealPeriod,
   type RecipeEntry,
 } from './types'
-import { resolveAssetUrl } from './utils/assets'
 import { DataLoadError, loadStaticData, loadWeek } from './utils/dataLoader'
 import {
   addDays,
@@ -33,7 +33,8 @@ import {
   weekDates,
   weekdayLabel,
 } from './utils/date'
-import { buildMenuDays, createWeekOptionsFromIndex, datesFromIndex } from './utils/menu'
+import { buildMenuDays, candidateFitsMeal, createWeekOptionsFromIndex, datesFromIndex, hadMorningFruit } from './utils/menu'
+import { asCandidate, candidateCanConfirm, EDIT_TOKEN_KEY, preferenceKey, readEditToken, requestEdits, type Candidate, type EditState, type SaveEdit, type Selection } from './utils/substitutions'
 
 const RECIPES_FALLBACK_ERROR = '食谱数据加载失败，请稍后重试。'
 const SCHOOL_DAY_END_HOUR = 16
@@ -59,6 +60,19 @@ const contextTitle = ref<HTMLHeadingElement | null>(null)
 const weekView = ref<InstanceType<typeof WeekView> | null>(null)
 const weekScroll = new Map<string, number>()
 const dateToReveal = ref<string | null>(null)
+const targetMeal = ref<MealPeriod>()
+const editEndpoint = import.meta.env.VITE_SUPABASE_URL ?? ''
+const editToken = ref('')
+const edits = shallowRef<EditState | null>(null)
+const syncBusy = ref(false)
+const syncError = ref('')
+const saving = ref(false)
+const saveError = ref('')
+const editor = shallowRef<{ dish: MenuDish; meal: MenuMeal } | null>(null)
+const undoEdit = shallowRef<SaveEdit | null>(null)
+const saveNotice = ref('')
+const exportBlocked = computed(() => saving.value || Boolean(editToken.value && (!edits.value || syncBusy.value)))
+const editable = computed(() => Boolean(edits.value && !syncBusy.value && !saving.value))
 
 const selectedWeek = computed(() => isoWeekForDate(selectedDate.value) ?? '')
 const weekDatesList = computed(() => weekDates(selectedDate.value))
@@ -84,7 +98,7 @@ const weekError = computed(() =>
 const weekDays = computed<MenuDay[]>(() => {
   const state = currentWeekState.value
   if (!data.value || state?.status !== 'ready') return []
-  return buildMenuDays(state.recipes, data.value.allergens, data.value.substitutes, data.value.substituteLibrary)
+  return buildMenuDays(state.recipes, data.value.allergens, data.value.substitutes, data.value.substituteLibrary, edits.value)
 })
 const weekReady = computed(() => weekDays.value.length > 0)
 const weekDaysByDate = computed(() => new Map(weekDays.value.map((item) => [item.date, item])))
@@ -118,19 +132,98 @@ const pageTitle = computed(() => viewMode.value === 'week'
   ? weekRangeLabel.value
   : `${formatMonthDay(selectedDate.value)} ${weekdayLabel(selectedDate.value)}`,
 )
-const overlayOpen = computed(() => Boolean(traceTarget.value || preview.value || exportOpen.value))
+const overlayOpen = computed(() => Boolean(traceTarget.value || preview.value || exportOpen.value || editor.value))
 const buildCommit = typeof __BUILD_COMMIT__ === 'string' ? __BUILD_COMMIT__ : 'dev'
 const updatedAtLabel = computed(() => formatUpdatedAt(data.value?.updatedAt) || '未标注')
 const knowledgeCount = computed(() => Object.keys(data.value?.dishCatalog.dishes ?? {}).length)
 const substituteCount = computed(() => data.value?.substituteLibrary.recipes.length ?? 0)
-const knowledgeByName = computed(() => {
-  const map = new Map<string, DishKnowledge>()
-  for (const dish of Object.values(data.value?.dishCatalog.dishes ?? {})) {
-    map.set(dish.name, dish)
-    for (const alias of dish.aliases) map.set(alias, dish)
-  }
-  return map
+const editorCandidates = computed(() => {
+  const target = editor.value
+  if (!target || !data.value) return []
+  const found = new Map([...data.value.substituteLibrary.recipes.map(asCandidate), ...(edits.value?.custom ?? [])].map((item) => [item.id, item]))
+  const current = target.dish.personalSelection?.candidate
+  if (current) found.set(current.id, current)
+  return [...found.values()].filter((item) => candidateFitsMeal(item, target.meal.mealPeriod, hadMorningFruit(day.value)))
 })
+const recommendedIds = computed(() => {
+  const target = editor.value
+  if (!target || !data.value) return []
+  const preferred = edits.value?.preferences[preferenceKey(target.dish, target.meal.mealPeriod)]
+  return editorCandidates.value.filter((item) => target.dish.riskAllergens.length > 0 && candidateCanConfirm(item, target.dish, data.value!.allergens))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, 5).map((item) => item.id)
+  function rank(item: Candidate): number {
+    if (item.id === preferred) return 0
+    if (item.id === target?.dish.substituteId || target?.dish.recommendation.includes(item.name)) return 1
+    return 2
+  }
+})
+
+async function syncEdits(): Promise<void> {
+  if (!editToken.value || syncBusy.value || saving.value) return
+  syncError.value = ''
+  if (!editEndpoint) { syncError.value = '此站点尚未配置替餐服务。'; return }
+  syncBusy.value = true
+  try { edits.value = await requestEdits(editEndpoint, editToken.value) }
+  catch (error) { syncError.value = error instanceof Error ? error.message : '替餐方案加载失败，请重试。' }
+  finally { syncBusy.value = false }
+}
+
+function exitEditing(): void {
+  if (saving.value || syncBusy.value) return
+  try { window.localStorage.removeItem(EDIT_TOKEN_KEY) } catch { /* session-only token */ }
+  editToken.value = ''
+  edits.value = null
+  syncError.value = ''
+  saveNotice.value = ''
+  undoEdit.value = null
+}
+
+function openEditor(dish: MenuDish, meal: MenuMeal): void {
+  if (!editable.value || !dish.occurrenceId) return
+  saveError.value = ''
+  editor.value = { dish, meal }
+}
+
+async function applyEdit(payload: { selection: Selection | null; custom?: Candidate; remember?: boolean; restore?: boolean }): Promise<void> {
+  const target = editor.value
+  if (!target?.dish.occurrenceId || !edits.value || !data.value || saving.value) return
+  const { dish, meal } = target
+  const dishId = target.dish.occurrenceId
+  const key = preferenceKey(dish, meal.mealPeriod)
+  const previous = edits.value.overrides[dishId]
+  const previousPreference = edits.value.preferences[key] ?? null
+  const candidate = payload.selection?.candidate
+  const selection = candidate ? { candidate, confirmed: Boolean(payload.selection?.confirmed &&
+    candidateCanConfirm(candidate, dish, data.value.allergens) &&
+    candidateFitsMeal(candidate, meal.mealPeriod, hadMorningFruit(day.value))) } : null
+  const nextPreference = payload.remember && selection?.confirmed ? selection.candidate.id
+    : (!selection && previous?.candidate.id === previousPreference ? null : undefined)
+  const edit: SaveEdit = { dishId, selection, custom: payload.custom, restore: payload.restore,
+    preference: nextPreference !== undefined ? { key, candidateId: nextPreference } : undefined }
+  saving.value = true
+  saveError.value = ''
+  try {
+    edits.value = await requestEdits(editEndpoint, editToken.value, edit)
+    undoEdit.value = { dishId, selection: previous ?? null, restore: previous === undefined,
+      preference: edit.preference ? { key, candidateId: previousPreference } : undefined }
+    saveNotice.value = selection && !selection.confirmed ? '已保存为待核对，不进入正式替餐栏。' : '替餐已保存。'
+    editor.value = null
+  } catch (error) {
+    saveError.value = error instanceof Error ? error.message : '保存失败，请重试。'
+  } finally { saving.value = false }
+}
+
+async function undoLastEdit(): Promise<void> {
+  if (!undoEdit.value || saving.value) return
+  saving.value = true
+  try {
+    edits.value = await requestEdits(editEndpoint, editToken.value, undoEdit.value)
+    undoEdit.value = null
+    saveNotice.value = '已撤销上次替餐修改。'
+  } catch { saveNotice.value = '撤销失败，可以重试。' }
+  finally { saving.value = false }
+}
 
 /** 周五放学后算下周，周末算下周一，其余 16 点后算次日。 */
 function smartDefaultDate(now: Date): string {
@@ -219,15 +312,17 @@ function setViewMode(mode: ViewMode): void {
 
 function selectStripDate(date: string): void {
   selectedDate.value = date
+  targetMeal.value = undefined
   dateToReveal.value = null
   landingHint.value = ''
 }
 
-async function openWeekDay(date: string): Promise<void> {
+async function openWeekDay(date: string, period?: MealPeriod): Promise<void> {
   selectStripDate(date)
+  targetMeal.value = period
   setViewMode('day')
   await nextTick()
-  contextTitle.value?.focus()
+  if (!period || !day.value?.meals.some((meal) => meal.mealPeriod === period)) contextTitle.value?.focus()
 }
 
 function rememberWeekScroll(left: number, week: string): void {
@@ -262,19 +357,13 @@ function goToday(): void {
 }
 
 function openTrace(dish: MenuDish, meal: MenuMeal): void {
-  const knowledge = knowledgeByName.value.get(dish.name)
-  const images = dayImages.value.length > 0 ? dayImages.value : (knowledge?.sourceImages ?? []).map((src) => ({
-    src: resolveAssetUrl(src),
-    alt: `${dish.name}的历史食谱图`,
-  }))
+  const images = dish.sourceImage ? meal.images.filter((image) => image.src === dish.sourceImage) : []
   traceTarget.value = {
     date: meal.date,
     mealLabel: meal.mealLabel,
     mealTime: MEAL_TIMES[meal.mealPeriod],
     dish,
     images,
-    note: meal.notes.join(' · '),
-    knowledge,
   }
 }
 
@@ -283,7 +372,7 @@ function openPreview(image: ImagePreview): void {
 }
 
 function printWeek(): void {
-  if (weekReady.value && !overlayOpen.value) window.print()
+  if (weekReady.value && !overlayOpen.value && !exportBlocked.value) window.print()
 }
 
 watch(selectedDate, (date) => {
@@ -304,6 +393,8 @@ watch(overlayOpen, (open) => {
 onMounted(() => {
   window.addEventListener('focus', refreshToday)
   document.addEventListener('visibilitychange', refreshToday)
+  editToken.value = readEditToken(window)
+  void syncEdits()
   void loadPageData()
 })
 
@@ -328,13 +419,26 @@ onBeforeUnmount(() => {
           <div><p class="menu-brand-name">乐乐食谱</p><p class="menu-brand-note">幼儿园食谱 · 过敏替餐</p></div>
         </div>
         <div class="menu-brand-actions" role="group" aria-label="打印与导出">
-          <button type="button" class="menu-control" :disabled="!weekReady" @click="printWeek">打印本周</button>
-          <button type="button" class="menu-control" :disabled="!data" @click="exportOpen = true">导出</button>
+          <button type="button" class="menu-control" :disabled="!weekReady || exportBlocked" @click="printWeek">打印本周</button>
+          <button type="button" class="menu-control" :disabled="!data || exportBlocked" @click="exportOpen = true">导出</button>
         </div>
       </div>
     </header>
 
     <main id="main" class="menu-wrap menu-main">
+      <p v-if="syncBusy" role="status" class="menu-info">正在加载已保存的替餐方案…</p>
+      <div v-else-if="syncError" role="alert" class="menu-info">
+        {{ syncError }} <button type="button" class="menu-control" @click="syncEdits">重试</button>
+      </div>
+      <div v-if="editToken && !syncBusy" class="menu-info">
+        <span v-if="edits">正在查看私密替餐方案。</span>
+        <button v-if="edits" type="button" class="menu-control" :disabled="saving || overlayOpen" @click="syncEdits">刷新方案</button>
+        <button type="button" class="menu-control" :disabled="saving || overlayOpen" @click="exitEditing">退出编辑</button>
+      </div>
+      <div v-if="saveNotice" class="menu-info">
+        <span role="status">{{ saveNotice }}</span>
+        <button v-if="undoEdit" type="button" class="menu-control" :disabled="saving" @click="undoLastEdit">撤销</button>
+      </div>
       <div v-if="loading" class="menu-state" aria-busy="true" role="status">正在读取食谱索引…</div>
       <section v-else-if="error" class="menu-state" role="alert">
         <h1>食谱未能加载</h1>
@@ -417,7 +521,7 @@ onBeforeUnmount(() => {
           @scroll="rememberWeekScroll"
           @select="openWeekDay"
         />
-        <DayView v-else v-model:only-risk="onlyRisk" :day="day" :images="dayImages" @trace="openTrace" @preview="openPreview" />
+        <DayView v-else v-model:only-risk="onlyRisk" :day="day" :images="dayImages" :editable="Boolean(edits)" :target-meal="targetMeal" @edit="openEditor" @trace="openTrace" @preview="openPreview" />
       </template>
     </main>
 
@@ -430,7 +534,7 @@ onBeforeUnmount(() => {
   </div>
 
   <PrintSheet
-    v-if="data && weekReady"
+    v-if="data && weekReady && !exportBlocked"
     :week="selectedWeek"
     :dates="weekDatesList"
     :days="weekDays"
@@ -440,6 +544,18 @@ onBeforeUnmount(() => {
   />
   <p v-else class="print-only print-sheet">当前周没有可打印的食谱，请在页面中确认数据已加载。</p>
 
+  <SubstitutionEditor
+    v-if="editor && data"
+    :dish="editor.dish"
+    :candidates="editorCandidates"
+    :recommended-ids="recommendedIds"
+    :allergens="data.allergens"
+    :saving="saving"
+    :error="saveError"
+    :has-override="editor.dish.personalSelection !== undefined"
+    @apply="applyEdit"
+    @close="!saving && (editor = null)"
+  />
   <TraceDialog :target="traceTarget" @close="traceTarget = null" @preview="openPreview" />
   <ImageLightbox :image="preview" @close="preview = null" />
   <ExportDialog
@@ -455,6 +571,7 @@ onBeforeUnmount(() => {
     :allergens="data.allergens"
     :substitutes="data.substitutes"
     :substitute-library="data.substituteLibrary"
+    :edits="edits"
     :supplements="data.settings.supplements"
     :school-name="data.settings.schoolName"
     :updated-at="updatedAtLabel"

@@ -11,6 +11,8 @@ import type {
 import ExportPanel from './ExportPanel.vue'
 import ModalFrame from './ModalFrame.vue'
 
+import type { EditState } from '../utils/substitutions'
+
 const props = defineProps<{
   open: boolean
   selectedWeek: string
@@ -23,6 +25,7 @@ const props = defineProps<{
   allergens: Allergen[]
   substitutes: SubstitutesMap
   substituteLibrary: SubstituteLibrary
+  edits?: EditState | null
   supplements: string[]
   schoolName?: string
   updatedAt?: string
@@ -104,6 +107,7 @@ async function printCurrentWeek(): Promise<void> {
       :allergens="allergens"
       :substitutes="substitutes"
       :substitute-library="substituteLibrary"
+      :edits="edits"
       :supplements="supplements"
       :school-name="schoolName"
       :updated-at="updatedAt"

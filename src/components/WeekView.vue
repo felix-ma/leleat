@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue'
-import { MEAL_LABELS, MEAL_PERIODS, type MenuDay } from '../types'
+import { MEAL_LABELS, MEAL_PERIODS, type MealPeriod, type MenuDay } from '../types'
 import { formatMonthDay, weekdayLong } from '../utils/date'
 import { confirmedSubstitute } from '../utils/menu'
 
@@ -17,7 +17,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  select: [date: string]
+  select: [date: string, meal?: MealPeriod]
   scroll: [left: number, week: string]
 }>()
 
@@ -71,6 +71,7 @@ const rows = computed(() =>
           hasRisk: dish.riskAllergens.length > 0,
           allergens: dish.allergenNames.join('、'),
           confirmed: confirmedSubstitute(dish),
+          personal: dish.personalSelection,
           recommendation: dish.recommendation.join('、'),
         })),
       })),
@@ -122,9 +123,9 @@ function revealFocusedDate(date: string, event: FocusEvent): void {
   if ((event.currentTarget as HTMLButtonElement | null)?.matches(':focus-visible')) revealDate(date)
 }
 
-function selectDate(date: string): void {
+function selectDate(date: string, meal?: MealPeriod): void {
   reportScroll()
-  emit('select', date)
+  emit('select', date, meal)
 }
 
 onMounted(restoreScroll)
@@ -195,15 +196,15 @@ defineExpose({ revealDate })
                 class="week-meal-button"
                 :data-date="cell.date"
                 @focus="revealFocusedDate(cell.date, $event)"
-                @click="selectDate(cell.date)"
+                @click="selectDate(cell.date, row.period)"
               >
                 <span class="sr-only">{{ cell.dateLabel }} {{ row.label }}，</span>
                 <span v-if="cell.dishes.length" class="week-dishes">
                   <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
                     <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
-                    <span v-if="dish.hasRisk" class="replacement" :class="{ confirmed: dish.confirmed, recommended: !dish.confirmed && dish.recommendation }">
+                    <span v-if="dish.hasRisk || dish.personal !== undefined" class="replacement" :class="{ confirmed: dish.confirmed, recommended: !dish.confirmed && dish.recommendation }">
                       <template v-if="dish.allergens">{{ dish.allergens }} · </template>
-                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : dish.recommendation ? `推荐（待核对）：${dish.recommendation}` : '暂无推荐，请核对' }}
+                      {{ dish.confirmed ? `已确认：${dish.confirmed}` : dish.personal === null ? '未安排替餐' : dish.personal ? `已选（待核对）：${dish.recommendation}` : dish.recommendation ? `推荐（待核对）：${dish.recommendation}` : '暂无推荐，请核对' }}
                     </span>
                   </span>
                 </span>

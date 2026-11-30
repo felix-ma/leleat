@@ -1,25 +1,43 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import type { ImagePreview, MenuDay, MenuDish, MenuImage, MenuMeal } from '../types'
 import MealCard from './MealCard.vue'
 
 const props = defineProps<{
   day: MenuDay | null
   images: MenuImage[]
+  editable?: boolean
+  targetMeal?: string
 }>()
 
 const emit = defineEmits<{
   trace: [dish: MenuDish, meal: MenuMeal]
+  edit: [dish: MenuDish, meal: MenuMeal]
   preview: [image: ImagePreview]
 }>()
 
 const titleId = useId()
 const onlyRisk = defineModel<boolean>('onlyRisk', { required: true })
 const allMealsButton = ref<HTMLButtonElement | null>(null)
+const menu = ref<HTMLElement | null>(null)
+const targetKey = computed(() => props.targetMeal
+  ? props.day?.meals.find((meal) => meal.key === props.targetMeal || meal.mealPeriod === props.targetMeal)?.key
+  : undefined)
 const visibleMeals = computed(() => {
   const meals = props.day?.meals ?? []
   return onlyRisk.value ? meals.filter((meal) => meal.hasRisk) : meals
 })
+
+// Reveal on navigation, not when the same menu is recomputed after a save.
+watch(targetKey, async (key) => {
+  if (!key) return
+  if (!visibleMeals.value.some((meal) => meal.key === key)) onlyRisk.value = false
+  await nextTick()
+  if (key !== targetKey.value) return
+  const card = menu.value?.querySelector?.<HTMLElement>('[data-target-meal]')
+  card?.focus({ preventScroll: true })
+  card?.scrollIntoView?.({ block: 'nearest' })
+}, { immediate: true })
 
 function resetFilter(): void {
   onlyRisk.value = false
@@ -28,7 +46,7 @@ function resetFilter(): void {
 </script>
 
 <template>
-  <section class="day-menu" :aria-labelledby="titleId">
+  <section ref="menu" class="day-menu" :aria-labelledby="titleId">
     <template v-if="day">
       <div class="day-bar">
         <h2 :id="titleId">当天餐次</h2>
@@ -79,7 +97,11 @@ function resetFilter(): void {
           v-for="meal in visibleMeals"
           :key="meal.key"
           :meal="meal"
+          :editable="editable"
+          :data-target-meal="meal.key === targetKey ? '' : undefined"
+          :tabindex="meal.key === targetKey ? -1 : undefined"
           @trace="(dish, currentMeal) => emit('trace', dish, currentMeal)"
+          @edit="(dish, currentMeal) => emit('edit', dish, currentMeal)"
         />
       </div>
       <div v-else class="day-empty">
