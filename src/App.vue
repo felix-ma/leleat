@@ -420,9 +420,6 @@ onBeforeUnmount(() => {
         {{ syncError }} <button type="button" class="menu-control" @click="syncEdits">重试</button>
       </div>
       <p v-if="editPartiallyConfigured" role="status" class="menu-info">替餐服务配置不完整，目前仅可浏览静态食谱。</p>
-      <div v-if="edits && !syncBusy" class="menu-info">
-        <span>替餐是公开共享的，修改对所有访客可见。</span>
-      </div>
       <div v-if="saveNotice" class="menu-info">
         <span role="status">{{ saveNotice }}</span>
         <button v-if="undoEdit" type="button" class="menu-control" :disabled="saving" @click="undoLastEdit">撤销</button>
