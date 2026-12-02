@@ -56,7 +56,7 @@ const rows = computed(() =>
       date: column.date,
       dateLabel: `${column.monthDay} ${column.weekday}`,
       isWeekend: column.isWeekend,
-      isToday: column.isToday,
+      isSelected: column.isSelected,
       meal: column.day?.meals.find((meal) => meal.mealPeriod === period),
     })),
   }))
@@ -163,7 +163,7 @@ defineExpose({ revealDate })
               v-for="column in columns"
               :key="column.date"
               scope="col"
-              :class="{ weekend: column.isWeekend, current: column.isToday }"
+              :class="{ weekend: column.isWeekend, current: column.isSelected }"
             >
               <button
                 type="button"
@@ -189,7 +189,7 @@ defineExpose({ revealDate })
               v-for="cell in row.cells"
               :key="cell.date"
               class="week-meal-cell"
-              :class="{ weekend: cell.isWeekend, current: cell.isToday }"
+              :class="{ weekend: cell.isWeekend, current: cell.isSelected }"
             >
               <button
                 type="button"
@@ -223,7 +223,7 @@ defineExpose({ revealDate })
               v-for="column in columns"
               :key="column.date"
               class="week-day-summary"
-              :class="{ weekend: column.isWeekend, current: column.isToday }"
+              :class="{ weekend: column.isWeekend, current: column.isSelected }"
             >
               <template v-if="column.day">
                 <span>{{ column.mealCount }} 餐</span>

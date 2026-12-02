@@ -20,6 +20,7 @@ import {
   type WeekIndexEntry,
 } from '../types'
 import { withBase } from './assets'
+import { fetchRead } from './fetchRead'
 import { isIsoWeek, isoWeekForDate, parseIsoDate } from './date'
 
 const INDEX_ERROR = '周清单 index.json 加载失败，请稍后重试或确认仓库资源。'
@@ -63,7 +64,7 @@ async function fetchOptionalJson(fileName: string): Promise<unknown | null> {
   const url = withBase(`assets/data/${fileName}`)
 
   try {
-    const response = await fetch(url, { cache: 'no-cache' })
+    const response = await fetchRead((signal) => fetch(url, { cache: 'no-cache', signal }))
     if (!response.ok) {
       warn(`${fileName} 返回 HTTP ${response.status}，使用内置默认值。`)
       return null
@@ -84,7 +85,7 @@ async function fetchJson(
 
   let response: Response
   try {
-    response = await fetch(url, { cache: 'no-cache' })
+    response = await fetchRead((signal) => fetch(url, { cache: 'no-cache', signal }))
   } catch (error) {
     console.error(`[leleat] 请求 ${url} 失败`, error)
     throw new DataLoadError(section, friendlyMessage)

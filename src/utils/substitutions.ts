@@ -1,4 +1,5 @@
 import type { Allergen, Dish, SubstituteRecipe } from '../types'
+import { fetchRead } from './fetchRead'
 
 export interface Candidate {
   id: string
@@ -35,15 +36,17 @@ function anonymousHeaders(key: string): Record<string, string> {
 }
 
 export async function requestEdits(base: string, key: string, edit?: SaveEdit): Promise<EditState> {
-  const response = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/leleat_substitutions`, {
+  const headers = anonymousHeaders(key)
+  const send = (signal: AbortSignal) => fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/leleat_substitutions`, {
     method: 'POST',
-    headers: anonymousHeaders(key),
+    headers,
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(12_000),
+    signal,
     body: JSON.stringify({ p_request: edit ? { action: 'save', ...edit } : { action: 'load' } }),
   })
+  const response = edit ? await send(AbortSignal.timeout(12_000)) : await fetchRead(send)
   if (response.status === 401 || response.status === 403) throw new Error('替餐服务未允许匿名访问，请检查部署配置。')
   if (!response.ok) throw new Error('未能与替餐服务同步，请重试。')
   const { state } = await response.json()

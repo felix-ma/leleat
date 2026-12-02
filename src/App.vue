@@ -49,7 +49,8 @@ const error = ref('')
 const weekState = shallowRef<WeekLoadState | null>(null)
 let weekRequest = 0
 const today = ref(todayIsoDate())
-const selectedDate = ref(today.value)
+const defaultDate = ref(smartDefaultDate(new Date()))
+const selectedDate = ref(defaultDate.value)
 const viewMode = ref<ViewMode>('week')
 const onlyRisk = ref(false)
 const landingHint = ref('')
@@ -59,7 +60,7 @@ const preview = shallowRef<ImagePreview | null>(null)
 const contextTitle = ref<HTMLHeadingElement | null>(null)
 const weekView = ref<InstanceType<typeof WeekView> | null>(null)
 const weekScroll = new Map<string, number>()
-const dateToReveal = ref<string | null>(null)
+let followingDefaultDate = true
 const targetMeal = ref<MealPeriod>()
 const editEndpoint = import.meta.env.VITE_SUPABASE_URL?.trim() ?? ''
 const publicKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
@@ -228,19 +229,10 @@ async function loadPageData(): Promise<void> {
   data.value = null
   try {
     const bundle = await loadStaticData()
-    const now = new Date()
-    today.value = todayIsoDate(now)
-    const dates = datesFromIndex(bundle.index.weeks)
-    const target = smartDefaultDate(now)
-    const initialDate = resolveDefaultDate(dates, target)
-    landingHint.value = dates.length === 0 ? '' : initialDate !== target
-      ? `${formatMonthDay(target)}的食谱尚未登记，先显示已登记的 ${formatMonthDay(initialDate)} 所在周。`
-      : initialDate !== today.value
-        ? `已到周末或放学后，先显示 ${formatMonthDay(initialDate)} 所在周。`
-        : ''
-    selectedDate.value = initialDate
-    setViewMode('week', false)
     data.value = bundle
+    followingDefaultDate = true
+    refreshToday()
+    setViewMode('week', false)
   } catch (caught) {
     console.error('[leleat] 数据加载失败', caught)
     error.value = caught instanceof DataLoadError ? caught.message : RECIPES_FALLBACK_ERROR
@@ -272,24 +264,24 @@ async function loadSelectedWeek(): Promise<void> {
 }
 
 watch([data, selectedWeek], () => { void loadSelectedWeek() })
-watch([weekView, dateToReveal], ([table, date]) => {
-  if (table && date) {
-    table.revealDate(date)
-    dateToReveal.value = null
-  }
+watch([weekView, selectedDate], ([table, date]) => {
+  table?.revealDate(date)
 }, { flush: 'post' })
 
 function setViewMode(mode: ViewMode, refresh = true): void {
-  if (refresh) void syncEdits()
+  if (refresh) {
+    refreshToday()
+    void syncEdits()
+  }
   if (mode === viewMode.value) return
   if (mode === 'week') onlyRisk.value = false
   viewMode.value = mode
 }
 
 function selectStripDate(date: string): void {
+  followingDefaultDate = false
   selectedDate.value = date
   targetMeal.value = undefined
-  dateToReveal.value = null
   landingHint.value = ''
 }
 
@@ -323,13 +315,24 @@ function onDateChange(event: Event): void {
 }
 
 function refreshToday(): void {
-  today.value = todayIsoDate()
+  const now = new Date()
+  today.value = todayIsoDate(now)
+  const target = smartDefaultDate(now)
+  defaultDate.value = target
+  if (!followingDefaultDate || !data.value) return
+  const dates = datesFromIndex(data.value.index.weeks)
+  const next = resolveDefaultDate(dates, target)
+  landingHint.value = dates.length === 0 ? '' : next !== target
+    ? `${formatMonthDay(target)}的食谱尚未登记，先显示 ${formatMonthDay(next)}。`
+    : next !== today.value ? `已到周末或放学后，当前选中 ${formatMonthDay(next)}。` : ''
+  selectedDate.value = next
 }
 
-function goToday(): void {
+function goDefaultDate(): void {
+  followingDefaultDate = true
+  targetMeal.value = undefined
   refreshToday()
-  selectStripDate(today.value)
-  if (viewMode.value === 'week') dateToReveal.value = today.value
+  void nextTick(() => weekView.value?.revealDate(selectedDate.value))
 }
 
 function openTrace(dish: MenuDish, meal: MenuMeal): void {
@@ -366,7 +369,9 @@ watch(overlayOpen, (open) => {
   }
 })
 
+let dateRefreshTimer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  dateRefreshTimer = setInterval(refreshToday, 60_000)
   window.addEventListener('focus', refreshToday)
   document.addEventListener('visibilitychange', refreshToday)
   void syncEdits()
@@ -375,6 +380,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   ++weekRequest
+  clearInterval(dateRefreshTimer)
   window.removeEventListener('focus', refreshToday)
   document.removeEventListener('visibilitychange', refreshToday)
   if (bodyOverflow !== null) document.body.style.overflow = bodyOverflow
@@ -436,7 +442,7 @@ onBeforeUnmount(() => {
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
               </button>
             </div>
-            <button type="button" class="menu-control" @click="goToday">回今天</button>
+            <button type="button" class="menu-control" @click="goDefaultDate">{{ defaultDate === today ? '回今天' : defaultDate === addDays(today, 1) ? '看明日' : '看下个上学日' }}</button>
           </nav>
         </div>
 

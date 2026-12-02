@@ -38,7 +38,7 @@ function documentXml(bytes) {
 
 // Mount the real client bundle against an in-memory host to test click wiring,
 // not just server-rendered markup. No browser, HTTP listener, or image loads.
-async function mountMenu(fetch) {
+async function mountMenu(fetch, now = () => new Date()) {
   const result = await build({
     logLevel: 'error',
     build: {
@@ -59,10 +59,14 @@ async function mountMenu(fetch) {
   const body = Object.assign(node('body'), { style: {} })
   const document = { body, title: '', addEventListener() {}, removeEventListener() {} }
   let prints = 0
-  const window = { addEventListener() {}, removeEventListener() {}, print() { prints++ } }
+  const listeners = new Map()
+  const window = { addEventListener(type, fn) { listeners.set(type, fn) }, removeEventListener(type) { listeners.delete(type) }, print() { prints++ } }
   const module = { exports: {} }
-  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', output.code)(
-    module, module.exports, createRequire(import.meta.url), fetch, document, window,
+  class TestDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now().getTime()])) }
+  }
+  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', 'Date', output.code)(
+    module, module.exports, createRequire(import.meta.url), fetch, document, window, TestDate,
   )
 
   function remove(child) {
@@ -79,12 +83,31 @@ async function mountMenu(fetch) {
   }
   const host = createRenderer({
     createElement: (tag) => Object.assign(node(tag), {
-      scrollLeft: 0, open: false, focus() {}, showModal() { this.open = true }, close() { this.open = false },
+      scrollLeft: 0, clientLeft: 0, clientWidth: 360, open: false,
+      querySelectorAll() {
+        return this.children.flatMap(function headings(child) {
+          return hasClass(child, 'week-date') ? [child] : child.children.flatMap(headings)
+        })
+      },
+      dataset: {},
+      getBoundingClientRect() {
+        if (hasClass(this, 'week-date')) {
+          let region = this.parent
+          while (region && !hasClass(region, 'week-scroll')) region = region.parent
+          const left = 60 + region.querySelectorAll().indexOf(this) * 140 - region.scrollLeft
+          return { left, right: left + 140, width: 140 }
+        }
+        return { left: 0, right: 60, width: 60 }
+      },
+      focus() {}, showModal() { this.open = true }, close() { this.open = false },
     }),
     createText: (text) => node('', text), createComment: () => node(),
     setText: (child, text) => { child.text = text },
     setElementText: (child, text) => { child.text = text; child.children.length = 0 },
-    patchProp: (child, key, _before, value) => { child.props[key] = value },
+    patchProp: (child, key, _before, value) => {
+      child.props[key] = value
+      if (key === 'data-date') child.dataset.date = value
+    },
     insert, remove,
     insertStaticContent(html, parent, anchor) {
       const content = node('', html)
@@ -99,7 +122,7 @@ async function mountMenu(fetch) {
   assert.equal(typeof component.render, 'function')
   const app = host.createApp(component)
   app.mount(root)
-  return { app, root, body, document, prints: () => prints }
+  return { app, root, body, document, prints: () => prints, focus: () => listeners.get('focus')?.() }
 }
 
 function findNode(root, predicate) {
@@ -226,6 +249,60 @@ try {
     assert.equal(buttons.length, 7)
     assert.match(buttons[2], /aria-pressed="true"[\s\S]*?day-tab-number[^>]*>25<\/span><span class="day-tab-weekday"[^>]*>周三<\/span>/)
     assert.match(buttons[6], /aria-current="date"[\s\S]*?day-tab-number[^>]*>29<\/span><span class="day-tab-weekday"[^>]*>周日<\/span>/)
+  })
+
+  await test('mobile week reveals the default column and follows the after-school cutoff', async () => {
+    let now = new Date(2026, 11, 2, 15, 59)
+    let indexAttempts = 0
+    const localFetch = globalThis.fetch
+    const { app, root, focus } = await mountMenu(async (url) => {
+      if (url.endsWith('/data/index.json') && ++indexAttempts === 1) return new Response(null, { status: 503 })
+      return localFetch(url)
+    }, () => now)
+    const selected = () => findNode(root, (node) => hasClass(node, 'week-date') && hasClass(node, 'selected'))
+    const scroll = () => findNode(root, (node) => hasClass(node, 'week-scroll')).scrollLeft
+    try {
+      await waitFor(selected)
+      assert.equal(indexAttempts, 2)
+      assert.equal(selected().dataset.date, '2026-12-02')
+      assert.equal(scroll(), 120)
+      now = new Date(2026, 11, 2, 16)
+      focus()
+      await nextTick()
+      assert.equal(selected().dataset.date, '2026-12-03')
+      assert.equal(scroll(), 260)
+      const datePicker = findNode(root, (node) => node.props.id === 'menu-date')
+      datePicker.props.onChange({ target: { value: '2026-12-01' } })
+      focus()
+      await nextTick()
+      assert.equal(selected().dataset.date, '2026-12-01')
+    } finally { app.unmount() }
+  })
+
+  await test('Supabase retry recovers reads without replaying writes or permission failures', async () => {
+    const { requestEdits } = await server.ssrLoadModule('/src/utils/substitutions.ts')
+    const savedFetch = globalThis.fetch
+    const base = 'https://unit-test.invalid'
+    const key = 'sb_publishable_test'
+    const state = { overrides: {}, custom: [], preferences: {} }
+    let attempts = 0
+    try {
+      globalThis.fetch = async () => {
+        if (++attempts === 1) throw new TypeError('network')
+        if (attempts === 2) return new Response(null, { status: 503 })
+        return Response.json({ state })
+      }
+      assert.deepEqual(await requestEdits(base, key), state)
+      assert.equal(attempts, 3)
+      attempts = 0
+      globalThis.fetch = async () => { attempts++; return new Response(null, { status: 503 }) }
+      await assert.rejects(requestEdits(base, key, { dishId: 'example', selection: null }))
+      assert.equal(attempts, 1)
+      attempts = 0
+      globalThis.fetch = async () => { attempts++; return new Response(null, { status: 403 }) }
+      await assert.rejects(requestEdits(base, key), /未允许匿名访问/)
+      assert.equal(attempts, 1)
+    } finally { globalThis.fetch = savedFetch }
   })
 
   await test('weekly cells open the chosen day, menu photos open directly, and day filters survive loading', async () => {
