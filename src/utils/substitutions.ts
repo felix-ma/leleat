@@ -50,8 +50,25 @@ export async function requestEdits(base: string, key: string, edit?: SaveEdit): 
   if (response.status === 401 || response.status === 403) throw new Error('替餐服务未允许匿名访问，请检查部署配置。')
   if (!response.ok) throw new Error('未能与替餐服务同步，请重试。')
   const { state } = await response.json()
-  if (!state?.overrides || !Array.isArray(state.custom) || !state.preferences) throw new Error('替餐服务返回的数据无效。')
-  return state as EditState
+  if (!isEditState(state)) throw new Error('替餐服务返回的数据无效。')
+  return state
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value))
+const isEditState = (value: unknown): value is EditState => isRecord(value) && isRecord(value.overrides) && Array.isArray(value.custom) && isRecord(value.preferences)
+const cacheKey = (base: string) => `leleat:substitutions:v1:${base.replace(/\/+$/, '')}`
+
+export function readCachedEdits(base: string): EditState | null {
+  try {
+    const cached: unknown = JSON.parse(localStorage.getItem(cacheKey(base)) ?? 'null')
+    return isEditState(cached) ? cached : null
+  } catch { // Storage may be disabled or corrupted.
+    return null
+  }
+}
+
+export function cacheEdits(base: string, state: EditState): void {
+  try { localStorage.setItem(cacheKey(base), JSON.stringify(state)) } catch { /* Keep the in-memory state. */ }
 }
 
 /** Ignore ordering, but don't transfer an override when the evidence or inferred risks change. */

@@ -38,9 +38,14 @@ function documentXml(bytes) {
 
 // Mount the real client bundle against an in-memory host to test click wiring,
 // not just server-rendered markup. No browser, HTTP listener, or image loads.
-async function mountMenu(fetch, now = () => new Date()) {
+async function mountMenu(fetch, now = () => new Date(), supabaseUrl = '', storage = new Map()) {
   const result = await build({
     logLevel: 'error',
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supabaseUrl),
+      'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(supabaseUrl ? 'sb_publishable_test' : ''),
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': '""',
+    },
     build: {
       write: false, copyPublicDir: false, minify: false,
       rollupOptions: {
@@ -65,8 +70,9 @@ async function mountMenu(fetch, now = () => new Date()) {
   class TestDate extends Date {
     constructor(...args) { super(...(args.length ? args : [now().getTime()])) }
   }
-  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', 'Date', output.code)(
-    module, module.exports, createRequire(import.meta.url), fetch, document, window, TestDate,
+  const localStorage = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
+  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', 'Date', 'localStorage', output.code)(
+    module, module.exports, createRequire(import.meta.url), fetch, document, window, TestDate, localStorage,
   )
 
   function remove(child) {
@@ -276,6 +282,42 @@ try {
       focus()
       await nextTick()
       assert.equal(selected().dataset.date, '2026-12-01')
+    } finally { app.unmount() }
+  })
+
+  await test('cached substitutions render before the remote read and survive a failed refresh', async () => {
+    const base = 'https://unit-test.invalid'
+    const key = `leleat:substitutions:v1:${base}`
+    const menu = buildMenuDays(await loadWeek('2026-W49'), data.allergens, data.substitutes, data.substituteLibrary)
+    const dish = menu.flatMap((day) => day.meals).flatMap((meal) => meal.dishes).find((item) => item.occurrenceId)
+    const state = (name) => ({ overrides: { [dish.occurrenceId]: { confirmed: true, candidate: {
+      id: 'test', name, ingredients: [], tags: [], method: '', replaces: [],
+    } } }, custom: [], preferences: {} })
+    const initial = state('缓存测试替餐')
+    const updated = state('最新测试替餐')
+    const storage = new Map([[key, JSON.stringify(initial)]])
+    const localFetch = globalThis.fetch
+    const pending = []
+    const { app, root } = await mountMenu((url, init) => {
+      if (!url.startsWith(base)) return localFetch(url)
+      assert.equal(JSON.parse(init.body).p_request.action, 'load')
+      return new Promise((resolve) => pending.push(resolve))
+    }, () => new Date(2026, 11, 2, 12), base, storage)
+    const button = (label) => findNode(root, (node) => node.tag === 'button' && nodeText(node).trim() === label)
+    try {
+      await waitFor(() => nodeText(root).includes('替 缓存测试替餐'))
+      assert.equal(pending.length, 1)
+      assert.equal(button('打印本周').props.disabled, true)
+      pending.shift()(new Response(null, { status: 403 }))
+      await waitFor(() => button('重试'))
+      assert.match(nodeText(root), /替 缓存测试替餐/)
+      assert.equal(button('打印本周').props.disabled, true)
+      assert.deepEqual(JSON.parse(storage.get(key)), initial)
+      button('重试').props.onClick()
+      pending.shift()(Response.json({ state: updated }))
+      await waitFor(() => nodeText(root).includes('替 最新测试替餐'))
+      assert.deepEqual(JSON.parse(storage.get(key)), updated)
+      assert.equal(button('打印本周').props.disabled, false)
     } finally { app.unmount() }
   })
 

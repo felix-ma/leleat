@@ -8,6 +8,10 @@
 2. 给 Vite 配置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`（旧版可用 `VITE_SUPABASE_ANON_KEY`），重新启动或构建。只使用公开 key，不使用 `service_role` 或 `sb_secret_`。未配置的构建仍提供只读静态菜单。
 3. 打开普通页面即可编辑。生产联调先读取确认基线，再用临时测试记录验证保存、重新加载、导出和恢复，不覆盖已有替餐。
 
+## 浏览器缓存
+
+有缓存时先显示上次成功同步的替餐，再在后台调用现有读取接口。同步或保存成功后更新当前浏览器的缓存；失败时保留旧缓存，仅供查看，等同步成功后再编辑、打印或导出。此流程不需要版本号或新增数据库迁移。
+
 ## 接口与测试
 
 `POST /rest/v1/rpc/leleat_substitutions` 的请求体为 `{"p_request":{"action":"load"}}`；保存将 action 改为 `save`，并提供 `dishId`、`selection`。`selection: null` 是明确清除替餐；同时传 `restore: true` 则移除覆盖、恢复原先逻辑。保存可以同时更新 `custom` 和 `preference`。成功返回 `{state:{overrides,custom,preferences}}`。`anon` 仅获得此专用 RPC 入口，不获得底层表权限。不同菜的更新独立保留；同一道菜以最后一次成功保存为准。

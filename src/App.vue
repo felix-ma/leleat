@@ -34,7 +34,7 @@ import {
   weekdayLabel,
 } from './utils/date'
 import { buildMenuDays, candidateFitsMeal, createWeekOptionsFromIndex, datesFromIndex, hadMorningFruit } from './utils/menu'
-import { asCandidate, candidateCanConfirm, preferenceKey, requestEdits, type Candidate, type EditState, type SaveEdit, type Selection } from './utils/substitutions'
+import { asCandidate, cacheEdits, candidateCanConfirm, preferenceKey, readCachedEdits, requestEdits, type EditState, type Candidate, type SaveEdit, type Selection } from './utils/substitutions'
 
 const RECIPES_FALLBACK_ERROR = '食谱数据加载失败，请稍后重试。'
 const SCHOOL_DAY_END_HOUR = 16
@@ -66,15 +66,16 @@ const editEndpoint = import.meta.env.VITE_SUPABASE_URL?.trim() ?? ''
 const publicKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
 const editConfigured = Boolean(editEndpoint && publicKey)
 const editPartiallyConfigured = Boolean(editEndpoint || publicKey) && !editConfigured
-const edits = shallowRef<EditState | null>(null)
+const edits = shallowRef<EditState | null>(editConfigured ? readCachedEdits(editEndpoint) : null)
+const syncVerified = ref(false)
 const syncBusy = ref(false)
 const syncError = ref('')
 const saving = ref(false)
 const saveError = ref('')
 const editor = shallowRef<{ dish: MenuDish; meal: MenuMeal } | null>(null)
 const saveNotice = ref('')
-const exportBlocked = computed(() => saving.value || Boolean(editConfigured && (!edits.value || syncBusy.value)))
-const editable = computed(() => Boolean(edits.value && !syncBusy.value && !saving.value))
+const exportBlocked = computed(() => saving.value || Boolean(editConfigured && (!syncVerified.value || syncBusy.value)))
+const editable = computed(() => Boolean(syncVerified.value && edits.value && !syncBusy.value && !saving.value))
 
 const selectedWeek = computed(() => isoWeekForDate(selectedDate.value) ?? '')
 const weekDatesList = computed(() => weekDates(selectedDate.value))
@@ -165,8 +166,16 @@ async function syncEdits(): Promise<void> {
   if (!editConfigured || syncBusy.value || saving.value) return
   syncError.value = ''
   syncBusy.value = true
-  try { edits.value = await requestEdits(editEndpoint, publicKey) }
-  catch (error) { syncError.value = error instanceof Error ? error.message : '替餐方案加载失败，请重试。' }
+  try {
+    const updated = await requestEdits(editEndpoint, publicKey)
+    edits.value = updated
+    cacheEdits(editEndpoint, updated)
+    syncVerified.value = true
+  }
+  catch (error) {
+    syncVerified.value = false
+    syncError.value = error instanceof Error ? error.message : '替餐方案加载失败，请重试。'
+  }
   finally { syncBusy.value = false }
 }
 
@@ -178,7 +187,7 @@ function openEditor(dish: MenuDish, meal: MenuMeal): void {
 
 async function applyEdit(payload: { selection: Selection | null; custom?: Candidate; remember?: boolean; restore?: boolean }): Promise<void> {
   const target = editor.value
-  if (!target?.dish.occurrenceId || !edits.value || !data.value || saving.value) return
+  if (!target?.dish.occurrenceId || !edits.value || !data.value || saving.value || syncBusy.value) return
   const { dish, meal } = target
   const dishId = target.dish.occurrenceId
   const key = preferenceKey(dish, meal.mealPeriod)
@@ -193,7 +202,10 @@ async function applyEdit(payload: { selection: Selection | null; custom?: Candid
   saving.value = true
   saveError.value = ''
   try {
-    edits.value = await requestEdits(editEndpoint, publicKey, edit)
+    const state = await requestEdits(editEndpoint, publicKey, edit)
+    edits.value = state
+    cacheEdits(editEndpoint, state)
+    syncVerified.value = true
     saveNotice.value = '替餐已保存。'
     editor.value = null
   } catch (error) {
@@ -407,9 +419,9 @@ onBeforeUnmount(() => {
     </header>
 
     <main id="main" class="menu-wrap menu-main">
-      <p v-if="syncBusy" role="status" class="menu-info">正在加载已保存的替餐方案…</p>
-      <div v-else-if="syncError" role="alert" class="menu-info">
-        {{ syncError }} <button type="button" class="menu-control" @click="syncEdits">重试</button>
+      <p v-if="syncBusy" role="status" class="menu-info">{{ edits ? '已显示本地替餐，正在同步最新方案…' : '正在加载已保存的替餐方案…' }}</p>
+      <div v-else-if="!syncBusy && syncError" role="alert" class="menu-info">
+        {{ edits ? '暂用上次同步的替餐。同步成功后可编辑、打印或导出。' : syncError }} <button type="button" class="menu-control" @click="syncEdits">重试</button>
       </div>
       <p v-if="editPartiallyConfigured" role="status" class="menu-info">替餐服务配置不完整，目前仅可浏览静态食谱。</p>
       <div v-if="saveNotice" class="menu-info">
@@ -497,7 +509,7 @@ onBeforeUnmount(() => {
           @scroll="rememberWeekScroll"
           @select="openWeekDay"
         />
-        <DayView v-else v-model:only-risk="onlyRisk" :day="day" :images="dayImages" :editable="Boolean(edits)" :target-meal="targetMeal" @edit="openEditor" @trace="openTrace" @preview="openPreview" />
+        <DayView v-else v-model:only-risk="onlyRisk" :day="day" :images="dayImages" :editable="editable" :target-meal="targetMeal" @edit="openEditor" @trace="openTrace" @preview="openPreview" />
       </template>
     </main>
 
