@@ -348,7 +348,9 @@ function goDefaultDate(): void {
 }
 
 function openTrace(dish: MenuDish, meal: MenuMeal): void {
-  const images = dish.sourceImage ? meal.images.filter((image) => image.src === dish.sourceImage) : []
+  const mealImages = dish.sourceImage ? meal.images.filter((image) => image.src === dish.sourceImage) : []
+  // 溯源图默认展示当餐截图；若该餐次未挂图（如早餐/早点/午点），回退到当天食谱图。
+  const images = mealImages.length ? mealImages : dayImages.value
   traceTarget.value = {
     date: meal.date,
     mealLabel: meal.mealLabel,
