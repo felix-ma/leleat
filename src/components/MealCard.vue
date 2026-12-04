@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, useId } from 'vue'
 import { MEAL_TIMES, type MenuDish, type MenuMeal } from '../types'
 import { confirmedSubstitute } from '../utils/menu'
-import { shareMealAudit } from '../utils/shareMeal'
 
 const props = defineProps<{
   meal: MenuMeal
@@ -15,21 +14,6 @@ const emit = defineEmits<{
 }>()
 
 const titleId = useId()
-const shareStatus = ref('')
-let shareStatusTimer: ReturnType<typeof setTimeout> | undefined
-
-async function shareMeal(): Promise<void> {
-  const outcome = await shareMealAudit(props.meal)
-  if (outcome === 'cancelled') return
-  shareStatus.value = outcome === 'shared'
-    ? '已打开分享'
-    : outcome === 'copied'
-      ? '已复制这一餐的审计信息'
-      : '分享失败，请手动长按复制'
-  if (shareStatusTimer) clearTimeout(shareStatusTimer)
-  shareStatusTimer = setTimeout(() => { shareStatus.value = '' }, 2600)
-}
-
 const dishRows = computed(() =>
   props.meal.dishes.map((dish) => {
     const confirmed = confirmedSubstitute(dish)
@@ -56,20 +40,9 @@ const dishRows = computed(() =>
           · {{ meal.dishes.length }} 道
         </p>
       </div>
-      <div class="meal-header-actions">
-        <span v-if="meal.hasRisk" class="meal-status risk">需替餐 {{ meal.riskDishCount }} 道</span>
-        <span v-else-if="meal.dishes.length" class="meal-status">未标记风险</span>
-        <button
-          type="button"
-          class="menu-control meal-share"
-          :aria-label="`分享这一餐的审计信息：${meal.mealLabel}`"
-          @click="shareMeal"
-        >
-          分享
-        </button>
-      </div>
+      <span v-if="meal.hasRisk" class="meal-status risk">需替餐 {{ meal.riskDishCount }} 道</span>
+      <span v-else-if="meal.dishes.length" class="meal-status">未标记风险</span>
     </header>
-    <p v-if="shareStatus" class="meal-meta meal-share-status" role="status">{{ shareStatus }}</p>
 
     <div
       v-for="({ dish, hasRisk, confirmed, candidates, ingredients, tags, method }, index) in dishRows"
@@ -176,24 +149,6 @@ const dishRows = computed(() =>
 .meal-status.risk {
   background: var(--menu-rose-bg, #f8e9ed);
   color: var(--menu-rose, #852d48);
-}
-
-.meal-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.meal-share {
-  min-height: 32px;
-  padding: 3px 10px;
-  font-size: 0.82rem;
-}
-
-.meal-share-status {
-  margin-top: 4px;
-  color: var(--menu-forest, #2f6b4f);
 }
 
 .dish-row {

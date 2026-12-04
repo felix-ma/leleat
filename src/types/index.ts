@@ -295,4 +295,6 @@ export interface DishTraceTarget {
   mealTime: string
   dish: MenuDish
   images: MenuImage[]
+  note?: string
+  knowledge?: DishKnowledge
 }

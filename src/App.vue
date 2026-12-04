@@ -12,6 +12,7 @@ import {
   MEAL_TIMES,
   type CalendarDayCell,
   type DataBundle,
+  type DishKnowledge,
   type DishTraceTarget,
   type ImagePreview,
   type MenuDay,
@@ -21,6 +22,7 @@ import {
   type RecipeEntry,
 } from './types'
 import { DataLoadError, loadStaticData, loadWeek } from './utils/dataLoader'
+import { resolveAssetUrl } from './utils/assets'
 import {
   addDays,
   formatMonthDay,
@@ -109,6 +111,15 @@ const day = computed(() => weekDaysByDate.value.get(selectedDate.value) ?? null)
 const dayImages = computed(() => {
   const images = day.value?.meals.flatMap((meal) => meal.images) ?? []
   return [...new Map(images.map((image) => [image.src, image])).values()]
+})
+/** 按菜名与别名建立菜品库索引，便于溯源弹框按登记菜名命中知识。 */
+const knowledgeByName = computed(() => {
+  const map = new Map<string, DishKnowledge>()
+  for (const knowledge of Object.values(data.value?.dishCatalog.dishes ?? {})) {
+    map.set(knowledge.name, knowledge)
+    for (const alias of knowledge.aliases) map.set(alias, knowledge)
+  }
+  return map
 })
 
 const calendarCells = computed<CalendarDayCell[]>(() =>
@@ -348,15 +359,25 @@ function goDefaultDate(): void {
 }
 
 function openTrace(dish: MenuDish, meal: MenuMeal): void {
+  const knowledge = knowledgeByName.value.get(dish.name)
   const mealImages = dish.sourceImage ? meal.images.filter((image) => image.src === dish.sourceImage) : []
-  // 溯源图默认展示当餐截图；若该餐次未挂图（如早餐/早点/午点），回退到当天食谱图。
-  const images = mealImages.length ? mealImages : dayImages.value
+  // 溯源图默认展示当餐截图；若该餐次未挂图（如早餐/早点/午点），回退到当天食谱图，再回退到该菜历史食谱图。
+  const images = mealImages.length
+    ? mealImages
+    : dayImages.value.length
+      ? dayImages.value
+      : (knowledge?.sourceImages ?? []).map((src) => ({
+          src: resolveAssetUrl(src),
+          alt: `${dish.name}的历史食谱图`,
+        }))
   traceTarget.value = {
     date: meal.date,
     mealLabel: meal.mealLabel,
     mealTime: MEAL_TIMES[meal.mealPeriod],
     dish,
     images,
+    knowledge,
+    note: meal.notes.join(' · ') || undefined,
   }
 }
 
