@@ -93,6 +93,7 @@ function shortDate(date: string): string {
                   class="print-dish"
                   :class="{ 'print-risk': dish.riskAllergens.length > 0 }"
                 >
+                  <span v-if="dish.riskAllergens.length > 0" class="print-risk-marker" aria-hidden="true">※</span>
                   {{ dish.name + printSubstitute(dish) }}
                 </p>
               </template>
