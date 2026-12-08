@@ -445,6 +445,7 @@ try {
     const supplements = ['测试补剂']
     const print = await render('PrintSheet', { week, dates, days, supplements, updatedAt: '' })
     assert.match(print, /测试菜甲（替：确认替餐甲）/)
+    assert.match(print, /送餐 08:30/)
     assert.match(print, /测试菜乙（待核对）/)
     assert.doesNotMatch(print, /仅候选乙/)
     const word = buildWeeklyMenuDocument({ days, rangeStart: date, rangeEnd: date, supplements, title: '测试', rangeLabel: '测试范围', fileBase: 'test' })

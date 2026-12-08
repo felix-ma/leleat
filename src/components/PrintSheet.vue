@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MEAL_LABELS, MEAL_ORDER, type MealPeriod, type MenuDay, type MenuDish } from '../types'
+import { MEAL_LABELS, MEAL_ORDER, MEAL_TIMES, type MealPeriod, type MenuDay, type MenuDish } from '../types'
 import { formatWeekNumber, formatWeekRange, weekdayLong } from '../utils/date'
 import { confirmedSubstitute } from '../utils/menu'
 
@@ -84,7 +84,10 @@ function shortDate(date: string): string {
         </thead>
         <tbody>
           <tr v-for="mealRow in mealRows" :key="mealRow.period">
-            <th class="print-meal-label" scope="row">{{ mealRow.label }}</th>
+            <th class="print-meal-label" scope="row">
+              <span>{{ mealRow.label }}</span>
+              <span class="print-meal-time">送餐 {{ MEAL_TIMES[mealRow.period] }}</span>
+            </th>
             <td v-for="date in menuDates" :key="date">
               <template v-if="dishesFor(date, mealRow.period).length > 0">
                 <p
