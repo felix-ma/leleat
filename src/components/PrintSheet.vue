@@ -43,8 +43,9 @@ function dishesFor(date: string, period: MealPeriod): MenuDish[] {
 
 function printSubstitute(dish: MenuDish): string {
   if (dish.riskAllergens.length === 0 && !dish.personalSelection) return ''
-  const confirmed = confirmedSubstitute(dish)
-  return confirmed ? `（替：${confirmed}）` : '（待核对）'
+  // 纸质/Word 上直接给出可用的替餐：已确认优先，其次推荐候选；不再显示「待核对」字样。
+  const label = confirmedSubstitute(dish) || dish.recommendation[0] || ''
+  return label ? `（替：${label}）` : ''
 }
 
 function rangeLabel(): string {
@@ -86,7 +87,7 @@ function shortDate(date: string): string {
           <tr v-for="mealRow in mealRows" :key="mealRow.period">
             <th class="print-meal-label" scope="row">
               <span>{{ mealRow.label }}</span>
-              <span class="print-meal-time">送餐 {{ MEAL_TIMES[mealRow.period] }}</span>
+              <span class="print-meal-time">{{ MEAL_TIMES[mealRow.period] }}</span>
             </th>
             <td v-for="date in menuDates" :key="date">
               <template v-if="dishesFor(date, mealRow.period).length > 0">

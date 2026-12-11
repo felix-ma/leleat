@@ -437,7 +437,7 @@ try {
     }
   })
 
-  await test('paper and Word show only confirmed substitutions; CSV preserves candidate provenance', async () => {
+  await test('paper and Word print usable substitutes (candidate when unconfirmed); CSV preserves candidate provenance', async () => {
     const rows = buildExportRows(days)
     assert.deepEqual(rows.map((row) => [row.substituteStatus, row.confirmedSubstitute, row.candidate, row.candidateSource]), [
       ['已确认', '确认替餐甲', '', ''], ['待核对', '', '仅候选乙', '动态替餐库'],
@@ -445,17 +445,20 @@ try {
     const supplements = ['测试补剂']
     const print = await render('PrintSheet', { week, dates, days, supplements, updatedAt: '' })
     assert.match(print, /测试菜甲（替：确认替餐甲）/)
-    assert.match(print, /送餐 08:30/)
-    assert.match(print, /测试菜乙（待核对）/)
-    assert.doesNotMatch(print, /仅候选乙/)
+    // 餐次只显示时间，不再出现「送餐」二字
+    assert.match(print, /08:30/)
+    assert.doesNotMatch(print, /送餐/)
+    // 未确认的风险菜也打印推荐替餐，且不显示「待核对」
+    assert.match(print, /测试菜乙（替：仅候选乙）/)
+    assert.doesNotMatch(print, /待核对/)
     const word = buildWeeklyMenuDocument({ days, rangeStart: date, rangeEnd: date, supplements, title: '测试', rangeLabel: '测试范围', fileBase: 'test' })
     const xml = documentXml(await Packer.toBuffer(word))
     assert.match(xml, /w:orient="landscape"/)
     const columns = [...xml.matchAll(/<w:tblGrid>([\s\S]*?)<\/w:tblGrid>/g)]
     assert.deepEqual(columns.map((grid) => [...grid[1].matchAll(/<w:gridCol\b/g)].length), [6, 8])
     assert.match(xml, /（替：确认替餐甲）/)
-    assert.match(xml, /（待核对）/)
-    assert.doesNotMatch(xml, /仅候选乙/)
+    assert.match(xml, /（替：仅候选乙）/)
+    assert.doesNotMatch(xml, /待核对/)
   })
 } finally {
   globalThis.fetch = originalFetch

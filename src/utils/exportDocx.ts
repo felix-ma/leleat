@@ -14,6 +14,7 @@ import {
   Tab,
   TabStopType,
   TextRun,
+  UnderlineType,
   VerticalAlign,
   WidthType,
 } from 'docx'
@@ -24,7 +25,6 @@ import { formatWeekNumber, formatWeekRange, isoWeekForDate, parseIsoDate, weekDa
 
 /** 微软雅黑在 Windows / WPS / 手机 Word 上都有，比宋体在小字号下更清楚。 */
 const FONT = '微软雅黑'
-const RED = 'FF0000'
 const BLACK = '000000'
 // 横向 A4 可用宽度：16838 - 2 × 454 = 15930 twips。
 const TABLE_WIDTH = 15930
@@ -74,7 +74,12 @@ export interface DocxExportOptions {
 
 function textRun(
   text: string,
-  options: { size?: number; bold?: boolean; color?: string } = {},
+  options: {
+    size?: number
+    bold?: boolean
+    color?: string
+    underline?: { type: typeof UnderlineType.SINGLE }
+  } = {},
 ): TextRun {
   return new TextRun({
     text,
@@ -82,6 +87,7 @@ function textRun(
     size: options.size ?? 21,
     bold: options.bold ?? false,
     color: options.color ?? BLACK,
+    ...(options.underline ? { underline: options.underline } : {}),
   })
 }
 
@@ -251,23 +257,16 @@ function buildHeaderCell(column: WeekColumn, width: number): TableCell {
 
 function buildDishParagraph(dish: MenuMeal['dishes'][number]): Paragraph {
   const hasRisk = dish.riskAllergens.length > 0
-  const runs: TextRun[] = [
-    textRun(dish.name, {
-      size: 21,
-      bold: hasRisk,
-      color: hasRisk ? RED : BLACK,
-    }),
-  ]
+  // 黑白打印也要能分辨风险：用 ※ + 加粗 + 下划线，不依赖颜色。
+  const underline = hasRisk ? { type: UnderlineType.SINGLE } : undefined
+  const runs: TextRun[] = []
+  if (hasRisk) runs.push(textRun('※', { size: 21, bold: true }))
+  runs.push(textRun(dish.name, { size: 21, bold: hasRisk, underline }))
 
   if (hasRisk || dish.personalSelection) {
-    const confirmed = confirmedSubstitute(dish)
-    runs.push(
-      textRun(confirmed ? `（替：${confirmed}）` : '（待核对）', {
-        size: 21,
-        bold: true,
-        color: RED,
-      }),
-    )
+    // 打印/Word 直接给出可用的替餐：已确认优先，其次推荐候选；不再输出「待核对」字样。
+    const label = confirmedSubstitute(dish) || dish.recommendation[0] || ''
+    if (label) runs.push(textRun(`（替：${label}）`, { size: 21, bold: true, underline }))
   }
 
   return new Paragraph({
