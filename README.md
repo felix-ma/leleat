@@ -128,7 +128,7 @@ npm run check-docx -- docs/samples/leleat-2026-W45-sample.docx   # 实测导出�
    git push -u origin main
    ```
 
-3. 发布构建产物：
+3. 按 [Supabase 共享替餐说明](supabase/README.md#启用) 配置 Pages 构建所需的项目 URL 和公开 key，再发布构建产物：
 
    ```bash
    npm run deploy

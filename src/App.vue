@@ -561,7 +561,6 @@ onBeforeUnmount(() => {
     :meal="editor.meal"
     :candidates="editorCandidates"
     :recommended-ids="recommendedIds"
-    :allergens="data.allergens"
     :saving="saving"
     :error="saveError"
     :has-override="editor.dish.personalSelection !== undefined"

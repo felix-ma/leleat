@@ -6,7 +6,7 @@ import { setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 import { Packer } from 'docx'
-import { build, createServer } from 'vite'
+import { build, createServer, resolveConfig } from 'vite'
 import { createRenderer, createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -71,8 +71,8 @@ async function mountMenu(fetch, now = () => new Date(), supabaseUrl = '', storag
     constructor(...args) { super(...(args.length ? args : [now().getTime()])) }
   }
   const localStorage = { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
-  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', 'Date', 'localStorage', output.code)(
-    module, module.exports, createRequire(import.meta.url), fetch, document, window, TestDate, localStorage,
+  new Function('module', 'exports', 'require', 'fetch', 'document', 'window', 'Date', 'localStorage', 'HTMLElement', output.code)(
+    module, module.exports, createRequire(import.meta.url), fetch, document, window, TestDate, localStorage, class HTMLElement {},
   )
 
   function remove(child) {
@@ -105,7 +105,7 @@ async function mountMenu(fetch, now = () => new Date(), supabaseUrl = '', storag
         }
         return { left: 0, right: 60, width: 60 }
       },
-      focus() {}, showModal() { this.open = true }, close() { this.open = false },
+      addEventListener() {}, focus() {}, showModal() { this.open = true }, close() { this.open = false },
     }),
     createText: (text) => node('', text), createComment: () => node(),
     setText: (child, text) => { child.text = text },
@@ -285,7 +285,36 @@ try {
     } finally { app.unmount() }
   })
 
-  await test('cached substitutions render before the remote read and survive a failed refresh', async () => {
+  await test('Pages deployment refuses missing or privileged Supabase config without disabling ordinary builds', async () => {
+    const names = ['npm_lifecycle_event', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY']
+    const original = names.map((name) => process.env[name])
+    const config = () => resolveConfig({ logLevel: 'silent' }, 'build', 'production')
+    try {
+      for (const name of names) process.env[name] = ''
+      assert.equal((await config()).base, '/leleat/')
+      process.env.npm_lifecycle_event = 'deploy'
+      await assert.rejects(config(), /需要有效的 HTTPS VITE_SUPABASE_URL/)
+      process.env.VITE_SUPABASE_URL = 'https://unit-test.invalid'
+      await assert.rejects(config(), /需要 Supabase publishable key 或旧版 anon key/)
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_secret_simulated'
+      await assert.rejects(config(), /需要 Supabase publishable key 或旧版 anon key/)
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_simulated'
+      assert.equal((await config()).env.VITE_SUPABASE_PUBLISHABLE_KEY, 'sb_publishable_simulated')
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY = ''
+      const jwt = (role) => `mock.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.signature`
+      process.env.VITE_SUPABASE_ANON_KEY = jwt('service_role')
+      await assert.rejects(config(), /需要 Supabase publishable key 或旧版 anon key/)
+      process.env.VITE_SUPABASE_ANON_KEY = jwt('anon')
+      assert.equal((await config()).env.VITE_SUPABASE_ANON_KEY, jwt('anon'))
+    } finally {
+      names.forEach((name, i) => {
+        if (original[i] === undefined) delete process.env[name]
+        else process.env[name] = original[i]
+      })
+    }
+  })
+
+  await test('shared substitutions render from cache, recover from a failed read, and save through the existing RPC', async () => {
     const base = 'https://unit-test.invalid'
     const key = `leleat:substitutions:v1:${base}`
     const menu = buildMenuDays(await loadWeek('2026-W49'), data.allergens, data.substitutes, data.substituteLibrary)
@@ -298,9 +327,16 @@ try {
     const storage = new Map([[key, JSON.stringify(initial)]])
     const localFetch = globalThis.fetch
     const pending = []
-    const { app, root } = await mountMenu((url, init) => {
+    const saves = []
+    const { app, root, body } = await mountMenu((url, init) => {
       if (!url.startsWith(base)) return localFetch(url)
-      assert.equal(JSON.parse(init.body).p_request.action, 'load')
+      assert.equal(url, `${base}/rest/v1/rpc/leleat_substitutions`)
+      const request = JSON.parse(init.body).p_request
+      if (request.action === 'save') {
+        saves.push(request)
+        return Response.json({ state: { ...updated, overrides: { [request.dishId]: request.selection } } })
+      }
+      assert.equal(request.action, 'load')
       return new Promise((resolve) => pending.push(resolve))
     }, () => new Date(2026, 11, 2, 12), base, storage)
     const button = (label) => findNode(root, (node) => node.tag === 'button' && nodeText(node).trim() === label)
@@ -318,6 +354,19 @@ try {
       await waitFor(() => nodeText(root).includes('替 最新测试替餐'))
       assert.deepEqual(JSON.parse(storage.get(key)), updated)
       assert.equal(button('打印本周').props.disabled, false)
+
+      const cell = findNode(root, (node) => hasClass(node, 'week-meal-button') && nodeText(node).includes('替 最新测试替餐'))
+      cell.props.onClick()
+      pending.shift()(Response.json({ state: updated }))
+      const edit = await waitFor(() => findNode(root, (node) => hasClass(node, 'dish-edit') && node.props['aria-label'] === `更换替餐：${dish.name}`))
+      edit.props.onClick()
+      const clear = await waitFor(() => findNode(body, (node) => node.tag === 'button' && nodeText(node).trim() === '清除替餐'))
+      clear.props.onClick()
+      await waitFor(() => nodeText(root).includes('替餐已保存。'))
+      assert.deepEqual(saves, [{ action: 'save', dishId: dish.occurrenceId, selection: null }])
+      assert.equal(JSON.parse(storage.get(key)).overrides[dish.occurrenceId], null)
+      assert.doesNotMatch(nodeText(root), /替 最新测试替餐/)
+      assert.equal(button('导出').props.disabled, false)
     } finally { app.unmount() }
   })
 

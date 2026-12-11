@@ -5,8 +5,10 @@
 ## 启用
 
 1. 在 Supabase 启用 Data API（暴露 `public` schema），按文件名顺序执行 `supabase/migrations/` 下尚未执行的迁移。已经执行过第一份迁移时，只执行第二份。无需部署 Edge Function；如果以前单独部署过旧函数，请从项目中下线。
-2. 给 Vite 配置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`（旧版可用 `VITE_SUPABASE_ANON_KEY`），重新启动或构建。只使用公开 key，不使用 `service_role` 或 `sb_secret_`。未配置的构建仍提供只读静态菜单。
-3. 打开普通页面即可编辑。生产联调先读取确认基线，再用临时测试记录验证保存、重新加载、导出和恢复，不覆盖已有替餐。
+2. 给 Vite 配置 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`（旧版可用 `VITE_SUPABASE_ANON_KEY`），重新启动或构建。只使用公开 key，不使用 `service_role` 或 `sb_secret_`。普通开发和构建在未配置时仍提供只读静态菜单。
+   - `npm run deploy` 从当前环境或 Vite 的生产环境配置文件（例如不入库的 `.env.production.local`）读取配置。请在发布环境持续提供同一个 Supabase 项目的配置，以沿用共享数据和浏览器缓存。
+   - Pages 发布缺少有效的 HTTPS 项目 URL 或公开 key 时会停止，不再静默发布只读版本。公开 key 会进入网页产物；不要把配置文件提交到 Git。
+3. 发布前用 `load` 操作只读确认原项目仍可访问。若旧项目的域名无法解析，先在 Supabase 控制台检查项目状态；不要直接换空项目，否则原共享替餐不会自动恢复。页面同步成功后可编辑。需要联调写入时使用本地或独立测试库，不覆盖现有共享替餐。
 
 ## 浏览器缓存
 
