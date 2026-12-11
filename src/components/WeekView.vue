@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue'
-import { MEAL_LABELS, MEAL_PERIODS, type MealPeriod, type MenuDay } from '../types'
+import { MEAL_LABELS, MEAL_PERIODS, MEAL_TIMES, type MealPeriod, type MenuDay } from '../types'
 import { formatMonthDay, weekdayLong } from '../utils/date'
 import { confirmedSubstitute } from '../utils/menu'
 
@@ -52,6 +52,7 @@ const rows = computed(() =>
   MEAL_PERIODS.map((period) => ({
     period,
     label: MEAL_LABELS[period],
+    time: MEAL_TIMES[period],
     cells: columns.value.map((column) => ({
       date: column.date,
       dateLabel: `${column.monthDay} ${column.weekday}`,
@@ -61,9 +62,10 @@ const rows = computed(() =>
     })),
   }))
     .filter(({ period, cells }) => period !== 'dinner' || cells.some(({ meal }) => meal))
-    .map(({ period, label, cells }) => ({
+    .map(({ period, label, time, cells }) => ({
       period,
       label,
+      time,
       cells: cells.map(({ meal, ...cell }) => ({
         ...cell,
         dishes: (meal?.dishes ?? []).map((dish) => ({
@@ -184,7 +186,10 @@ defineExpose({ revealDate })
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.period">
-            <th scope="row" class="row-label">{{ row.label }}</th>
+            <th scope="row" class="row-label">
+              {{ row.label }}
+              <span v-if="row.time" class="row-label-time">{{ row.time }}</span>
+            </th>
             <td
               v-for="cell in row.cells"
               :key="cell.date"
@@ -198,7 +203,7 @@ defineExpose({ revealDate })
                 @focus="revealFocusedDate(cell.date, $event)"
                 @click="selectDate(cell.date, row.period)"
               >
-                <span class="sr-only">{{ cell.dateLabel }} {{ row.label }}，</span>
+                <span class="sr-only">{{ cell.dateLabel }} {{ row.label }} {{ row.time }}，</span>
                 <span v-if="cell.dishes.length" class="week-dishes">
                   <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
                     <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
@@ -372,6 +377,14 @@ defineExpose({ revealDate })
 
 .week-table thead .row-label {
   z-index: 2;
+}
+
+.week-table .row-label-time {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--menu-muted, #526256);
 }
 
 .week-table .weekend {
