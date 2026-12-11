@@ -485,9 +485,9 @@ details.menu-date-jump input { margin-top: 4px; }
     margin-bottom: 0;
   }
 
-  /* 黑白打印不能依赖红色区分风险；改用纯黑粗体与下划线，复印后仍清楚。 */
+  /* 风险/待核对用红色（彩色打印可见），再加粗+下划线，黑白打印/复印也分得清。 */
   .print-risk {
-    color: #111 !important;
+    color: #cc0000 !important;
     font-weight: 800;
     text-decoration: underline;
     text-decoration-thickness: 1px;

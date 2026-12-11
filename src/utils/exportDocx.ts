@@ -25,6 +25,7 @@ import { formatWeekNumber, formatWeekRange, isoWeekForDate, parseIsoDate, weekDa
 
 /** 微软雅黑在 Windows / WPS / 手机 Word 上都有，比宋体在小字号下更清楚。 */
 const FONT = '微软雅黑'
+const RED = 'FF0000'
 const BLACK = '000000'
 // 横向 A4 可用宽度：16838 - 2 × 454 = 15930 twips。
 const TABLE_WIDTH = 15930
@@ -257,16 +258,26 @@ function buildHeaderCell(column: WeekColumn, width: number): TableCell {
 
 function buildDishParagraph(dish: MenuMeal['dishes'][number]): Paragraph {
   const hasRisk = dish.riskAllergens.length > 0
-  // 黑白打印也要能分辨风险：用 ※ + 加粗 + 下划线，不依赖颜色。
-  const underline = hasRisk ? { type: UnderlineType.SINGLE } : undefined
-  const runs: TextRun[] = []
-  if (hasRisk) runs.push(textRun('※', { size: 21, bold: true }))
-  runs.push(textRun(dish.name, { size: 21, bold: hasRisk, underline }))
+  // 风险/待核对保持红色文字（彩色打印可见），同时加粗+下划线，黑白打印/复印也分得清。
+  const runs: TextRun[] = [
+    hasRisk
+      ? textRun(dish.name, { size: 21, bold: true, color: RED, underline: { type: UnderlineType.SINGLE } })
+      : textRun(dish.name, { size: 21, bold: false, color: BLACK }),
+  ]
 
   if (hasRisk || dish.personalSelection) {
     // 打印/Word 直接给出可用的替餐：已确认优先，其次推荐候选；不再输出「待核对」字样。
     const label = confirmedSubstitute(dish) || dish.recommendation[0] || ''
-    if (label) runs.push(textRun(`（替：${label}）`, { size: 21, bold: true, underline }))
+    if (label) {
+      runs.push(
+        textRun(`（替：${label}）`, {
+          size: 21,
+          bold: true,
+          color: RED,
+          underline: { type: UnderlineType.SINGLE },
+        }),
+      )
+    }
   }
 
   return new Paragraph({
