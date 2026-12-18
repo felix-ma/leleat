@@ -201,7 +201,8 @@ function buildWeekBlocks(options: DocxExportOptions): WeekBlock[] {
     .filter((block): block is WeekBlock => block !== null)
 }
 
-/** 页首：左侧小字+大标题，右侧两行 meta，下方一条横线。只用段落 + 右对齐制表位，
+/** 页首：右上角一行 meta（周区间 + 周次 + 数据更新时间），下方一条横线。
+ *  不放大标题，把版面留给食谱表；只用段落 + 右对齐制表位，
  *  避免嵌套表格在 Word 里被额外撑高（那会让整份文档溢出到第二页）。 */
 function buildPrintHeader(block: WeekBlock, options: DocxExportOptions): Paragraph[] {
   // 与打印版一致：周一到周日的完整区间 + 「第 N 周」。
@@ -215,12 +216,7 @@ function buildPrintHeader(block: WeekBlock, options: DocxExportOptions): Paragra
     new Paragraph({
       tabStops,
       spacing: exactLine(16, 0),
-      children: [tab(), textRun(meta[0] || '', { size: 16, color: MUTED })],
-    }),
-    new Paragraph({
-      tabStops,
-      spacing: exactLine(38, 30),
-      children: [textRun(options.title, { size: 38, bold: true }), tab(), textRun(meta[1] || '', { size: 16, color: MUTED })],
+      children: [tab(), textRun(meta.join(' · '), { size: 16, color: MUTED })],
     }),
     new Paragraph({
       spacing: exactLine(2, 60),

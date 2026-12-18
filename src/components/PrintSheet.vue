@@ -60,13 +60,9 @@ function shortDate(date: string): string {
 <template>
   <section class="print-only print-sheet" aria-label="打印用周食谱和补剂清单">
     <header class="print-header">
-      <div>
-        <h1>乐乐 · 本周食谱与替餐</h1>
-      </div>
-      <div class="print-meta">
-        <span>{{ rangeLabel() }} · {{ formatWeekNumber(week) }}</span>
-        <span>数据更新：{{ updatedAt }}</span>
-      </div>
+      <p class="print-meta">
+        {{ rangeLabel() }} · {{ formatWeekNumber(week) }}<template v-if="updatedAt"> · 数据更新：{{ updatedAt }}</template>
+      </p>
     </header>
 
     <template v-if="mealRows.length > 0">

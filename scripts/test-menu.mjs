@@ -517,17 +517,23 @@ try {
       ['已确认', '确认替餐甲', '', ''], ['待核对', '', '仅候选乙', '动态替餐库'],
     ])
     const supplements = ['测试补剂']
-    const print = await render('PrintSheet', { week, dates, days, supplements, updatedAt: '' })
+    const print = await render('PrintSheet', { week, dates, days, supplements, updatedAt: '2026年12月18日 20:23' })
     assert.match(print, /测试菜甲（替：确认替餐甲）/)
+    // 打印页不再印大标题，右上角信息并成一行
+    const printHeader = print.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? ''
+    assert.doesNotMatch(printHeader, /<h1/)
+    assert.equal((printHeader.match(/数据更新：/g) ?? []).length, 1)
+    assert.match(printHeader, /2026年12月18日 20:23/)
     // 餐次只显示时间，不再出现「送餐」二字
     assert.match(print, /08:30/)
     assert.doesNotMatch(print, /送餐/)
     // 未确认的风险菜也打印推荐替餐，且不显示「待核对」
     assert.match(print, /测试菜乙（替：仅候选乙）/)
     assert.doesNotMatch(print, /待核对/)
-    const word = buildWeeklyMenuDocument({ days, rangeStart: date, rangeEnd: date, supplements, title: '测试', rangeLabel: '测试范围', fileBase: 'test' })
+    const word = buildWeeklyMenuDocument({ days, rangeStart: date, rangeEnd: date, supplements, title: '测试', rangeLabel: '测试范围', fileBase: 'test', updatedAt: '2026年12月18日 20:23' })
     const xml = documentXml(await Packer.toBuffer(word))
     assert.match(xml, /w:orient="landscape"/)
+    assert.match(xml, /数据更新：2026年12月18日 20:23/)
     const columns = [...xml.matchAll(/<w:tblGrid>([\s\S]*?)<\/w:tblGrid>/g)]
     assert.deepEqual(columns.map((grid) => [...grid[1].matchAll(/<w:gridCol\b/g)].length), [6, 8])
     assert.match(xml, /（替：确认替餐甲）/)
