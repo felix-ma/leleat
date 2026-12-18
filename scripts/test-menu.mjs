@@ -166,7 +166,7 @@ try {
     return new Response(await readFile(new URL(`../public/assets/data/${name}`, import.meta.url)))
   }
   const { loadStaticData, loadWeek } = await server.ssrLoadModule('/src/utils/dataLoader.ts')
-  const { buildMenuDays, buildExportRows } = await server.ssrLoadModule('/src/utils/menu.ts')
+  const { buildMenuDays, buildExportRows, confirmedSubstitute } = await server.ssrLoadModule('/src/utils/menu.ts')
   const { formatMonthDay, weekDates, weekdayLabel } = await server.ssrLoadModule('/src/utils/date.ts')
   const { buildWeeklyMenuDocument } = await server.ssrLoadModule('/src/utils/exportDocx.ts')
   const data = await loadStaticData()
@@ -216,6 +216,31 @@ try {
     assert.deepEqual(project({ ...state(null), overrides: {} }), ['默认替餐', '默认替餐'])
     const duplicate = menu(state(null), [{ ...entries[0], dishes: [dish, dish] }])
     assert.ok(duplicate[0].meals[0].dishes.every((item) => item.occurrenceId === undefined))
+  })
+
+  await test('recognized recommendedSubstitute is an unconfirmed suggestion and yields to human choices', async () => {
+    const egg = [{ id: 'test-egg', name: '蛋', keywords: [] }]
+    const library = { recipes: [
+      { id: 'cand-cucumber', name: '黄瓜粥', ingredients: ['黄瓜', '大米'], replaces: ['test-egg'], tags: ['蔬菜', '主食'], method: '加水煮' },
+      { id: 'cand-pumpkin', name: '蒸南瓜', ingredients: ['南瓜'], replaces: ['test-egg'], tags: ['蔬菜'], method: '上锅蒸' },
+    ] }
+    const dish = { name: '测试蛋料理', ingredients: ['鸡蛋'], riskAllergens: ['test-egg'], substitute: null, recommendedSubstitute: '黄瓜粥' }
+    const entries = [{ date, week, mealPeriod: 'breakfast', mealLabel: '早餐', dishes: [dish] }]
+    const result = buildMenuDays(entries, egg, {}, library)[0].meals[0].dishes[0]
+    assert.deepEqual(result.recommendation, ['黄瓜粥'])
+    assert.equal(result.substituteSource, 'library')
+    assert.equal(result.substituteId, 'cand-cucumber')
+    assert.equal(confirmedSubstitute(result), '')
+
+    const manual = { id: 'cand-manual', name: '人工选粥', ingredients: ['大米'], tags: [], method: '', replaces: ['test-egg'] }
+    const edits = { overrides: { [result.occurrenceId]: { candidate: manual, confirmed: true } }, custom: [], preferences: {} }
+    const edited = buildMenuDays(entries, egg, {}, library, edits)[0].meals[0].dishes[0]
+    assert.deepEqual(edited.recommendation, ['人工选粥'])
+
+    const confirmedDish = { ...dish, substitute: '确认替餐' }
+    const confirmedResult = buildMenuDays([{ ...entries[0], dishes: [confirmedDish] }], egg, {}, library)[0].meals[0].dishes[0]
+    assert.deepEqual(confirmedResult.recommendation, ['确认替餐'])
+    assert.equal(confirmedResult.substituteSource, 'dish')
   })
 
   await test('week table and day selector always include seven dates', async () => {

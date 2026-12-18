@@ -47,9 +47,12 @@ milk: 牛奶, 鲜奶, 纯牛奶, 酸牛奶, 酸奶, 奶粉, 奶油, 芝士, 奶�
 ### 6.1 优先级
 
 1. 人工确认过的菜品专属替餐 → `dish.substitute`
-2. 动态替餐库 `substitute-library.json`
-3. 旧版 `substitutes.json` 全局映射，仅作回退
-4. 都没有 → `null`，前端显示“暂无推荐替餐”
+2. 识别后大模型固化的推荐替餐 → `dish.recommendedSubstitute`（2026-12-18 起的新周，见 §6.4）
+3. 动态替餐库 `substitute-library.json`
+4. 旧版 `substitutes.json` 全局映射，仅作回退
+5. 都没有 → `null`，前端显示“暂无推荐替餐”
+
+页面打开时从 Supabase `leleat_substitutions` 读到的人工 selection（`buildMenuDays` 的 edits）优先于以上全部。
 
 动态替餐库结构：
 
@@ -116,8 +119,27 @@ milk: 牛奶, 鲜奶, 纯牛奶, 酸牛奶, 酸奶, 奶粉, 奶油, 芝士, 奶�
 ### 6.3 规则
 
 - **改替餐规则必须整周重新生成**：只要动了匹配规则（`menu.ts` 的候选过滤/打分/餐次规则）、替餐库或人工 `dish.substitute`，就要对**全部历史周**重跑 `buildMenuDays` / `buildExportRows` 复核一遍（不能只看本周、也不能只修一处数据），确认没有回归后 `npm run build`、提交、`npm run deploy` 发布。替餐是运行时算出来的，周文件里不存结果，所以「重新生成」= 重算 + 重新构建部署，不是改 JSON。
-- 不要用视觉模型临时编造替餐。
+- 不要用视觉模型临时编造替餐。识别后的替餐推荐改由大模型按 §6.4 计算并写入 `recommendedSubstitute`，与视觉识别是分开的步骤。
 - 如果原文档有确认过的括号替餐（如 `纯牛奶（米奶）`），先放入复核项；人工确认后再写 `dish.substitute` 或加入替餐库。
 - 同一菜品含两种过敏原时，替餐库候选必须 `replaces` 同时包含两个 id；否则保持未确认。
 - `verified: true` 的替餐条目不允许自动修改。
 - 牛奶类饮品（`牛奶`、`纯牛奶`、`酸牛奶`）的替餐统一为 `米奶`，直接写入 `dish.substitute`，不交给动态库按用量轮换（否则同一周会出现无糖豆浆/燕麦奶/椰奶）。含奶的固态点心（如 `奶香馒头`、`奶香小馒头`、`豆沙卷`、`红糖馒头`）：**午点**按午点规则给水果小食（发糕属于小食，可以给；不替正餐主食），**早餐**仍按替餐库匹配主食类替餐（发糕、肉包子、蒸玉米等）。
+
+### 6.4 识别后的替餐推荐固化（2026-12-18 起）
+
+新周每张图片经 §5 标完 `riskAllergens` 之后，由大模型为每个 `riskAllergens.length > 0` 的 dish 计算并写入 `dishes[].recommendedSubstitute`（`substitute-library.json` 的 `name` 字符串；无合适候选写 `null`）。完整流程与输入见 [prompts/calc-substitute-recommendations.md](prompts/calc-substitute-recommendations.md)。
+
+读取优先级（高 → 低）：
+
+1. Supabase `leleat_substitutions` 的人工 selection（`buildMenuDays` 的 edits，运行时覆盖，最高）
+2. `dish.substitute`（已确认的菜品专属）
+3. `dish.recommendedSubstitute`（识别后大模型固化，仍是「推荐替餐（待核对）」，不是已确认）
+4. `substitute-library.json` 动态匹配（没有 `recommendedSubstitute` 的历史周继续走这条）
+5. 旧版 `substitutes.json`
+
+规则：
+
+- 每次处理图片都从 Supabase 拉历史：`overrides` 的 key 是 `${date}:${mealPeriod}:${dishFingerprint(dish)}`，`preferences` 的 key 是 `${mealPeriod}:${dishFingerprint(dish)}`。同 fingerprint 的旧人工选择（`overrides[...].candidate.name`）与 preference 指向的候选，是大模型推荐的首选；不满足当前风险/餐次规则时不要硬套。
+- 只能从 `substitute-library.json` 的 `name` 里选；必须满足 §6.1 的过敏原全覆盖、营养结构、`usedFor`/`verified`/`priority`、午点等全部规则。
+- 只做新周，不改历史周；不把 Supabase state 写进周文件；不要写 `dish.substitute`（人工确认专用）。
+- 写完后照常 `npm run sync-variants` → `npm run catalog` → 校验 → 提交发布。

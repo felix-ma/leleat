@@ -359,6 +359,26 @@ function getRecommendation(
     return { recommendation: [], source: 'none', tags: [] }
   }
 
+  // 识别后由大模型计算并固化的推荐替餐：仍属「推荐替餐（待核对）」，不算已确认；
+  // 优先级在 dish.substitute 之后、旧动态打分之前（人工 selection 在 buildMenuDays 更外层截住）。
+  const recommended = typeof dish.recommendedSubstitute === 'string' ? dish.recommendedSubstitute.trim() : ''
+  const recommendedKnown = recommended ? library.find((recipe) => recipe.name === recommended) : undefined
+  if (recommendedKnown) {
+    const recommendedIsStapleAtSnack =
+      context.mealPeriod === 'afternoonTea' && isStapleRecipe(recommendedKnown)
+    if (!recommendedIsStapleAtSnack) {
+      context.usedCounts.set(recommendedKnown.id, (context.usedCounts.get(recommendedKnown.id) ?? 0) + 1)
+      context.recentByPeriod.set(context.mealPeriod, { date: context.date, name: recommendedKnown.name })
+      return {
+        recommendation: [recommendedKnown.name],
+        source: 'library',
+        substituteId: recommendedKnown.id,
+        tags: recommendedKnown.tags,
+        ...(recommendedKnown.method ? { method: recommendedKnown.method } : {}),
+      }
+    }
+  }
+
   const allSatisfied = library.filter((recipe) =>
     dish.riskAllergens.every((id) => recipe.replaces.includes(id)) &&
     (!edits || candidateCanConfirm(asCandidate(recipe), dish, allergens)),

@@ -473,9 +473,12 @@ Schema：[dish-meta.schema.json](agent/schemas/dish-meta.schema.json)。
 替餐优先级：
 
 1. `dish.substitute` 菜品专属；
-2. 动态替餐库 `substitute-library.json`；
-3. 旧版 `substitutes.json` 全局回退；
-4. 都没有时显示“暂无推荐替餐，请与幼儿园确认。”
+2. `dish.recommendedSubstitute` 识别后大模型固化的推荐（待核对，2026-12-18 起的新周）；
+3. 动态替餐库 `substitute-library.json`；
+4. 旧版 `substitutes.json` 全局回退；
+5. 都没有时显示“暂无推荐替餐，请与幼儿园确认。”
+
+页面打开时从 Supabase 读到的人工替餐选择优先于以上全部。
 
 打印只使用已确认的菜品专属替餐，不把未确认的候选打印成定稿。
 
@@ -532,7 +535,7 @@ Word **不在管理端预生成，也不是模板占位符替换**。流程是�
 
 已登记周次以 [`index.json`](public/assets/data/index.json) 为准，每周的食谱在 [`weeks/`](public/assets/data/weeks/) 下。站点只展示已裁剪、经隐私检查后可公开的食谱图片，不发布识别用原图。
 
-过敏原标记按 `allergens.json` 的当前关键词从原图食材中确定性匹配；`substitute` 只写入已确认的替餐（当前周来自你提供的 DOCX），其余交给动态替餐库。
+过敏原标记按 `allergens.json` 的当前关键词从原图食材中确定性匹配；`substitute` 只写入已确认的替餐（当前周来自你提供的 DOCX）；`recommendedSubstitute` 是识别后大模型固化的推荐（待核对）；其余交给动态替餐库。
 
 ## 扩展预留
 

@@ -68,6 +68,11 @@ export interface Dish {
   riskAllergens: string[]
   substitute: string | null
   /**
+   * 识别后由大模型计算并固化的推荐替餐（substitute-library.json 的菜名）。
+   * 只是「推荐替餐（待核对）」，不等于已确认的 dish.substitute。
+   */
+  recommendedSubstitute?: string | null
+  /**
    * 配方变体 id，形如 `菜名#a1b2c3d4`，由「菜名 + 排序后的食材」内容寻址生成。
    * 同名菜在不同周可能有不同配方，variantId 是区分它们的稳定键。
    */

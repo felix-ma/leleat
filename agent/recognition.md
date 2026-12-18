@@ -198,4 +198,4 @@ def iso_week(iso_date: str) -> str:
 - 重量统一转克；`rawWeight` 保留原文字符串；无重量时两者都置空。
 - 同一食材重复出现时保留原行，除非完全重复且无信息损失。
 - 如果括号里是替餐（例如 `肉沫蒸滑蛋（肉末蒸豆腐）`），原菜名保留在 `name`，替餐部分不能变成新的食材或菜品；在 `sourceText` 保留原文，后续人工确认替餐。
-- 纯图片识别阶段不写 `riskAllergens`、`substitute`、`calorie`。
+- 纯图片识别阶段不写 `riskAllergens`、`substitute`、`calorie`；识别完成后按 [allergen-substitute.md §6.4](allergen-substitute.md) 由大模型计算并写入 `recommendedSubstitute`。

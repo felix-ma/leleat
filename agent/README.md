@@ -24,13 +24,14 @@
 - 人工字段 Schema：[schemas/dish-meta.schema.json](schemas/dish-meta.schema.json)、[schemas/ingredient-aliases.schema.json](schemas/ingredient-aliases.schema.json)
 - 动态替餐库 Schema：[schemas/substitute-library.schema.json](schemas/substitute-library.schema.json)
 - DeepSeek 多模态 Prompt：[prompts/extract-week-menu.md](prompts/extract-week-menu.md)
+- 识别后替餐推荐 Prompt：[prompts/calc-substitute-recommendations.md](prompts/calc-substitute-recommendations.md)
 - 菜品库重建：`npm run catalog`（从 `weeks/*.json` 全量重建 `dish-catalog.json` 与 `ingredient-index.json`）
 - 变体标识重算：`npm run sync-variants`（改过 `dish-meta.json` 的菜名 `aliases` 后跑，重算 `weeks/*.json` 里派生的 `variantId`）
 - 旧数据迁移：`npm run split`（一次性，把单体 `recipes.json` 拆成 `index.json` + `weeks/`，跑过一次后不再需要）
 
 ## 版本与边界
 
-- **版本**：1.9
+- **版本**：2.0
 - **适用输入**：幼儿园「一周带量食谱及营养分析表」图片（周一至周五、早餐/早点/中餐/午点、每格含食谱/食物/重量）
 - **适用仓库**：`leleat`
 - **运行位置**：仓库外的本地 Agent / 本地脚本
@@ -53,3 +54,4 @@
 | 1.7 | 2026-11-13 | 主配方口径改为「最近一次出现为准」：`dish-catalog.json` 顶层 `ingredients`/`riskAllergens` 由 `primaryVariantId` 指向，选择策略放进 `dish-meta.json` 的 `reviewPolicy.mode`（`latest` 默认 / `frequency` 旧口径），单条可用 `primaryVariant` 钉住；`needsReview` 收窄为「口径未定」，历史配方仍全量保留在 `variants[]`；溯源弹窗补「库内主配方」说明 |
 | 1.8 | 2026-11-13 | 菜名别名归并：`dish-meta.json` 的 `aliases` 让同一道菜的多种写法（米饭/香米饭/水晶米饭…、山楂三条、鹌鹑蛋/水煮鹌鹑蛋、炒三丁/肉炒三丁、牛奶/纯牛奶）在 catalog 与食材索引里合成一条，`weeks/` 原表写法不变；新增 `npm run sync-variants` 重算周文件里派生的 `variantId`；清理替餐库 3 条指向不存在菜名的 `usedFor`；溯源弹窗可点食材查看全库命中次数与命中日期 |
 | 1.9 | 2026-11-26 | 午点替餐规则：午点不替**正餐主食**（排除蒸红薯/蒸玉米/什锦炒饭/炒面类）；`categories` 含 `点心` 的算小食、午点可以用（发糕、蒸饺、肉包子），只标 `主食` 的才排除；当天早点已给水果时午点不再给水果；午点写死的 `dish.substitute` 主食替餐不再生效，改走替餐库；点心餐不再套正餐营养组审核；替餐库补 7 条午点水果小食（蒸南瓜、蒸胡萝卜条、山楂片、葡萄干、苹果块、香蕉段、梨块） |
+| 2.0 | 2026-12-18 | 新周替餐推荐改为识别后大模型固化：`dishes[].recommendedSubstitute`（待核对，优先级在 `dish.substitute` 之后、动态替餐库之前），每次处理图片从 Supabase 拉历史人工记录作为首选；Supabase 人工选择仍最高优先级；历史周与页面渲染不变 |

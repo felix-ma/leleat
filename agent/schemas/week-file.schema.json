@@ -97,6 +97,10 @@
         "substitute": {
           "type": ["string", "null"]
         },
+        "recommendedSubstitute": {
+          "description": "识别后由大模型计算并固化的推荐替餐菜名（待核对，不是已确认的 dish.substitute）",
+          "type": ["string", "null"]
+        },
         "variantId": {
           "$ref": "#/$defs/variantId"
         },

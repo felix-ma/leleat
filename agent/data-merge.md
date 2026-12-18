@@ -86,6 +86,7 @@ Schema：[`agent/schemas/week-index.schema.json`](schemas/week-index.schema.json
 | 克重 | 暂不落盘（`ingredientDetails` 已不再写入，等结构化展示需求明确后再定） |
 | 风险 id | `dishes[].riskAllergens` |
 | 替餐 | `dishes[].substitute` |
+| 识别后推荐替餐 | `dishes[].recommendedSubstitute`（§6.4 大模型固化，可空） |
 | 菜名 + 排序后食材 | `dishes[].variantId`（由脚本算出，不手填） |
 
 ### 7.3 注意
