@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { dataDir, readJson, sortEntries, uniqueDates, weeksDir, writeJson } from './lib/data-files.mjs'
@@ -12,6 +13,12 @@ import { isoWeekEnd, isoWeekStart, toIsoDate } from './lib/date.mjs'
  */
 const recipesPath = resolve(dataDir, 'recipes.json')
 const indexPath = resolve(dataDir, 'index.json')
+
+// 一次性迁移：周分片已存在就拒绝重跑（旧 recipes.json 已删，不存在时也拒绝）。
+if (existsSync(indexPath) && !existsSync(recipesPath)) {
+  console.error('[leleat] split: 周分片已存在（index.json），这是一次性迁移，不要再跑。')
+  process.exit(1)
+}
 
 const document = await readJson(recipesPath)
 const recipes = Array.isArray(document) ? document : document.recipes

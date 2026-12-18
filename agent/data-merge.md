@@ -305,22 +305,7 @@ DeepSeek 识别 → Agent 合并 JSON / 图片 → git push
 
 ### 9.1 硬校验（失败则不写）
 
-- JSON Schema 通过：[`week-index.schema.json`](schemas/week-index.schema.json)、[`week-file.schema.json`](schemas/week-file.schema.json)、[`dish-catalog.schema.json`](schemas/dish-catalog.schema.json)、[`ingredient-index.schema.json`](schemas/ingredient-index.schema.json)、[`dish-meta.schema.json`](schemas/dish-meta.schema.json)、[`ingredient-aliases.schema.json`](schemas/ingredient-aliases.schema.json)。
-- 日期范围恰好是周一到周五（节假日周需显式 `--allow-short-week`）。
-- 每天 4 个餐次，日期与星期一致。
-- `isoWeek` 与日期计算一致；周文件名、`index.json.weeks[].week`、周文件内 `week` 三者相同。
-- `printedWeekNumber` 可以为任意整数，但不得替代 `isoWeek`。
-- 菜品名非空，食材数组至少 1 项。
-- 所有 `riskAllergens` id 存在于 `allergens.json`。
-- `sourceImage` 指向的本地文件存在。
-- 没有重复的 `date + mealPeriod`。
-- `index.json` 的 `weeks[]` 与 `weeks/` 目录一一对应，`dates`/`meals`/`dishes` 与实际周文件内容一致，`range`/`total` 与汇总一致。
-- `dish-catalog.json` 菜品名唯一，`occurrences` 与周食谱对应，每条 occurrence 的 `variantId` 必须存在于该菜的 `variants[]` 里，且 `primaryVariantId` 指向的变体与顶层 `ingredients`/`riskAllergens` 相同（主配方语义）。
-- `dish-catalog.json` 中 `primaryBasis: "frequency"` 且 `variants.length > 1` 的菜必须带 `needsReview: true`；`latest` 口径下不标。人工复核清单里逐条给出处理结论。
-- `ingredient-index.json` 的 `total` 与自身内容一致，`hits[].variantId` 存在于 catalog。
-- `substitute-library.json` 通过 [`agent/schemas/substitute-library.schema.json`](schemas/substitute-library.schema.json)，`replaces` 使用存在的过敏原 id，候选不得漏掉双重过敏原。
-- `settings.json` 中 `supplements` 为非空字符串数组，打印固定 7 天。
-- 前端 `npm run build` 通过（数据 JSON 不参与 TS 类型检查，但可做回归）。
+`npm run validate` 执行全部硬校验；断言清单就是 [`scripts/validate-data.mjs`](../scripts/validate-data.mjs)，`npm test` 的 `scripts/test-data-contract.mjs` 防止它被删改。规则包括：7 份 JSON Schema、周日期为周一到周五且 `isoWeek` 一致、每天 4 餐次、`riskAllergens` 存在、`sourceImage` 存在、无重复 `date+mealPeriod`、`index.json` 汇总、dish-catalog 反查（`variantId` 内容寻址、`primaryVariantId`、`needsReview`）、ingredient-index、substitute-library、`settings.supplements`、vite `base` 与 `.gitignore` 守卫。最后 `npm run build` 通过。
 
 ### 9.2 软校验（警告 + 复核）
 

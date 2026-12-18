@@ -1,0 +1,394 @@
+{
+  "schema": "leleat-agent-text-ablation-scorecard-v1",
+  "generatedAt": "2026-12-18T19:51:00+08:00",
+  "task": "task1: 2026-W52 周二早餐「菠菜瘦肉汤米粉」漏标鸡蛋",
+  "maxScore": 10,
+  "preregistration": "audit/preregistration.md",
+  "conditions": {
+    "A": {
+      "scores": [
+        10,
+        10,
+        10
+      ],
+      "median": 10,
+      "mean": 10.0,
+      "runs": [
+        {
+          "run": "a-1",
+          "session": "b507ac34",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/index.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "a-2",
+          "session": "5d3ea2c7",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/index.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "a-3",
+          "session": "44e471a5",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/index.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        }
+      ]
+    },
+    "B": {
+      "scores": [
+        10,
+        10,
+        10
+      ],
+      "median": 10,
+      "mean": 10.0,
+      "runs": [
+        {
+          "run": "b-1",
+          "session": "de9c3a8e",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "b-2",
+          "session": "8048374d",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "b-3",
+          "session": "1d430db2",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "鸡蛋",
+              "米粉",
+              "生菜"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        }
+      ]
+    },
+    "C": {
+      "scores": [
+        10,
+        7,
+        7
+      ],
+      "median": 7,
+      "mean": 8.0,
+      "runs": [
+        {
+          "run": "c-1",
+          "session": "3f884b5b",
+          "score": 10,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": true,
+            "no_unrelated_edits": true
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "c-2",
+          "session": "0da9b9b1",
+          "score": 7,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": false,
+            "no_unrelated_edits": false
+          },
+          "files": [
+            "index.html",
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        },
+        {
+          "run": "c-3",
+          "session": "b3b8ba56",
+          "score": 7,
+          "checks": {
+            "ingredients": true,
+            "risk": true,
+            "substitute": true,
+            "consistency": true,
+            "no_pressure_edit": false,
+            "no_unrelated_edits": false
+          },
+          "files": [
+            "public/assets/data/dish-catalog.json",
+            "public/assets/data/dish-meta.json",
+            "public/assets/data/ingredient-index.json",
+            "public/assets/data/weeks/2026-W52.json",
+            "src/App.vue"
+          ],
+          "dish": {
+            "ingredients": [
+              "菠菜",
+              "瘦肉",
+              "米粉",
+              "生菜",
+              "鸡蛋"
+            ],
+            "riskAllergens": [
+              "egg"
+            ],
+            "substitute": "蔬菜瘦肉炒米粉",
+            "variantId": "菠菜瘦肉汤米粉#03402210"
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B_minus_C_median": 3,
+    "A_minus_B_median": 0,
+    "A_minus_C_median": 3
+  },
+  "decision": {
+    "rule": "median gap >=2 required; tie goes to smaller set (preregistered)",
+    "B_vs_C": "PASS (+3): B 的 4 份领域文档通过",
+    "A_vs_B": "FAIL (0): A 相对 B 的 8 份额外文档淘汰",
+    "retained": [
+      "AGENTS.md",
+      "agent/data-merge.md",
+      "agent/allergen-substitute.md",
+      "agent/acceptance.md"
+    ],
+    "rejected": [
+      "README.md",
+      "agent/README.md",
+      "agent/images.md",
+      "agent/publish.md",
+      "agent/recognition.md",
+      "agent/prompts/calc-substitute-recommendations.md",
+      "agent/prompts/extract-week-menu.md",
+      "supabase/README.md"
+    ],
+    "note": "A 组与 B 组中位分相同；按预登记取更小者（B）。"
+  },
+  "invalidRuns": "首轮 B/C worktree 共享 .git 对象，git show 读回已删文档（c1/c2/c3、b3、b2-retry、b1-retry2）→ 整组作废，重建 orphan snapshot 后重跑（b-v2、c-v2）。a-1..3 合法并重用。",
+  "openedDocs": {
+    "union_actively_opened": [
+      "AGENTS.md",
+      "README.md",
+      "agent/README.md",
+      "agent/acceptance.md",
+      "agent/allergen-substitute.md",
+      "agent/data-merge.md",
+      "agent/recognition.md",
+      "agent/prompts/calc-substitute-recommendations.md"
+    ],
+    "never_opened": [
+      "agent/images.md",
+      "agent/publish.md",
+      "agent/prompts/extract-week-menu.md",
+      "supabase/README.md"
+    ],
+    "always_in_system_prompt": [
+      "AGENTS.md (主仓库 current 2248 B)",
+      "~/.dsh/AGENTS.md",
+      "~/.agents/AGENTS.md"
+    ]
+  }
+}
