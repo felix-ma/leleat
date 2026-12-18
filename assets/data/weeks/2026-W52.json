@@ -2,7 +2,7 @@
   "week": "2026-W52",
   "startDate": "2026-12-21",
   "endDate": "2026-12-27",
-  "updatedAt": "2026-12-18T18:30:00+08:00",
+  "updatedAt": "2026-12-18T20:23:30+08:00",
   "recipes": [
     {
       "date": "2026-12-21",
@@ -21,6 +21,15 @@
           "riskAllergens": [],
           "substitute": null,
           "variantId": "菠菜瘦肉汤米粉#50af9e80"
+        },
+        {
+          "name": "红薯",
+          "ingredients": [
+            "红薯"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "蒸红薯#be825371"
         }
       ]
     },
@@ -30,15 +39,6 @@
       "mealPeriod": "morningSnack",
       "mealLabel": "早点",
       "dishes": [
-        {
-          "name": "红薯",
-          "ingredients": [
-            "红薯"
-          ],
-          "riskAllergens": [],
-          "substitute": null,
-          "variantId": "蒸红薯#be825371"
-        },
         {
           "name": "圣女果",
           "ingredients": [
@@ -169,15 +169,7 @@
           "riskAllergens": [],
           "substitute": null,
           "variantId": "红烧牛肉面#e266ebfd"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-22",
-      "week": "2026-W52",
-      "mealPeriod": "morningSnack",
-      "mealLabel": "早点",
-      "dishes": [
+        },
         {
           "name": "水煮鸡蛋",
           "ingredients": [
@@ -188,7 +180,15 @@
           ],
           "substitute": null,
           "variantId": "水煮蛋#2f01daba"
-        },
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "week": "2026-W52",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
         {
           "name": "哈密瓜",
           "ingredients": [
@@ -309,15 +309,7 @@
           ],
           "substitute": null,
           "variantId": "小葱肉卷#c0a4626b"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-23",
-      "week": "2026-W52",
-      "mealPeriod": "morningSnack",
-      "mealLabel": "早点",
-      "dishes": [
+        },
         {
           "name": "牛奶",
           "ingredients": [
@@ -328,7 +320,15 @@
           ],
           "substitute": "米奶",
           "variantId": "纯牛奶#e9dd22df"
-        },
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "week": "2026-W52",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
         {
           "name": "香蕉",
           "ingredients": [
@@ -454,6 +454,15 @@
           ],
           "substitute": null,
           "variantId": "瘦肉青菜蝴蝶粉#9a4a5c94"
+        },
+        {
+          "name": "玉米棒",
+          "ingredients": [
+            "玉米棒"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "玉米棒#4da3ef37"
         }
       ]
     },
@@ -463,15 +472,6 @@
       "mealPeriod": "morningSnack",
       "mealLabel": "早点",
       "dishes": [
-        {
-          "name": "玉米棒",
-          "ingredients": [
-            "玉米棒"
-          ],
-          "riskAllergens": [],
-          "substitute": null,
-          "variantId": "玉米棒#4da3ef37"
-        },
         {
           "name": "豆奶",
           "ingredients": [
@@ -602,6 +602,15 @@
           "riskAllergens": [],
           "substitute": null,
           "variantId": "山药瘦肉粥#3a0af4b0"
+        },
+        {
+          "name": "五香海带结",
+          "ingredients": [
+            "海带"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "五香海带结#b892c9d9"
         }
       ]
     },
@@ -611,15 +620,6 @@
       "mealPeriod": "morningSnack",
       "mealLabel": "早点",
       "dishes": [
-        {
-          "name": "五香海带结",
-          "ingredients": [
-            "海带"
-          ],
-          "riskAllergens": [],
-          "substitute": null,
-          "variantId": "五香海带结#b892c9d9"
-        },
         {
           "name": "橙子",
           "ingredients": [

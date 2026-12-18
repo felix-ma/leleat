@@ -2479,7 +2479,7 @@
           "dish": "五香海带结",
           "variantId": "五香海带结#b892c9d9",
           "date": "2026-12-25",
-          "mealPeriod": "morningSnack"
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -2701,7 +2701,7 @@
           "dish": "蒸红薯",
           "variantId": "蒸红薯#be825371",
           "date": "2026-12-21",
-          "mealPeriod": "morningSnack"
+          "mealPeriod": "breakfast"
         }
       ]
     },
@@ -4182,7 +4182,7 @@
           "dish": "水煮蛋",
           "variantId": "水煮蛋#2f01daba",
           "date": "2026-12-22",
-          "mealPeriod": "morningSnack"
+          "mealPeriod": "breakfast"
         },
         {
           "dish": "西红柿炒鸡蛋",
@@ -5696,7 +5696,7 @@
           "dish": "纯牛奶",
           "variantId": "纯牛奶#e9dd22df",
           "date": "2026-12-23",
-          "mealPeriod": "morningSnack"
+          "mealPeriod": "breakfast"
         },
         {
           "dish": "纯牛奶",
@@ -10014,7 +10014,7 @@
           "dish": "玉米棒",
           "variantId": "玉米棒#4da3ef37",
           "date": "2026-12-24",
-          "mealPeriod": "morningSnack"
+          "mealPeriod": "breakfast"
         }
       ]
     },
