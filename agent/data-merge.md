@@ -305,7 +305,7 @@ DeepSeek 识别 → Agent 合并 JSON / 图片 → git push
 
 ### 9.1 硬校验（失败则不写）
 
-`npm run validate` 执行全部硬校验；断言清单就是 [`scripts/validate-data.mjs`](../scripts/validate-data.mjs)，`npm test` 的 `scripts/test-data-contract.mjs` 防止它被删改。规则包括：7 份 JSON Schema、周日期为周一到周五且 `isoWeek` 一致、每天 4 餐次、`riskAllergens` 存在、`sourceImage` 存在、无重复 `date+mealPeriod`、`index.json` 汇总、dish-catalog 反查（`variantId` 内容寻址、`primaryVariantId`、`needsReview`）、ingredient-index、substitute-library、`settings.supplements`、vite `base` 与 `.gitignore` 守卫。最后 `npm run build` 通过。
+`npm run validate` 执行全部硬校验；断言清单就是 [`scripts/validate-data.mjs`](../scripts/validate-data.mjs)，`npm test` 的 `scripts/test-data-contract.mjs` 防止它被删改。规则包括：7 份 JSON Schema、周日期为周一到周五且 `isoWeek` 一致、每天 4 餐次、早餐每餐至少 2 种餐食、`riskAllergens` 存在、`sourceImage` 存在、无重复 `date+mealPeriod`、`index.json` 汇总、dish-catalog 反查（`variantId` 内容寻址、`primaryVariantId`、`needsReview`）、ingredient-index、substitute-library、`settings.supplements`、vite `base` 与 `.gitignore` 守卫。最后 `npm run build` 通过。
 
 ### 9.2 软校验（警告 + 复核）
 

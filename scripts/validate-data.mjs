@@ -27,6 +27,7 @@ const MEAL_LABELS = {
   dinner: '晚餐',
 }
 const EXPECTED_MEAL_COUNT_PER_DAY = 4
+const MIN_BREAKFAST_DISHES = 2
 
 const SCHEMA_TARGETS = [
   ['week-index.schema.json', 'index.json'],
@@ -229,6 +230,10 @@ export function validateData({ root = ROOT } = {}) {
       }
       const periods = new Set(dayEntries.map((entry) => entry.mealPeriod))
       if (periods.size !== dayEntries.length) errors.push(`${base}: ${date} 餐次重复`)
+      const breakfast = dayEntries.find((entry) => entry.mealPeriod === 'breakfast')
+      if (breakfast && (breakfast.dishes ?? []).length < MIN_BREAKFAST_DISHES) {
+        errors.push(`${base}: ${date} 早餐应有至少 ${MIN_BREAKFAST_DISHES} 种餐食（实际 ${breakfast.dishes?.length ?? 0} 种）`)
+      }
     }
   }
 
