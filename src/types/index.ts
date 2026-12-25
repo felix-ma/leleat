@@ -103,7 +103,13 @@ export interface WeekDocument {
   startDate: string
   endDate: string
   updatedAt?: string
+  holidays?: Holiday[]
   recipes: RecipeEntry[]
+}
+
+export interface Holiday {
+  date: string
+  label: string
 }
 
 /** index.json 里的一条周记录，前端据此生成周选项，不必加载周文件本身。 */
@@ -115,6 +121,7 @@ export interface WeekIndexEntry {
   dates: string[]
   meals: number
   dishes: number
+  holidays?: Holiday[]
 }
 
 /** index.json：周清单与数据范围，是前端的入口文件。 */
@@ -220,6 +227,7 @@ export interface WeekOption {
   label: string
   /** 例：11月2日 – 11月8日 */
   shortLabel: string
+  holidays?: Holiday[]
 }
 
 export type SubstituteSource = 'dish' | 'library' | 'legacy' | 'personal' | 'none'
@@ -292,6 +300,7 @@ export interface CalendarDayCell {
   isToday: boolean
   isSelected: boolean
   isWeekend: boolean
+  holidayLabel?: string
 }
 
 export interface DishTraceTarget {

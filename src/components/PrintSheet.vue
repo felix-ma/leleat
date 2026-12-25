@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MEAL_LABELS, MEAL_ORDER, MEAL_TIMES, type MealPeriod, type MenuDay, type MenuDish } from '../types'
+import { MEAL_LABELS, MEAL_ORDER, MEAL_TIMES, type Holiday, type MealPeriod, type MenuDay, type MenuDish } from '../types'
 import { formatWeekNumber, formatWeekRange, weekdayLong } from '../utils/date'
 import { confirmedSubstitute } from '../utils/menu'
 
@@ -11,6 +11,7 @@ const props = defineProps<{
   supplements: string[]
   schoolName?: string
   updatedAt: string
+  holidays?: Holiday[]
 }>()
 
 const daysByDate = computed(() => new Map(props.days.map((day) => [day.date, day])))
@@ -55,6 +56,10 @@ function rangeLabel(): string {
 function shortDate(date: string): string {
   return `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`
 }
+
+function holidayLabel(date: string): string | undefined {
+  return props.holidays?.find((holiday) => holiday.date === date)?.label
+}
 </script>
 
 <template>
@@ -86,7 +91,8 @@ function shortDate(date: string): string {
               <span class="print-meal-time">{{ MEAL_TIMES[mealRow.period] }}</span>
             </th>
             <td v-for="date in menuDates" :key="date">
-              <template v-if="dishesFor(date, mealRow.period).length > 0">
+              <span v-if="holidayLabel(date)" class="print-holiday">{{ holidayLabel(date) }}</span>
+              <template v-else-if="dishesFor(date, mealRow.period).length > 0">
                 <p
                   v-for="(dish, index) in dishesFor(date, mealRow.period)"
                   :key="index"

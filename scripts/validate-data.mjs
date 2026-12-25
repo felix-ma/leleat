@@ -168,6 +168,14 @@ export function validateData({ root = ROOT } = {}) {
   for (const [fileName, week] of weeks) {
     const base = `weeks/${fileName}`
     const nameWeek = fileName.replace(/\.json$/, '')
+    const holidays = Array.isArray(week.holidays) ? week.holidays : []
+    const holidayDates = new Set(holidays.map((holiday) => holiday.date))
+    if (holidayDates.size !== holidays.length) errors.push(`${base}: holidays 存在重复日期`)
+    for (const holiday of holidays) {
+      if (!holiday || typeof holiday.date !== 'string' || typeof holiday.label !== 'string' || !holiday.label.trim()) {
+        errors.push(`${base}: holidays 条目格式无效`)
+      }
+    }
     if (week.week !== nameWeek) errors.push(`${base}: week ${week.week} 与文件名不一致`)
 
     // startDate 必须是一个周一，日期表恰好周一至周五；endDate = 周日。
@@ -178,9 +186,14 @@ export function validateData({ root = ROOT } = {}) {
     }
 
     const dates = [...new Set(week.recipes.map((entry) => entry.date))].sort()
-    const expectedDates = Array.from({ length: 5 }, (_, i) => addDays(week.startDate, i))
+    const workweekDates = Array.from({ length: 5 }, (_, i) => addDays(week.startDate, i))
+    const expectedDates = workweekDates.filter((date) => !holidayDates.has(date))
     if (JSON.stringify(dates) !== JSON.stringify(expectedDates)) {
-      errors.push(`${base}: 日期不是从 startDate 起的 5 个工作日（实际 ${dates.join(',')}）`)
+      errors.push(`${base}: 日期不是扣除 holidays 后的工作日（实际 ${dates.join(',')}）`)
+    }
+    for (const holidayDate of holidayDates) {
+      if (!workweekDates.includes(holidayDate)) errors.push(`${base}: holiday ${holidayDate} 不在周一至周五范围内`)
+      if (dates.includes(holidayDate)) errors.push(`${base}: holiday ${holidayDate} 不应有食谱条目`)
     }
     for (const date of dates) {
       if (isoWeekForDate(date) !== week.week) errors.push(`${base}: ${date} 的 isoWeek 不等于 ${week.week}`)
@@ -249,6 +262,7 @@ export function validateData({ root = ROOT } = {}) {
     const week = weeks.get(String(entry.file).replace(/^weeks\//, ''))
     if (!week) continue
     const dates = [...new Set(week.recipes.map((recipe) => recipe.date))].sort()
+    const holidays = Array.isArray(week.holidays) ? week.holidays : []
     const dishes = week.recipes.reduce((sum, recipe) => sum + (recipe.dishes ?? []).length, 0)
     if (entry.week !== week.week) errors.push(`index.json: ${entry.week} 与周文件不一致`)
     if (entry.startDate !== week.startDate || entry.endDate !== week.endDate) {
@@ -257,6 +271,7 @@ export function validateData({ root = ROOT } = {}) {
     if (JSON.stringify(entry.dates) !== JSON.stringify(dates)) errors.push(`index.json: ${entry.week} 的 dates 不一致`)
     if (entry.meals !== week.recipes.length) errors.push(`index.json: ${entry.week} 的 meals 不一致`)
     if (entry.dishes !== dishes) errors.push(`index.json: ${entry.week} 的 dishes ${entry.dishes} != ${dishes}`)
+    if (JSON.stringify(entry.holidays ?? []) !== JSON.stringify(holidays)) errors.push(`index.json: ${entry.week} 的 holidays 不一致`)
     allDates.push(...dates)
     totalMeals += week.recipes.length
     totalDishes += dishes

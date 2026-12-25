@@ -50,6 +50,7 @@ export function createWeekOptionsFromIndex(weeks: WeekIndexEntry[]): WeekOption[
         endDate,
         label: formatWeekRange(startDate, endDate),
         shortLabel: formatWeekRangeShort(startDate, endDate),
+        ...(entry.holidays?.length ? { holidays: entry.holidays } : {}),
       }
     })
 }

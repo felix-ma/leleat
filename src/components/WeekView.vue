@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue'
-import { MEAL_LABELS, MEAL_PERIODS, MEAL_TIMES, type MealPeriod, type MenuDay } from '../types'
+import { MEAL_LABELS, MEAL_PERIODS, MEAL_TIMES, type Holiday, type MealPeriod, type MenuDay } from '../types'
 import { formatMonthDay, weekdayLong } from '../utils/date'
 import { confirmedSubstitute } from '../utils/menu'
 
@@ -11,6 +11,7 @@ const props = withDefaults(
     daysByDate: Map<string, MenuDay>
     selectedDate: string
     today: string
+    holidays?: Holiday[]
     scrollLeft?: number
   }>(),
   { scrollLeft: 0 },
@@ -32,6 +33,7 @@ const columns = computed(() =>
   props.dates.map((date, index) => {
     const day = props.daysByDate.get(date)
     const riskCount = day?.riskDishCount ?? 0
+    const holiday = props.holidays?.find((item) => item.date === date)
     return {
       date,
       day,
@@ -44,6 +46,7 @@ const columns = computed(() =>
       mealCount: day?.meals.length ?? 0,
       auditCount: day?.auditCount ?? 0,
       status: !day ? '未登记' : riskCount > 0 ? `需替餐 ${riskCount} 道` : '未标记风险',
+      holiday,
     }
   }),
 )
@@ -58,6 +61,7 @@ const rows = computed(() =>
       dateLabel: `${column.monthDay} ${column.weekday}`,
       isWeekend: column.isWeekend,
       isSelected: column.isSelected,
+      holiday: column.holiday,
       meal: column.day?.meals.find((meal) => meal.mealPeriod === period),
     })),
   }))
@@ -152,7 +156,7 @@ defineExpose({ revealDate })
       :aria-describedby="helpId"
       @scroll.passive="reportScroll"
     >
-      <table class="week-table">
+       <table class="week-table">
         <caption class="sr-only">周一到周日，按餐次对照</caption>
         <colgroup>
           <col class="meal-column" />
@@ -165,7 +169,7 @@ defineExpose({ revealDate })
               v-for="column in columns"
               :key="column.date"
               scope="col"
-              :class="{ weekend: column.isWeekend, current: column.isSelected }"
+               :class="{ weekend: column.isWeekend, current: column.isSelected, holiday: column.holiday }"
             >
               <button
                 type="button"
@@ -173,13 +177,14 @@ defineExpose({ revealDate })
                 :class="{ selected: column.isSelected }"
                 :data-date="column.date"
                 :aria-current="column.isToday ? 'date' : undefined"
-                :aria-label="`${column.weekday}${column.isToday ? ' 今天' : ''}，${column.monthDay}，${column.status}，查看当天食谱`"
+                 :aria-label="`${column.weekday}${column.isToday ? ' 今天' : ''}，${column.monthDay}，${column.holiday ? column.holiday.label : column.status}，${column.holiday ? '无食谱' : '查看当天食谱'}`"
                 @focus="revealFocusedDate(column.date, $event)"
                 @click="selectDate(column.date)"
               >
                 <strong>{{ column.weekday }} <small v-if="column.isToday" class="today-label">今天</small></strong>
                 <time :datetime="column.date">{{ column.monthDay }}</time>
-                <small :class="{ 'has-risk': column.riskCount > 0 }">{{ column.status }}</small>
+                <small v-if="column.holiday" class="holiday-label">{{ column.holiday.label }}</small>
+                <small v-else :class="{ 'has-risk': column.riskCount > 0 }">{{ column.status }}</small>
               </button>
             </th>
           </tr>
@@ -194,7 +199,7 @@ defineExpose({ revealDate })
               v-for="cell in row.cells"
               :key="cell.date"
               class="week-meal-cell"
-              :class="{ weekend: cell.isWeekend, current: cell.isSelected }"
+               :class="{ weekend: cell.isWeekend, current: cell.isSelected, holiday: cell.holiday }"
             >
               <button
                 type="button"
@@ -204,7 +209,8 @@ defineExpose({ revealDate })
                 @click="selectDate(cell.date, row.period)"
               >
                 <span class="sr-only">{{ cell.dateLabel }} {{ row.label }} {{ row.time }}，</span>
-                <span v-if="cell.dishes.length" class="week-dishes">
+                 <span v-if="cell.holiday" class="holiday-cell-label">放假 · 无食谱</span>
+                 <span v-else-if="cell.dishes.length" class="week-dishes">
                   <span v-for="(dish, index) in cell.dishes" :key="`${dish.name}-${index}`" class="week-dish">
                     <span :class="{ 'has-risk': dish.hasRisk }">{{ dish.name }}</span>
                     <span v-if="dish.allergens" class="week-allergens">含 {{ dish.allergens }}</span>
@@ -230,7 +236,10 @@ defineExpose({ revealDate })
               class="week-day-summary"
               :class="{ weekend: column.isWeekend, current: column.isSelected }"
             >
-              <template v-if="column.day">
+               <template v-if="column.holiday">
+                 <span class="holiday-cell-label">{{ column.holiday.label }}</span>
+               </template>
+               <template v-else-if="column.day">
                 <span>{{ column.mealCount }} 餐</span>
                 <span v-if="column.auditCount" class="week-audit-count">搭配提醒 {{ column.auditCount }}</span>
               </template>
@@ -395,6 +404,10 @@ defineExpose({ revealDate })
   background: #eef5eb;
 }
 
+.week-table .holiday {
+  background: #f3f0e8;
+}
+
 .week-date {
   display: block;
   width: 100%;
@@ -437,6 +450,17 @@ defineExpose({ revealDate })
 .week-date .today-label {
   color: var(--menu-forest, #285941);
   font-weight: 750;
+}
+
+.week-date .holiday-label,
+.holiday-cell-label {
+  color: #795600;
+  font-weight: 700;
+}
+
+.holiday-cell-label {
+  display: block;
+  padding: 10px;
 }
 
 .week-date .has-risk,

@@ -44,6 +44,7 @@ export async function readWeeks() {
       startDate: document.startDate ?? '',
       endDate: document.endDate ?? '',
       updatedAt: document.updatedAt,
+      holidays: Array.isArray(document.holidays) ? document.holidays : [],
       recipes: Array.isArray(document.recipes) ? document.recipes : [],
     })
   }

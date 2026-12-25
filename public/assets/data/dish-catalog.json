@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T18:30:00+08:00",
+  "updatedAt": "2026-12-25T17:12:00+08:00",
   "dishes": {
     "鹌鹑蛋": {
       "name": "鹌鹑蛋",
@@ -14,7 +14,7 @@
       ],
       "substitute": "蒸红薯",
       "firstSeen": "2026-10-19",
-      "lastSeen": "2026-12-14",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-10-19",
@@ -40,6 +40,11 @@
           "date": "2026-12-14",
           "mealPeriod": "breakfast",
           "variantId": "鹌鹑蛋#de1622e0"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "breakfast",
+          "variantId": "鹌鹑蛋#de1622e0"
         }
       ],
       "sourceImages": [],
@@ -52,9 +57,9 @@
           "riskAllergens": [
             "egg"
           ],
-          "count": 5,
+          "count": 6,
           "firstSeen": "2026-10-19",
-          "lastSeen": "2026-12-14"
+          "lastSeen": "2026-12-28"
         }
       ],
       "primaryVariantId": "鹌鹑蛋#de1622e0",
@@ -211,10 +216,15 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-01",
-      "lastSeen": "2026-12-01",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-12-01",
+          "mealPeriod": "breakfast",
+          "variantId": "白粥#85a79702"
+        },
+        {
+          "date": "2026-12-29",
           "mealPeriod": "breakfast",
           "variantId": "白粥#85a79702"
         }
@@ -227,9 +237,9 @@
             "大米"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-12-01",
-          "lastSeen": "2026-12-01"
+          "lastSeen": "2026-12-29"
         }
       ],
       "primaryVariantId": "白粥#85a79702",
@@ -387,7 +397,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-03",
-      "lastSeen": "2026-12-17",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-12-03",
@@ -396,6 +406,11 @@
         },
         {
           "date": "2026-12-17",
+          "mealPeriod": "afternoonTea",
+          "variantId": "贝贝南瓜#b548d24b"
+        },
+        {
+          "date": "2026-12-31",
           "mealPeriod": "afternoonTea",
           "variantId": "贝贝南瓜#b548d24b"
         }
@@ -408,9 +423,9 @@
             "贝贝南瓜"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-12-03",
-          "lastSeen": "2026-12-17"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "贝贝南瓜#b548d24b",
@@ -662,7 +677,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-11-04",
@@ -683,6 +698,11 @@
           "date": "2026-12-25",
           "mealPeriod": "morningSnack",
           "variantId": "橙子#f45c2334"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "morningSnack",
+          "variantId": "橙子#f45c2334"
         }
       ],
       "sourceImages": [],
@@ -693,9 +713,9 @@
             "橙子"
           ],
           "riskAllergens": [],
-          "count": 4,
+          "count": 5,
           "firstSeen": "2026-11-04",
-          "lastSeen": "2026-12-25"
+          "lastSeen": "2026-12-28"
         }
       ],
       "primaryVariantId": "橙子#f45c2334",
@@ -792,24 +812,44 @@
       "aliases": [],
       "ingredients": [
         "虫草花",
-        "红枣",
-        "鲜鸡"
+        "鲜鸡",
+        "香菇",
+        "小葱"
       ],
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-19",
-      "lastSeen": "2026-10-19",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-10-19",
           "mealPeriod": "lunch",
           "variantId": "虫草花蒸鸡#75b46000"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "lunch",
+          "variantId": "虫草花蒸鸡#3ffd99a3"
         }
       ],
       "sourceImages": [
-        "assets/images/20261019-menu.jpg"
+        "assets/images/20261019-menu.jpg",
+        "assets/images/20261228-menu.jpg"
       ],
       "variants": [
+        {
+          "variantId": "虫草花蒸鸡#3ffd99a3",
+          "ingredients": [
+            "虫草花",
+            "鲜鸡",
+            "香菇",
+            "小葱"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-28",
+          "lastSeen": "2026-12-28"
+        },
         {
           "variantId": "虫草花蒸鸡#75b46000",
           "ingredients": [
@@ -823,7 +863,7 @@
           "lastSeen": "2026-10-19"
         }
       ],
-      "primaryVariantId": "虫草花蒸鸡#75b46000",
+      "primaryVariantId": "虫草花蒸鸡#3ffd99a3",
       "primaryBasis": "latest"
     },
     "纯牛奶": {
@@ -839,7 +879,7 @@
       ],
       "substitute": "米奶",
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-10-12",
@@ -980,6 +1020,16 @@
           "date": "2026-12-25",
           "mealPeriod": "afternoonTea",
           "variantId": "纯牛奶#e9dd22df"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "afternoonTea",
+          "variantId": "纯牛奶#e9dd22df"
+        },
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "breakfast",
+          "variantId": "纯牛奶#e9dd22df"
         }
       ],
       "sourceImages": [],
@@ -992,9 +1042,9 @@
           "riskAllergens": [
             "milk"
           ],
-          "count": 25,
+          "count": 27,
           "firstSeen": "2026-10-12",
-          "lastSeen": "2026-12-25"
+          "lastSeen": "2026-12-30"
         },
         {
           "variantId": "纯牛奶#a6e93dcf",
@@ -1267,6 +1317,73 @@
       "primaryVariantId": "大骨菌菇虫草花汤#e426c754",
       "primaryBasis": "latest"
     },
+    "大盆菜": {
+      "name": "大盆菜",
+      "aliases": [],
+      "ingredients": [
+        "鹌鹑蛋",
+        "鸡蛋",
+        "基围虾",
+        "莲藕片",
+        "瘦肉",
+        "土豆",
+        "西兰花",
+        "鲜鸡",
+        "鲜鸭",
+        "鲜鱼丸",
+        "鲜猪肉丸",
+        "香菇丸",
+        "意大利面",
+        "油豆腐",
+        "紫菜"
+      ],
+      "riskAllergens": [
+        "egg"
+      ],
+      "substitute": null,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "occurrences": [
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "lunch",
+          "variantId": "大盆菜#55d9be34"
+        }
+      ],
+      "sourceImages": [
+        "assets/images/20261230-menu.jpg"
+      ],
+      "variants": [
+        {
+          "variantId": "大盆菜#55d9be34",
+          "ingredients": [
+            "鹌鹑蛋",
+            "鸡蛋",
+            "基围虾",
+            "莲藕片",
+            "瘦肉",
+            "土豆",
+            "西兰花",
+            "鲜鸡",
+            "鲜鸭",
+            "鲜鱼丸",
+            "鲜猪肉丸",
+            "香菇丸",
+            "意大利面",
+            "油豆腐",
+            "紫菜"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "count": 1,
+          "firstSeen": "2026-12-30",
+          "lastSeen": "2026-12-30"
+        }
+      ],
+      "primaryVariantId": "大盆菜#55d9be34",
+      "primaryBasis": "latest"
+    },
     "冬瓜焖鸭": {
       "name": "冬瓜焖鸭",
       "aliases": [],
@@ -1313,12 +1430,12 @@
         "冬瓜",
         "红枣",
         "老鸭",
-        "薏苡仁"
+        "薏米"
       ],
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-11",
-      "lastSeen": "2026-12-09",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-11-11",
@@ -1334,14 +1451,33 @@
           "date": "2026-12-09",
           "mealPeriod": "lunch",
           "variantId": "冬瓜薏米老鸭汤#2961982e"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "lunch",
+          "variantId": "冬瓜薏米老鸭汤#80a3749b"
         }
       ],
       "sourceImages": [
         "assets/images/20261111-menu.jpg",
         "assets/images/20261130-menu.jpg",
-        "assets/images/20261209-menu.jpg"
+        "assets/images/20261209-menu.jpg",
+        "assets/images/20261228-menu.jpg"
       ],
       "variants": [
+        {
+          "variantId": "冬瓜薏米老鸭汤#80a3749b",
+          "ingredients": [
+            "冬瓜",
+            "红枣",
+            "老鸭",
+            "薏米"
+          ],
+          "riskAllergens": [],
+          "count": 2,
+          "firstSeen": "2026-11-30",
+          "lastSeen": "2026-12-28"
+        },
         {
           "variantId": "冬瓜薏米老鸭汤#2961982e",
           "ingredients": [
@@ -1354,22 +1490,9 @@
           "count": 2,
           "firstSeen": "2026-11-11",
           "lastSeen": "2026-12-09"
-        },
-        {
-          "variantId": "冬瓜薏米老鸭汤#80a3749b",
-          "ingredients": [
-            "冬瓜",
-            "红枣",
-            "老鸭",
-            "薏米"
-          ],
-          "riskAllergens": [],
-          "count": 1,
-          "firstSeen": "2026-11-30",
-          "lastSeen": "2026-11-30"
         }
       ],
-      "primaryVariantId": "冬瓜薏米老鸭汤#2961982e",
+      "primaryVariantId": "冬瓜薏米老鸭汤#80a3749b",
       "primaryBasis": "latest"
     },
     "豆腐皮肉卷": {
@@ -1544,6 +1667,43 @@
       "primaryVariantId": "豆角橄榄菜炒肉沫#4ec69813",
       "primaryBasis": "latest"
     },
+    "豆角瘦肉蒸粉": {
+      "name": "豆角瘦肉蒸粉",
+      "aliases": [],
+      "ingredients": [
+        "橄榄菜",
+        "瘦肉",
+        "长豆角"
+      ],
+      "riskAllergens": [],
+      "substitute": null,
+      "firstSeen": "2026-12-29",
+      "lastSeen": "2026-12-29",
+      "occurrences": [
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "breakfast",
+          "variantId": "豆角瘦肉蒸粉#c93addc8"
+        }
+      ],
+      "sourceImages": [],
+      "variants": [
+        {
+          "variantId": "豆角瘦肉蒸粉#c93addc8",
+          "ingredients": [
+            "橄榄菜",
+            "瘦肉",
+            "长豆角"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-29",
+          "lastSeen": "2026-12-29"
+        }
+      ],
+      "primaryVariantId": "豆角瘦肉蒸粉#c93addc8",
+      "primaryBasis": "latest"
+    },
     "豆奶": {
       "name": "豆奶",
       "aliases": [],
@@ -1553,7 +1713,7 @@
       "riskAllergens": [],
       "substitute": "米奶",
       "firstSeen": "2026-10-15",
-      "lastSeen": "2026-12-24",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-10-15",
@@ -1634,6 +1794,16 @@
           "date": "2026-12-24",
           "mealPeriod": "morningSnack",
           "variantId": "豆奶#99602800"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "afternoonTea",
+          "variantId": "豆奶#99602800"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "morningSnack",
+          "variantId": "豆奶#99602800"
         }
       ],
       "sourceImages": [],
@@ -1644,9 +1814,9 @@
             "豆奶"
           ],
           "riskAllergens": [],
-          "count": 15,
+          "count": 17,
           "firstSeen": "2026-10-15",
-          "lastSeen": "2026-12-24"
+          "lastSeen": "2026-12-31"
         },
         {
           "variantId": "豆奶#918851b5",
@@ -1668,16 +1838,14 @@
       "name": "豆沙卷",
       "aliases": [],
       "ingredients": [
-        "豆沙",
-        "面粉",
-        "奶粉"
+        "白糖",
+        "红豆",
+        "面粉"
       ],
-      "riskAllergens": [
-        "milk"
-      ],
+      "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-23",
-      "lastSeen": "2026-12-18",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-10-23",
@@ -1703,10 +1871,27 @@
           "date": "2026-12-18",
           "mealPeriod": "afternoonTea",
           "variantId": "豆沙卷#ca30d511"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "afternoonTea",
+          "variantId": "豆沙卷#b1f878fd"
         }
       ],
       "sourceImages": [],
       "variants": [
+        {
+          "variantId": "豆沙卷#b1f878fd",
+          "ingredients": [
+            "白糖",
+            "红豆",
+            "面粉"
+          ],
+          "riskAllergens": [],
+          "count": 3,
+          "firstSeen": "2026-11-03",
+          "lastSeen": "2026-12-28"
+        },
         {
           "variantId": "豆沙卷#ca30d511",
           "ingredients": [
@@ -1720,21 +1905,9 @@
           "count": 3,
           "firstSeen": "2026-10-23",
           "lastSeen": "2026-12-18"
-        },
-        {
-          "variantId": "豆沙卷#b1f878fd",
-          "ingredients": [
-            "白糖",
-            "红豆",
-            "面粉"
-          ],
-          "riskAllergens": [],
-          "count": 2,
-          "firstSeen": "2026-11-03",
-          "lastSeen": "2026-11-30"
         }
       ],
-      "primaryVariantId": "豆沙卷#ca30d511",
+      "primaryVariantId": "豆沙卷#b1f878fd",
       "primaryBasis": "latest"
     },
     "番茄肉酱面": {
@@ -2033,7 +2206,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-12-22",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-10-14",
@@ -2119,6 +2292,11 @@
           "date": "2026-12-22",
           "mealPeriod": "morningSnack",
           "variantId": "哈密瓜#c66fd365"
+        },
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "morningSnack",
+          "variantId": "哈密瓜#c66fd365"
         }
       ],
       "sourceImages": [],
@@ -2129,9 +2307,9 @@
             "哈密瓜"
           ],
           "riskAllergens": [],
-          "count": 17,
+          "count": 18,
           "firstSeen": "2026-10-14",
-          "lastSeen": "2026-12-22"
+          "lastSeen": "2026-12-30"
         }
       ],
       "primaryVariantId": "哈密瓜#c66fd365",
@@ -2371,16 +2549,22 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-03",
-      "lastSeen": "2026-12-03",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-12-03",
           "mealPeriod": "lunch",
           "variantId": "红豆米饭#407c3c37"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "lunch",
+          "variantId": "红豆米饭#407c3c37"
         }
       ],
       "sourceImages": [
-        "assets/images/20261203-menu.jpg"
+        "assets/images/20261203-menu.jpg",
+        "assets/images/20261231-menu.jpg"
       ],
       "variants": [
         {
@@ -2390,9 +2574,9 @@
             "红豆"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-12-03",
-          "lastSeen": "2026-12-03"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "红豆米饭#407c3c37",
@@ -2881,6 +3065,39 @@
         }
       ],
       "primaryVariantId": "红枣银耳雪梨糖水#0822a66d",
+      "primaryBasis": "latest"
+    },
+    "虎皮肠": {
+      "name": "虎皮肠",
+      "aliases": [],
+      "ingredients": [
+        "虎皮肠"
+      ],
+      "riskAllergens": [],
+      "substitute": null,
+      "firstSeen": "2026-12-31",
+      "lastSeen": "2026-12-31",
+      "occurrences": [
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "breakfast",
+          "variantId": "虎皮肠#c4b6112b"
+        }
+      ],
+      "sourceImages": [],
+      "variants": [
+        {
+          "variantId": "虎皮肠#c4b6112b",
+          "ingredients": [
+            "虎皮肠"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-31",
+          "lastSeen": "2026-12-31"
+        }
+      ],
+      "primaryVariantId": "虎皮肠#c4b6112b",
       "primaryBasis": "latest"
     },
     "淮山干贝瘦肉粥": {
@@ -3746,7 +3963,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-14",
-      "lastSeen": "2026-12-22",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-10-14",
@@ -3807,6 +4024,11 @@
           "date": "2026-12-22",
           "mealPeriod": "morningSnack",
           "variantId": "梨子#cf47c891"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "morningSnack",
+          "variantId": "梨子#cf47c891"
         }
       ],
       "sourceImages": [],
@@ -3817,9 +4039,9 @@
             "梨子"
           ],
           "riskAllergens": [],
-          "count": 12,
+          "count": 13,
           "firstSeen": "2026-10-14",
-          "lastSeen": "2026-12-22"
+          "lastSeen": "2026-12-29"
         }
       ],
       "primaryVariantId": "梨子#cf47c891",
@@ -3836,7 +4058,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-12-01",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-11-04",
@@ -3847,11 +4069,17 @@
           "date": "2026-12-01",
           "mealPeriod": "lunch",
           "variantId": "莲藕红枣瘦肉汤#36d54c63"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "lunch",
+          "variantId": "莲藕红枣瘦肉汤#36d54c63"
         }
       ],
       "sourceImages": [
         "assets/images/20261104-menu.jpg",
-        "assets/images/20261201-menu.jpg"
+        "assets/images/20261201-menu.jpg",
+        "assets/images/20261229-menu.jpg"
       ],
       "variants": [
         {
@@ -3862,9 +4090,9 @@
             "瘦肉"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-04",
-          "lastSeen": "2026-12-01"
+          "lastSeen": "2026-12-29"
         }
       ],
       "primaryVariantId": "莲藕红枣瘦肉汤#36d54c63",
@@ -4305,6 +4533,47 @@
       "primaryVariantId": "萝卜酿肉#f68cc48a",
       "primaryBasis": "latest"
     },
+    "萝卜瘦肉": {
+      "name": "萝卜瘦肉",
+      "aliases": [],
+      "ingredients": [
+        "白萝卜",
+        "瘦肉",
+        "香菇",
+        "小葱"
+      ],
+      "riskAllergens": [],
+      "substitute": null,
+      "firstSeen": "2026-12-29",
+      "lastSeen": "2026-12-29",
+      "occurrences": [
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "lunch",
+          "variantId": "萝卜瘦肉#d7a16477"
+        }
+      ],
+      "sourceImages": [
+        "assets/images/20261229-menu.jpg"
+      ],
+      "variants": [
+        {
+          "variantId": "萝卜瘦肉#d7a16477",
+          "ingredients": [
+            "白萝卜",
+            "瘦肉",
+            "香菇",
+            "小葱"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-29",
+          "lastSeen": "2026-12-29"
+        }
+      ],
+      "primaryVariantId": "萝卜瘦肉#d7a16477",
+      "primaryBasis": "latest"
+    },
     "萝卜丝鲫鱼汤": {
       "name": "萝卜丝鲫鱼汤",
       "aliases": [],
@@ -4361,7 +4630,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-12-24",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-10-12",
@@ -4542,6 +4811,16 @@
           "date": "2026-12-24",
           "mealPeriod": "lunch",
           "variantId": "米饭#1ef23f79"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "lunch",
+          "variantId": "米饭#d22190b1"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "lunch",
+          "variantId": "米饭#1ef23f79"
         }
       ],
       "sourceImages": [
@@ -4580,7 +4859,9 @@
         "assets/images/20261217-menu.jpg",
         "assets/images/20261221-menu.jpg",
         "assets/images/20261222-menu.jpg",
-        "assets/images/20261224-menu.jpg"
+        "assets/images/20261224-menu.jpg",
+        "assets/images/20261228-menu.jpg",
+        "assets/images/20261229-menu.jpg"
       ],
       "variants": [
         {
@@ -4589,9 +4870,9 @@
             "大米"
           ],
           "riskAllergens": [],
-          "count": 29,
+          "count": 30,
           "firstSeen": "2026-10-12",
-          "lastSeen": "2026-12-24"
+          "lastSeen": "2026-12-29"
         },
         {
           "variantId": "米饭#d22190b1",
@@ -4600,9 +4881,9 @@
             "小米"
           ],
           "riskAllergens": [],
-          "count": 5,
+          "count": 6,
           "firstSeen": "2026-10-13",
-          "lastSeen": "2026-12-21"
+          "lastSeen": "2026-12-28"
         },
         {
           "variantId": "米饭#a8c3e97e",
@@ -4940,16 +5221,22 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-30",
-      "lastSeen": "2026-11-30",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-11-30",
           "mealPeriod": "lunch",
           "variantId": "排骨焖黄豆#bf184d7f"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "lunch",
+          "variantId": "排骨焖黄豆#bf184d7f"
         }
       ],
       "sourceImages": [
-        "assets/images/20261130-menu.jpg"
+        "assets/images/20261130-menu.jpg",
+        "assets/images/20261231-menu.jpg"
       ],
       "variants": [
         {
@@ -4960,9 +5247,9 @@
             "小葱"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-11-30",
-          "lastSeen": "2026-11-30"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "排骨焖黄豆#bf184d7f",
@@ -5148,7 +5435,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-20",
-      "lastSeen": "2026-12-03",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-10-20",
@@ -5164,6 +5451,11 @@
           "date": "2026-12-03",
           "mealPeriod": "morningSnack",
           "variantId": "葡萄干#2cdf189b"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "morningSnack",
+          "variantId": "葡萄干#2cdf189b"
         }
       ],
       "sourceImages": [],
@@ -5174,9 +5466,9 @@
             "葡萄干"
           ],
           "riskAllergens": [],
-          "count": 3,
+          "count": 4,
           "firstSeen": "2026-10-20",
-          "lastSeen": "2026-12-03"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "葡萄干#2cdf189b",
@@ -5219,6 +5511,45 @@
         }
       ],
       "primaryVariantId": "青菜瘦肉炒面#6808ffa6",
+      "primaryBasis": "latest"
+    },
+    "青菜瘦肉汤面": {
+      "name": "青菜瘦肉汤面",
+      "aliases": [],
+      "ingredients": [
+        "胡萝卜",
+        "面条",
+        "生菜",
+        "瘦肉"
+      ],
+      "riskAllergens": [],
+      "substitute": null,
+      "firstSeen": "2026-12-28",
+      "lastSeen": "2026-12-28",
+      "occurrences": [
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "breakfast",
+          "variantId": "青菜瘦肉汤面#d048fa2d"
+        }
+      ],
+      "sourceImages": [],
+      "variants": [
+        {
+          "variantId": "青菜瘦肉汤面#d048fa2d",
+          "ingredients": [
+            "胡萝卜",
+            "面条",
+            "生菜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-28",
+          "lastSeen": "2026-12-28"
+        }
+      ],
+      "primaryVariantId": "青菜瘦肉汤面#d048fa2d",
       "primaryBasis": "latest"
     },
     "青瓜炒瘦肉": {
@@ -5678,7 +6009,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-02",
-      "lastSeen": "2026-11-30",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-11-02",
@@ -5689,11 +6020,17 @@
           "date": "2026-11-30",
           "mealPeriod": "lunch",
           "variantId": "肉沫时蔬#4436f2d0"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "lunch",
+          "variantId": "肉沫时蔬#4436f2d0"
         }
       ],
       "sourceImages": [
         "assets/images/20261102-menu.jpg",
-        "assets/images/20261130-menu.jpg"
+        "assets/images/20261130-menu.jpg",
+        "assets/images/20261228-menu.jpg"
       ],
       "variants": [
         {
@@ -5703,9 +6040,9 @@
             "瘦肉"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-02",
-          "lastSeen": "2026-11-30"
+          "lastSeen": "2026-12-28"
         }
       ],
       "primaryVariantId": "肉沫时蔬#4436f2d0",
@@ -5767,7 +6104,7 @@
       ],
       "substitute": null,
       "firstSeen": "2026-10-22",
-      "lastSeen": "2026-12-16",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-10-22",
@@ -5783,12 +6120,18 @@
           "date": "2026-12-16",
           "mealPeriod": "lunch",
           "variantId": "肉沫蒸水蛋#0a3dc46e"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "lunch",
+          "variantId": "肉沫蒸水蛋#0a3dc46e"
         }
       ],
       "sourceImages": [
         "assets/images/20261022-menu.jpg",
         "assets/images/20261118-menu.jpg",
-        "assets/images/20261216-menu.jpg"
+        "assets/images/20261216-menu.jpg",
+        "assets/images/20261229-menu.jpg"
       ],
       "variants": [
         {
@@ -5801,9 +6144,9 @@
           "riskAllergens": [
             "egg"
           ],
-          "count": 3,
+          "count": 4,
           "firstSeen": "2026-10-22",
-          "lastSeen": "2026-12-16"
+          "lastSeen": "2026-12-29"
         }
       ],
       "primaryVariantId": "肉沫蒸水蛋#0a3dc46e",
@@ -5820,16 +6163,22 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-03",
-      "lastSeen": "2026-12-03",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-12-03",
           "mealPeriod": "lunch",
           "variantId": "肉烧土豆#fdb2cbbc"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "lunch",
+          "variantId": "肉烧土豆#fdb2cbbc"
         }
       ],
       "sourceImages": [
-        "assets/images/20261203-menu.jpg"
+        "assets/images/20261203-menu.jpg",
+        "assets/images/20261231-menu.jpg"
       ],
       "variants": [
         {
@@ -5840,9 +6189,9 @@
             "土豆"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-12-03",
-          "lastSeen": "2026-12-03"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "肉烧土豆#fdb2cbbc",
@@ -5963,7 +6312,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-02",
-      "lastSeen": "2026-11-30",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-11-02",
@@ -5972,6 +6321,11 @@
         },
         {
           "date": "2026-11-30",
+          "mealPeriod": "breakfast",
+          "variantId": "三鲜螺纹粉#ac2bb0aa"
+        },
+        {
+          "date": "2026-12-31",
           "mealPeriod": "breakfast",
           "variantId": "三鲜螺纹粉#ac2bb0aa"
         }
@@ -5987,9 +6341,9 @@
             "瘦肉"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-02",
-          "lastSeen": "2026-11-30"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "三鲜螺纹粉#ac2bb0aa",
@@ -6398,7 +6752,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-22",
-      "lastSeen": "2026-12-21",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-10-22",
@@ -6439,6 +6793,16 @@
           "date": "2026-12-21",
           "mealPeriod": "morningSnack",
           "variantId": "圣女果#4dc59075"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "morningSnack",
+          "variantId": "圣女果#4dc59075"
+        },
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "morningSnack",
+          "variantId": "圣女果#4dc59075"
         }
       ],
       "sourceImages": [],
@@ -6449,9 +6813,9 @@
             "圣女果"
           ],
           "riskAllergens": [],
-          "count": 8,
+          "count": 10,
           "firstSeen": "2026-10-22",
-          "lastSeen": "2026-12-21"
+          "lastSeen": "2026-12-30"
         }
       ],
       "primaryVariantId": "圣女果#4dc59075",
@@ -6467,7 +6831,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-12-24",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-11-04",
@@ -6493,6 +6857,16 @@
           "date": "2026-12-24",
           "mealPeriod": "lunch",
           "variantId": "时菜炒肉#40e4b380"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "lunch",
+          "variantId": "时菜炒肉#40e4b380"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "lunch",
+          "variantId": "时菜炒肉#40e4b380"
         }
       ],
       "sourceImages": [
@@ -6500,7 +6874,9 @@
         "assets/images/20261126-menu.jpg",
         "assets/images/20261201-menu.jpg",
         "assets/images/20261202-menu.jpg",
-        "assets/images/20261224-menu.jpg"
+        "assets/images/20261224-menu.jpg",
+        "assets/images/20261229-menu.jpg",
+        "assets/images/20261231-menu.jpg"
       ],
       "variants": [
         {
@@ -6510,9 +6886,9 @@
             "瘦肉"
           ],
           "riskAllergens": [],
-          "count": 4,
+          "count": 6,
           "firstSeen": "2026-11-26",
-          "lastSeen": "2026-12-24"
+          "lastSeen": "2026-12-31"
         },
         {
           "variantId": "时菜炒肉#19bf96a7",
@@ -6686,7 +7062,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-22",
-      "lastSeen": "2026-12-02",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-10-22",
@@ -6707,6 +7083,11 @@
           "date": "2026-12-02",
           "mealPeriod": "breakfast",
           "variantId": "瘦肉包#ede57c5b"
+        },
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "breakfast",
+          "variantId": "瘦肉包#ede57c5b"
         }
       ],
       "sourceImages": [],
@@ -6720,9 +7101,9 @@
             "玉米粒"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-04",
-          "lastSeen": "2026-12-02"
+          "lastSeen": "2026-12-30"
         },
         {
           "variantId": "瘦肉包#94ede045",
@@ -7782,7 +8163,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-12-02",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-11-04",
@@ -7791,6 +8172,11 @@
         },
         {
           "date": "2026-12-02",
+          "mealPeriod": "afternoonTea",
+          "variantId": "五香花生#76f2f67b"
+        },
+        {
+          "date": "2026-12-30",
           "mealPeriod": "afternoonTea",
           "variantId": "五香花生#76f2f67b"
         }
@@ -7803,9 +8189,9 @@
             "花生"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-04",
-          "lastSeen": "2026-12-02"
+          "lastSeen": "2026-12-30"
         }
       ],
       "primaryVariantId": "五香花生#76f2f67b",
@@ -8082,16 +8468,22 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-30",
-      "lastSeen": "2026-11-30",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-11-30",
           "mealPeriod": "lunch",
           "variantId": "西葫芦炒肉丝#4e0c7a8f"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "lunch",
+          "variantId": "西葫芦炒肉丝#4e0c7a8f"
         }
       ],
       "sourceImages": [
-        "assets/images/20261130-menu.jpg"
+        "assets/images/20261130-menu.jpg",
+        "assets/images/20261228-menu.jpg"
       ],
       "variants": [
         {
@@ -8102,9 +8494,9 @@
             "西葫芦"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-11-30",
-          "lastSeen": "2026-11-30"
+          "lastSeen": "2026-12-28"
         }
       ],
       "primaryVariantId": "西葫芦炒肉丝#4e0c7a8f",
@@ -8202,8 +8594,7 @@
       "name": "鲜肉烧麦",
       "aliases": [],
       "ingredients": [
-        "白糯米",
-        "胡萝卜",
+        "白萝卜",
         "火腿",
         "青豆",
         "鲜肉",
@@ -8212,16 +8603,35 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-01",
-      "lastSeen": "2026-12-01",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-12-01",
           "mealPeriod": "afternoonTea",
           "variantId": "鲜肉烧麦#a9a4c8c0"
+        },
+        {
+          "date": "2026-12-29",
+          "mealPeriod": "afternoonTea",
+          "variantId": "鲜肉烧麦#af7d7ac7"
         }
       ],
       "sourceImages": [],
       "variants": [
+        {
+          "variantId": "鲜肉烧麦#af7d7ac7",
+          "ingredients": [
+            "白萝卜",
+            "火腿",
+            "青豆",
+            "鲜肉",
+            "玉米粒"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-29",
+          "lastSeen": "2026-12-29"
+        },
         {
           "variantId": "鲜肉烧麦#a9a4c8c0",
           "ingredients": [
@@ -8238,7 +8648,7 @@
           "lastSeen": "2026-12-01"
         }
       ],
-      "primaryVariantId": "鲜肉烧麦#a9a4c8c0",
+      "primaryVariantId": "鲜肉烧麦#af7d7ac7",
       "primaryBasis": "latest"
     },
     "鲜蔬肉包": {
@@ -8463,7 +8873,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-10-12",
-      "lastSeen": "2026-12-25",
+      "lastSeen": "2026-12-28",
       "occurrences": [
         {
           "date": "2026-10-12",
@@ -8554,6 +8964,11 @@
           "date": "2026-12-25",
           "mealPeriod": "morningSnack",
           "variantId": "香蕉#aa1ce0b5"
+        },
+        {
+          "date": "2026-12-28",
+          "mealPeriod": "morningSnack",
+          "variantId": "香蕉#aa1ce0b5"
         }
       ],
       "sourceImages": [],
@@ -8564,9 +8979,9 @@
             "香蕉"
           ],
           "riskAllergens": [],
-          "count": 18,
+          "count": 19,
           "firstSeen": "2026-10-12",
-          "lastSeen": "2026-12-25"
+          "lastSeen": "2026-12-28"
         }
       ],
       "primaryVariantId": "香蕉#aa1ce0b5",
@@ -8832,7 +9247,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-04",
-      "lastSeen": "2026-12-02",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-11-04",
@@ -8841,6 +9256,11 @@
         },
         {
           "date": "2026-12-02",
+          "mealPeriod": "afternoonTea",
+          "variantId": "小米苹果粥#cc1a6f6d"
+        },
+        {
+          "date": "2026-12-31",
           "mealPeriod": "afternoonTea",
           "variantId": "小米苹果粥#cc1a6f6d"
         }
@@ -8857,9 +9277,9 @@
             "小米"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-04",
-          "lastSeen": "2026-12-02"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "小米苹果粥#cc1a6f6d",
@@ -8878,7 +9298,7 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-11-05",
-      "lastSeen": "2026-12-03",
+      "lastSeen": "2026-12-30",
       "occurrences": [
         {
           "date": "2026-11-05",
@@ -8887,6 +9307,11 @@
         },
         {
           "date": "2026-12-03",
+          "mealPeriod": "afternoonTea",
+          "variantId": "雪梨西米露#7c8e00eb"
+        },
+        {
+          "date": "2026-12-30",
           "mealPeriod": "afternoonTea",
           "variantId": "雪梨西米露#7c8e00eb"
         }
@@ -8903,9 +9328,9 @@
             "雪梨"
           ],
           "riskAllergens": [],
-          "count": 2,
+          "count": 3,
           "firstSeen": "2026-11-05",
-          "lastSeen": "2026-12-03"
+          "lastSeen": "2026-12-30"
         }
       ],
       "primaryVariantId": "雪梨西米露#7c8e00eb",
@@ -9144,16 +9569,22 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-03",
-      "lastSeen": "2026-12-03",
+      "lastSeen": "2026-12-31",
       "occurrences": [
         {
           "date": "2026-12-03",
           "mealPeriod": "lunch",
           "variantId": "鱼头豆腐汤#27796270"
+        },
+        {
+          "date": "2026-12-31",
+          "mealPeriod": "lunch",
+          "variantId": "鱼头豆腐汤#27796270"
         }
       ],
       "sourceImages": [
-        "assets/images/20261203-menu.jpg"
+        "assets/images/20261203-menu.jpg",
+        "assets/images/20261231-menu.jpg"
       ],
       "variants": [
         {
@@ -9164,9 +9595,9 @@
             "鱼头"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-12-03",
-          "lastSeen": "2026-12-03"
+          "lastSeen": "2026-12-31"
         }
       ],
       "primaryVariantId": "鱼头豆腐汤#27796270",
@@ -9469,10 +9900,15 @@
       "riskAllergens": [],
       "substitute": null,
       "firstSeen": "2026-12-01",
-      "lastSeen": "2026-12-01",
+      "lastSeen": "2026-12-29",
       "occurrences": [
         {
           "date": "2026-12-01",
+          "mealPeriod": "breakfast",
+          "variantId": "蒸蜜薯#c7b36a05"
+        },
+        {
+          "date": "2026-12-29",
           "mealPeriod": "breakfast",
           "variantId": "蒸蜜薯#c7b36a05"
         }
@@ -9485,9 +9921,9 @@
             "蜜薯"
           ],
           "riskAllergens": [],
-          "count": 1,
+          "count": 2,
           "firstSeen": "2026-12-01",
-          "lastSeen": "2026-12-01"
+          "lastSeen": "2026-12-29"
         }
       ],
       "primaryVariantId": "蒸蜜薯#c7b36a05",
@@ -9704,6 +10140,43 @@
         }
       ],
       "primaryVariantId": "紫菜肉松饭团#f68499fc",
+      "primaryBasis": "latest"
+    },
+    "紫菜瘦肉汤": {
+      "name": "紫菜瘦肉汤",
+      "aliases": [],
+      "ingredients": [
+        "瘦肉",
+        "紫菜"
+      ],
+      "riskAllergens": [],
+      "substitute": null,
+      "firstSeen": "2026-12-30",
+      "lastSeen": "2026-12-30",
+      "occurrences": [
+        {
+          "date": "2026-12-30",
+          "mealPeriod": "lunch",
+          "variantId": "紫菜瘦肉汤#bc33a27e"
+        }
+      ],
+      "sourceImages": [
+        "assets/images/20261230-menu.jpg"
+      ],
+      "variants": [
+        {
+          "variantId": "紫菜瘦肉汤#bc33a27e",
+          "ingredients": [
+            "瘦肉",
+            "紫菜"
+          ],
+          "riskAllergens": [],
+          "count": 1,
+          "firstSeen": "2026-12-30",
+          "lastSeen": "2026-12-30"
+        }
+      ],
+      "primaryVariantId": "紫菜瘦肉汤#bc33a27e",
       "primaryBasis": "latest"
     },
     "紫菜瘦肉云吞面": {

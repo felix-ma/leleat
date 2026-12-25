@@ -51,6 +51,7 @@ for (const week of weeks) {
       startDate: week.startDate,
       endDate: week.endDate,
       ...(week.updatedAt ? { updatedAt: week.updatedAt } : {}),
+      ...(Array.isArray(week.holidays) && week.holidays.length > 0 ? { holidays: week.holidays } : {}),
       recipes: week.recipes,
     })
   }

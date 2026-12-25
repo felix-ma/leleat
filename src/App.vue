@@ -90,6 +90,7 @@ const weekOptions = computed(() =>
 const selectedWeekOption = computed(
   () => weekOptions.value.find((option) => option.week === selectedWeek.value) ?? null,
 )
+const selectedWeekHolidays = computed(() => selectedWeekOption.value?.holidays ?? [])
 const mostRecentWeek = computed(() => weekOptions.value[0])
 const currentWeekState = computed(() =>
   weekState.value?.week === selectedWeek.value ? weekState.value : null,
@@ -125,6 +126,7 @@ const knowledgeByName = computed(() => {
 const calendarCells = computed<CalendarDayCell[]>(() =>
   weekDatesList.value.map((date, index) => {
     const menuDay = weekDaysByDate.value.get(date)
+    const holiday = selectedWeekHolidays.value.find((item) => item.date === date)
     return {
       date,
       weekday: weekdayLabel(date),
@@ -135,6 +137,7 @@ const calendarCells = computed<CalendarDayCell[]>(() =>
       isToday: date === today.value,
       isSelected: date === selectedDate.value,
       isWeekend: index >= 5,
+      ...(holiday ? { holidayLabel: holiday.label } : {}),
     }
   }),
 )
@@ -503,7 +506,10 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <p v-if="landingHint" class="menu-info">{{ landingHint }}</p>
+         <p v-if="landingHint" class="menu-info">{{ landingHint }}</p>
+         <p v-if="selectedWeekHolidays.length" class="menu-info menu-holiday-notice" role="status">
+           {{ selectedWeekHolidays.map((holiday) => `${formatMonthDay(holiday.date)} ${holiday.label}`).join(' · ') }}
+         </p>
         <WeekStrip v-if="viewMode === 'day' && !weekLoading && !weekError" :days="calendarCells" @select="selectStripDate" />
 
         <div v-if="weekLoading" class="menu-state menu-week-state" aria-busy="true" role="status">
@@ -527,7 +533,8 @@ onBeforeUnmount(() => {
           :dates="weekDatesList"
           :days-by-date="weekDaysByDate"
           :selected-date="selectedDate"
-          :today="today"
+           :today="today"
+           :holidays="selectedWeekHolidays"
           :scroll-left="weekScroll.get(selectedWeek) ?? 0"
           @scroll="rememberWeekScroll"
           @select="openWeekDay"
@@ -550,9 +557,10 @@ onBeforeUnmount(() => {
     :dates="weekDatesList"
     :days="weekDays"
     :supplements="data.settings.supplements"
-    :school-name="data.settings.schoolName"
-    :updated-at="updatedAtLabel"
-  />
+           :school-name="data.settings.schoolName"
+           :updated-at="updatedAtLabel"
+           :holidays="selectedWeekHolidays"
+         />
   <p v-else class="print-only print-sheet">当前周没有可打印的食谱，请在页面中确认数据已加载。</p>
 
   <SubstitutionEditor

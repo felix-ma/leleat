@@ -18,6 +18,7 @@ import {
   type SubstituteRecipe,
   type SubstitutesMap,
   type WeekIndexEntry,
+  type Holiday,
 } from '../types'
 import { withBase } from './assets'
 import { fetchRead } from './fetchRead'
@@ -271,6 +272,7 @@ function parseDataIndex(value: unknown): DataIndex {
       return
     }
 
+    const holidays = parseHolidays(item.holidays)
     weeks.push({
       week,
       startDate,
@@ -279,6 +281,7 @@ function parseDataIndex(value: unknown): DataIndex {
       dates: cleanDates,
       meals: typeof item.meals === 'number' ? item.meals : 0,
       dishes: typeof item.dishes === 'number' ? item.dishes : 0,
+      ...(holidays.length > 0 ? { holidays } : {}),
     })
   })
 
@@ -313,6 +316,17 @@ function parseDataIndex(value: unknown): DataIndex {
     },
     ...(updatedAt ? { updatedAt } : {}),
   }
+}
+
+function parseHolidays(value: unknown): Holiday[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!isRecord(item) || typeof item.date !== 'string' || !parseIsoDate(item.date) || typeof item.label !== 'string') {
+      return []
+    }
+    const label = item.label.trim()
+    return label ? [{ date: item.date, label }] : []
+  })
 }
 
 /** 解析单周文件 weeks/YYYY-Www.json。 */

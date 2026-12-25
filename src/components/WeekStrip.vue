@@ -18,14 +18,15 @@ const emit = defineEmits<{
       type="button"
       class="menu-control day-tab"
       :class="{ weekend: day.isWeekend }"
-      :data-menu-status="!day.hasMenu ? 'unlisted' : day.riskDishCount > 0 ? 'risk' : 'listed'"
-      :aria-label="`${day.monthDay} ${day.weekday}${day.isToday ? '，今天' : ''}，${!day.hasMenu ? '未登记' : day.riskDishCount > 0 ? `需替餐 ${day.riskDishCount} 道` : '未标记风险'}`"
+       :data-menu-status="day.holidayLabel ? 'holiday' : !day.hasMenu ? 'unlisted' : day.riskDishCount > 0 ? 'risk' : 'listed'"
+       :aria-label="`${day.monthDay} ${day.weekday}${day.isToday ? '，今天' : ''}，${day.holidayLabel ?? (!day.hasMenu ? '未登记' : day.riskDishCount > 0 ? `需替餐 ${day.riskDishCount} 道` : '未标记风险')}`"
       :aria-pressed="day.isSelected"
       :aria-current="day.isToday ? 'date' : undefined"
       @click="emit('select', day.date)"
     >
-      <span class="day-tab-number">{{ day.dayNumber }}</span>
-      <span class="day-tab-weekday">{{ day.weekday }}</span>
+       <span class="day-tab-number">{{ day.dayNumber }}</span>
+       <span class="day-tab-weekday">{{ day.weekday }}</span>
+       <span v-if="day.holidayLabel" class="day-tab-holiday">{{ day.holidayLabel }}</span>
     </button>
   </div>
   <p class="day-tabs-key" aria-hidden="true">
@@ -81,6 +82,12 @@ const emit = defineEmits<{
   overflow-wrap: normal;
 }
 
+.day-tab-holiday {
+  color: #795600;
+  font-size: .65rem;
+  font-weight: 700;
+}
+
 .day-tab-number {
   font-size: 0.98rem;
   font-weight: 700;
@@ -115,7 +122,8 @@ const emit = defineEmits<{
 }
 
 .day-tab[data-menu-status='risk']::before,
-.day-tab[data-menu-status='listed']::before {
+.day-tab[data-menu-status='listed']::before,
+.day-tab[data-menu-status='holiday']::before {
   position: absolute;
   inset-block-end: 4px;
   inset-inline-end: 5px;
@@ -136,6 +144,13 @@ const emit = defineEmits<{
   height: 6px;
   border: 1px solid var(--menu-forest, #285941);
   border-radius: 50%;
+}
+
+.day-tab[data-menu-status='holiday']::before {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #795600;
+  transform: rotate(45deg);
 }
 
 .day-tab[aria-pressed='true'][data-menu-status='risk']::before { background: #ffe1ea; }
