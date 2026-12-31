@@ -1,0 +1,738 @@
+{
+  "week": "2027-W01",
+  "startDate": "2027-01-04",
+  "endDate": "2027-01-10",
+  "updatedAt": "2026-12-31T14:05:00+08:00",
+  "recipes": [
+    {
+      "date": "2027-01-04",
+      "week": "2027-W01",
+      "mealPeriod": "breakfast",
+      "mealLabel": "早餐",
+      "dishes": [
+        {
+          "name": "紫菜瘦肉云吞面",
+          "ingredients": [
+            "紫菜",
+            "瘦肉",
+            "面粉",
+            "蛋黄面"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "substitute": null,
+          "variantId": "紫菜瘦肉云吞面#acf16ae0"
+        },
+        {
+          "name": "盐水毛豆",
+          "ingredients": [
+            "毛豆"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "盐水毛豆#5adb0d5f"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-04",
+      "week": "2027-W01",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
+        {
+          "name": "梨子",
+          "ingredients": [
+            "梨子"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "梨子#cf47c891"
+        },
+        {
+          "name": "哈密瓜",
+          "ingredients": [
+            "哈密瓜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "哈密瓜#c66fd365"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-04",
+      "week": "2027-W01",
+      "mealPeriod": "lunch",
+      "mealLabel": "午餐",
+      "dishes": [
+        {
+          "name": "土豆番茄焖牛腩",
+          "ingredients": [
+            "土豆",
+            "番茄",
+            "牛腩",
+            "红萝卜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "土豆番茄焖牛腩#48ce648b"
+        },
+        {
+          "name": "红烧豆腐",
+          "ingredients": [
+            "瘦肉",
+            "豆腐",
+            "小葱"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "红烧豆腐#899df033"
+        },
+        {
+          "name": "肉沫时菜",
+          "ingredients": [
+            "时菜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "肉沫时菜#12a883c7"
+        },
+        {
+          "name": "木瓜花生瘦肉汤",
+          "ingredients": [
+            "木瓜",
+            "花生",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "木瓜花生瘦肉汤#fa6440fe"
+        },
+        {
+          "name": "水晶米饭",
+          "ingredients": [
+            "大米"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "米饭#1ef23f79"
+        }
+      ],
+      "sourceImage": "assets/images/20270104-menu.jpg"
+    },
+    {
+      "date": "2027-01-04",
+      "week": "2027-W01",
+      "mealPeriod": "afternoonTea",
+      "mealLabel": "午点",
+      "dishes": [
+        {
+          "name": "奶香馒头",
+          "ingredients": [
+            "奶粉",
+            "面粉",
+            "白糖"
+          ],
+          "riskAllergens": [
+            "milk"
+          ],
+          "substitute": null,
+          "variantId": "奶香馒头#29ab5460"
+        },
+        {
+          "name": "牛奶",
+          "ingredients": [
+            "牛奶"
+          ],
+          "riskAllergens": [
+            "milk"
+          ],
+          "substitute": "米奶",
+          "variantId": "纯牛奶#e9dd22df"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "week": "2027-W01",
+      "mealPeriod": "breakfast",
+      "mealLabel": "早餐",
+      "dishes": [
+        {
+          "name": "皮蛋瘦肉粥",
+          "ingredients": [
+            "皮蛋",
+            "瘦肉",
+            "青菜",
+            "大米"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "substitute": null,
+          "variantId": "皮蛋瘦肉粥#80597875"
+        },
+        {
+          "name": "五香豆腐干",
+          "ingredients": [
+            "香干"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "五香豆腐干#0e321d2c"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "week": "2027-W01",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
+        {
+          "name": "香蕉",
+          "ingredients": [
+            "香蕉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "香蕉#aa1ce0b5"
+        },
+        {
+          "name": "橙子",
+          "ingredients": [
+            "橙子"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "橙子#f45c2334"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "week": "2027-W01",
+      "mealPeriod": "lunch",
+      "mealLabel": "午餐",
+      "dishes": [
+        {
+          "name": "蒸肉饼",
+          "ingredients": [
+            "莲藕",
+            "瘦肉",
+            "小葱",
+            "红萝卜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "蒸肉饼#8ed108f0"
+        },
+        {
+          "name": "肉沫小瓜",
+          "ingredients": [
+            "小瓜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "肉沫小瓜#50472c1e"
+        },
+        {
+          "name": "肉沫时菜",
+          "ingredients": [
+            "时菜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "肉沫时菜#12a883c7"
+        },
+        {
+          "name": "甘蔗雪梨瘦肉汤",
+          "ingredients": [
+            "甘蔗",
+            "瘦肉",
+            "红枣",
+            "雪梨"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "甘蔗雪梨瘦肉汤#1772678e"
+        },
+        {
+          "name": "燕麦米饭",
+          "ingredients": [
+            "大米",
+            "燕麦"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "燕麦米饭#45d0ecf2"
+        }
+      ],
+      "sourceImage": "assets/images/20270105-menu.jpg"
+    },
+    {
+      "date": "2027-01-05",
+      "week": "2027-W01",
+      "mealPeriod": "afternoonTea",
+      "mealLabel": "午点",
+      "dishes": [
+        {
+          "name": "蒸三鲜水饺",
+          "ingredients": [
+            "面粉",
+            "瘦肉",
+            "青菜",
+            "红萝卜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "蒸三鲜水饺#8ec0dd6d"
+        },
+        {
+          "name": "纯牛奶",
+          "ingredients": [
+            "牛奶"
+          ],
+          "riskAllergens": [
+            "milk"
+          ],
+          "substitute": "米奶",
+          "variantId": "纯牛奶#e9dd22df"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "week": "2027-W01",
+      "mealPeriod": "breakfast",
+      "mealLabel": "早餐",
+      "dishes": [
+        {
+          "name": "香葱肉卷",
+          "ingredients": [
+            "面粉",
+            "小葱",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "香葱肉卷#7bcaa954"
+        },
+        {
+          "name": "豆奶",
+          "ingredients": [
+            "豆奶"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "豆奶#99602800"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "week": "2027-W01",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
+        {
+          "name": "苹果",
+          "ingredients": [
+            "苹果"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "苹果#56bb2ff5"
+        },
+        {
+          "name": "哈密瓜",
+          "ingredients": [
+            "哈密瓜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "哈密瓜#c66fd365"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "week": "2027-W01",
+      "mealPeriod": "lunch",
+      "mealLabel": "午餐",
+      "dishes": [
+        {
+          "name": "酸甜咕噜肉",
+          "ingredients": [
+            "瘦肉",
+            "菠萝",
+            "红彩椒",
+            "青彩椒",
+            "番茄酱"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "酸甜咕噜肉#da5d52e3"
+        },
+        {
+          "name": "西红柿炒鸡蛋",
+          "ingredients": [
+            "西红柿",
+            "鸡蛋"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "substitute": null,
+          "variantId": "西红柿炒鸡蛋#7a2dde0b"
+        },
+        {
+          "name": "肉沫时菜",
+          "ingredients": [
+            "时菜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "肉沫时菜#12a883c7"
+        },
+        {
+          "name": "虫草花鸡汤",
+          "ingredients": [
+            "红枣",
+            "鲜鸡",
+            "枸杞",
+            "虫草花"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "虫草花鸡汤#08c29220"
+        },
+        {
+          "name": "水晶米饭",
+          "ingredients": [
+            "大米"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "米饭#1ef23f79"
+        }
+      ],
+      "sourceImage": "assets/images/20270106-menu.jpg"
+    },
+    {
+      "date": "2027-01-06",
+      "week": "2027-W01",
+      "mealPeriod": "afternoonTea",
+      "mealLabel": "午点",
+      "dishes": [
+        {
+          "name": "红豆莲子西米露",
+          "ingredients": [
+            "红豆",
+            "西米",
+            "红枣",
+            "红糖",
+            "莲子"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "红豆莲子西米露#a13f17d7"
+        },
+        {
+          "name": "玉米棒",
+          "ingredients": [
+            "玉米棒"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "玉米棒#4da3ef37"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "week": "2027-W01",
+      "mealPeriod": "breakfast",
+      "mealLabel": "早餐",
+      "dishes": [
+        {
+          "name": "鸡丝汤面",
+          "ingredients": [
+            "鸡肉",
+            "青菜",
+            "挂面",
+            "红萝卜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "鸡丝汤面#71ab3f95"
+        },
+        {
+          "name": "水煮蛋",
+          "ingredients": [
+            "鸡蛋"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "substitute": null,
+          "variantId": "水煮蛋#2f01daba"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "week": "2027-W01",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
+        {
+          "name": "纯牛奶",
+          "ingredients": [
+            "牛奶"
+          ],
+          "riskAllergens": [
+            "milk"
+          ],
+          "substitute": "米奶",
+          "variantId": "纯牛奶#e9dd22df"
+        },
+        {
+          "name": "山楂",
+          "ingredients": [
+            "山楂"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "山楂#05d85e7e"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "week": "2027-W01",
+      "mealPeriod": "lunch",
+      "mealLabel": "午餐",
+      "dishes": [
+        {
+          "name": "腐竹焖鸭",
+          "ingredients": [
+            "腐竹",
+            "鲜鸭"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "腐竹焖鸭#8aded87e"
+        },
+        {
+          "name": "青瓜炒肉丝",
+          "ingredients": [
+            "青瓜",
+            "瘦肉",
+            "红萝卜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "青瓜炒肉丝#de8f6361"
+        },
+        {
+          "name": "肉沫时菜",
+          "ingredients": [
+            "时菜",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "肉沫时菜#12a883c7"
+        },
+        {
+          "name": "海底椰苹果瘦肉汤",
+          "ingredients": [
+            "海底椰",
+            "苹果",
+            "红枣",
+            "瘦肉"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "海底椰苹果瘦肉汤#694a606d"
+        },
+        {
+          "name": "水晶米饭",
+          "ingredients": [
+            "大米"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "米饭#1ef23f79"
+        }
+      ],
+      "sourceImage": "assets/images/20270107-menu.jpg"
+    },
+    {
+      "date": "2027-01-07",
+      "week": "2027-W01",
+      "mealPeriod": "afternoonTea",
+      "mealLabel": "午点",
+      "dishes": [
+        {
+          "name": "小白菜胡萝卜小米粥",
+          "ingredients": [
+            "小白菜",
+            "胡萝卜",
+            "小米",
+            "大米",
+            "瘦肉",
+            "花生"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "小白菜胡萝卜小米粥#b45548d8"
+        },
+        {
+          "name": "卤花生",
+          "ingredients": [
+            "花生"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "卤花生#8658a974"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "week": "2027-W01",
+      "mealPeriod": "breakfast",
+      "mealLabel": "早餐",
+      "dishes": [
+        {
+          "name": "青菜瘦肉鸡蛋米粉",
+          "ingredients": [
+            "鸡蛋米粉",
+            "瘦肉",
+            "青菜",
+            "红萝卜"
+          ],
+          "riskAllergens": [
+            "egg"
+          ],
+          "substitute": null,
+          "variantId": "青菜瘦肉鸡蛋米粉#d6ae1ee6"
+        },
+        {
+          "name": "紫薯",
+          "ingredients": [
+            "紫薯"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "紫薯#d20d65dc"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "week": "2027-W01",
+      "mealPeriod": "morningSnack",
+      "mealLabel": "早点",
+      "dishes": [
+        {
+          "name": "梨子",
+          "ingredients": [
+            "梨子"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "梨子#cf47c891"
+        },
+        {
+          "name": "哈密瓜",
+          "ingredients": [
+            "哈密瓜"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "哈密瓜#c66fd365"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "week": "2027-W01",
+      "mealPeriod": "lunch",
+      "mealLabel": "午餐",
+      "dishes": [
+        {
+          "name": "煲仔饭",
+          "ingredients": [
+            "大米",
+            "玉米粒",
+            "瘦肉",
+            "胡萝卜",
+            "火腿",
+            "青豆"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "煲仔饭#5574e13d"
+        },
+        {
+          "name": "白灼西兰花",
+          "ingredients": [
+            "西兰花"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "白灼西兰花#0ac20b39"
+        },
+        {
+          "name": "淮山玉米大骨汤",
+          "ingredients": [
+            "淮山",
+            "玉米棒",
+            "大骨"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "淮山玉米大骨汤#21a32c6b"
+        }
+      ],
+      "sourceImage": "assets/images/20270108-menu.jpg"
+    },
+    {
+      "date": "2027-01-08",
+      "week": "2027-W01",
+      "mealPeriod": "afternoonTea",
+      "mealLabel": "午点",
+      "dishes": [
+        {
+          "name": "红枣糕",
+          "ingredients": [
+            "红糖",
+            "面粉",
+            "红枣"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "红枣糕#a4d57fc6"
+        },
+        {
+          "name": "豆奶",
+          "ingredients": [
+            "豆奶"
+          ],
+          "riskAllergens": [],
+          "substitute": null,
+          "variantId": "豆奶#99602800"
+        }
+      ]
+    }
+  ]
+}
